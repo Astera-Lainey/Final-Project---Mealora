@@ -1,0 +1,10 @@
+{
+  "description": "Mealora helps users discover meals and manage meal planning, making it easier to choose and organize food for everyday needs.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

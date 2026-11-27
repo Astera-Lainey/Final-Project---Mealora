@@ -1,0 +1,1453 @@
+<canvas id="0:1" name="Page 1" x="0" y="0" width="0" height="0">
+  <frame id="3:2" name="Mealora · Dashboard" x="-950" y="-1751" width="1600" height="1100" />
+  <frame id="3:6" name="Mealora · Weekly planner" x="880" y="-1600" width="1600" height="1100" />
+  <frame id="3:10" name="Mealora · Food explorer &amp; meal creator" x="2560" y="-1600" width="1600" height="1100" />
+  <frame id="3:14" name="Mealora · Statistics" x="4240" y="-1600" width="1600" height="1100" />
+  <frame id="3:18" name="Mealora · Profile &amp; settings" x="5920" y="-1600" width="1600" height="1100" />
+  <frame id="3:875" name="Mealora · Dashboard · Goals configured" x="-800" y="-360" width="1600" height="1100">
+    <frame id="3:876" name="Sidebar" x="0" y="0" width="224" height="1100">
+      <text id="3:877" name="mealora" x="28" y="34" width="135" height="43" />
+      <text id="3:878" name="A little better, every day." x="28" y="83" width="122" height="13" />
+      <frame id="3:879" name="Nav · Dashboard" x="16" y="164" width="192" height="50">
+        <frame id="3:880" name="Dashboard icon" x="16" y="13" width="24" height="24" />
+        <text id="3:886" name="Dashboard" x="50" y="15" width="70" height="17" />
+      </frame>
+      <frame id="3:887" name="Nav · Weekly Planner" x="16" y="226" width="192" height="50">
+        <frame id="3:888" name="Weekly Planner icon" x="16" y="13" width="24" height="24" />
+        <text id="3:892" name="Weekly Planner" x="50" y="15" width="98" height="17" />
+      </frame>
+      <frame id="3:893" name="Nav · Food Explorer" x="16" y="288" width="192" height="50">
+        <frame id="3:894" name="Food Explorer icon" x="16" y="13" width="24" height="24" />
+        <text id="3:898" name="Food Explorer" x="50" y="15" width="88" height="17" />
+      </frame>
+      <frame id="3:899" name="Nav · Statistics" x="16" y="350" width="192" height="50">
+        <frame id="3:900" name="Statistics icon" x="16" y="13" width="24" height="24" />
+        <text id="3:903" name="Statistics" x="50" y="15" width="58" height="17" />
+      </frame>
+      <frame id="3:904" name="Nav · Profile &amp; Settings" x="16" y="412" width="192" height="50">
+        <frame id="3:905" name="Profile &amp; Settings icon" x="16" y="13" width="24" height="24" />
+        <text id="3:909" name="Profile &amp; Settings" x="50" y="15" width="109" height="17" />
+      </frame>
+      <frame id="3:910" name="Mindful planning note" x="20" y="768" width="184" height="170">
+        <text id="3:911" name="Good things
+take a little care." x="18" y="20" width="156" height="48" />
+        <text id="3:912" name="Plan with intention.
+Enjoy every bite." x="18" y="89" width="115" height="32" />
+      </frame>
+      <frame id="3:913" name="Olivia profile" x="24" y="1006" width="40" height="40" />
+      <text id="3:914" name="Olivia Martin" x="76" y="1008" width="86" height="17" />
+      <text id="3:915" name="Your personal space" x="76" y="1031" width="98" height="13" />
+    </frame>
+    <frame id="3:916" name="Header" x="256" y="32" width="1312" height="100">
+      <text id="3:917" name="YOUR DAILY DOSE OF GOOD" x="0" y="0" width="139" height="13" />
+      <text id="3:918" name="Good morning, Olivia" x="0" y="22" width="338" height="43" />
+      <text id="3:919" name="Let’s make room for a nourishing day." x="0" y="70" width="240" height="17" />
+      <frame id="3:920" name="Notifications" x="1180" y="18" width="44" height="44">
+        <frame id="3:921" name="Notification bell" x="10" y="10" width="24" height="24" />
+      </frame>
+      <frame id="3:924" name="Open profile" x="1240" y="12" width="54" height="54" />
+    </frame>
+    <frame id="3:925" name="Workspace" x="256" y="156" width="1312" height="908">
+      <frame id="3:926" name="Your goals · personalised" x="0" y="0" width="800" height="290">
+        <text id="3:1004" name="YOUR GOALS" x="28" y="26" width="64" height="13" />
+        <text id="3:1005" name="Your kind of balance." x="28" y="58" width="316" height="40" />
+        <text id="3:1006" name="Maintain weight · Moderately active" x="28" y="107" width="214" height="16" />
+        <text id="3:1007" name="2,200" x="28" y="150" width="83" height="38" />
+        <text id="3:1008" name="kcal / day" x="28" y="193" width="53" height="15" />
+        <text id="3:1009" name="150 g" x="218" y="150" width="76" height="38" />
+        <text id="3:1010" name="protein" x="218" y="193" width="38" height="15" />
+        <text id="3:1011" name="220 g" x="408" y="150" width="85" height="38" />
+        <text id="3:1012" name="carbs" x="408" y="193" width="29" height="15" />
+        <text id="3:1013" name="80 g" x="598" y="150" width="66" height="38" />
+        <text id="3:1014" name="fat" x="598" y="193" width="15" height="15" />
+        <frame id="3:1015" name="Edit goals" x="28" y="230" width="139" height="44">
+          <text id="3:1016" name="Edit goals" x="20" y="12" width="61" height="16" />
+        </frame>
+        <text id="3:1017" name="Weekly balance · 15,400 kcal" x="222" y="242" width="169" height="16" />
+      </frame>
+      <frame id="3:933" name="This week at a glance" x="820" y="0" width="492" height="290">
+        <text id="3:934" name="A week of little wins" x="26" y="26" width="239" height="31" />
+        <text id="3:935" name="YOUR PLAN SO FAR" x="26" y="76" width="95" height="13" />
+        <text id="3:936" name="21" x="26" y="102" width="50" height="62" />
+        <text id="3:937" name="meals planned" x="105" y="133" width="99" height="19" />
+        <frame id="3:938" name="Day progress 0" x="28" y="193" width="28" height="27" />
+        <text id="3:939" name="M" x="35" y="228" width="11" height="15" />
+        <frame id="3:940" name="Day progress 1" x="91" y="185" width="28" height="35" />
+        <text id="3:941" name="T" x="98" y="228" width="7" height="15" />
+        <frame id="3:942" name="Day progress 2" x="154" y="186" width="28" height="34" />
+        <text id="3:943" name="W" x="161" y="228" width="11" height="15" />
+        <frame id="3:944" name="Day progress 3" x="217" y="182" width="28" height="38" />
+        <text id="3:945" name="T" x="224" y="228" width="7" height="15" />
+        <frame id="3:946" name="Day progress 4" x="280" y="189" width="28" height="31" />
+        <text id="3:947" name="F" x="287" y="228" width="7" height="15" />
+        <frame id="3:948" name="Day progress 5" x="343" y="190" width="28" height="30" />
+        <text id="3:949" name="S" x="350" y="228" width="7" height="15" />
+        <frame id="3:950" name="Day progress 6" x="406" y="191" width="28" height="29" />
+        <text id="3:951" name="S" x="413" y="228" width="7" height="15" />
+        <text id="3:952" name="A little intention goes a long way." x="26" y="260" width="200" height="16" />
+      </frame>
+      <frame id="3:953" name="Today’s nutritional overview" x="0" y="310" width="800" height="240">
+        <text id="3:954" name="Today, in balance" x="26" y="24" width="202" height="31" />
+        <text id="3:955" name="MONDAY, NOV 16" x="607" y="32" width="84" height="13" />
+        <frame id="3:956" name="Daily calorie summary" x="24" y="78" width="217" height="136">
+          <text id="3:957" name="1,650" x="18" y="14" width="88" height="46" />
+          <text id="3:958" name="kcal planned today" x="18" y="60" width="113" height="16" />
+          <frame id="3:959" name="Calorie track" x="18" y="96" width="181" height="7" />
+          <frame id="3:960" name="Calorie progress" x="18" y="96" width="136" height="7" />
+        </frame>
+        <text id="3:961" name="Protein" x="267" y="88" width="42" height="16" />
+        <text id="3:962" name="120 g" x="267" y="117" width="69" height="34" />
+        <text id="3:963" name="of 150 g target" x="267" y="155" width="74" height="13" />
+        <frame id="3:964" name="Protein track" x="267" y="189" width="145" height="7" />
+        <frame id="3:965" name="Protein progress" x="267" y="189" width="116" height="7" />
+        <text id="3:966" name="Carbs" x="437" y="88" width="33" height="16" />
+        <text id="3:967" name="180 g" x="437" y="117" width="70" height="34" />
+        <text id="3:968" name="of 220 g target" x="437" y="155" width="77" height="13" />
+        <frame id="3:969" name="Carbs track" x="437" y="189" width="145" height="7" />
+        <frame id="3:970" name="Carbs progress" x="437" y="189" width="118.61000061035156" height="7" />
+        <text id="3:971" name="Fat" x="607" y="88" width="19" height="16" />
+        <text id="3:972" name="50 g" x="607" y="117" width="57" height="34" />
+        <text id="3:973" name="of 80 g target" x="607" y="155" width="71" height="13" />
+        <frame id="3:974" name="Fat track" x="607" y="189" width="145" height="7" />
+        <frame id="3:975" name="Fat progress" x="607" y="189" width="90.625" height="7" />
+      </frame>
+      <frame id="3:976" name="Planner shortcut" x="820" y="310" width="492" height="240">
+        <text id="3:977" name="Make space for
+something delicious." x="26" y="24" width="261" height="70" />
+        <text id="3:978" name="Your whole week, one lovely place." x="26" y="115" width="220" height="17" />
+        <frame id="3:979" name="Open Weekly Planner  →" x="26" y="170" width="245" height="42">
+          <text id="3:980" name="Open Weekly Planner  →" x="18" y="11" width="144" height="16" />
+        </frame>
+      </frame>
+      <text id="3:981" name="On the menu today" x="0" y="578" width="240" height="34" />
+      <text id="3:982" name="See your week →" x="659" y="591" width="98" height="16" />
+      <frame id="3:983" name="Today · Berry oat bowl" x="0" y="629" width="254" height="269">
+        <frame id="3:984" name="Berry oat bowl photo" x="10" y="10" width="234" height="153" />
+        <text id="3:985" name="BREAKFAST" x="18" y="176" width="51" height="12" />
+        <text id="3:986" name="Berry oat bowl" x="18" y="198" width="135" height="24" />
+        <text id="3:987" name="430 kcal · 12 g protein" x="18" y="237" width="111" height="13" />
+      </frame>
+      <frame id="3:988" name="Today · Chicken &amp; rice" x="273" y="629" width="254" height="269">
+        <frame id="3:989" name="Chicken &amp; rice photo" x="10" y="10" width="234" height="153" />
+        <text id="3:990" name="LUNCH" x="18" y="176" width="30" height="12" />
+        <text id="3:991" name="Chicken &amp; rice" x="18" y="198" width="125" height="24" />
+        <text id="3:992" name="520 kcal · 48 g protein" x="18" y="237" width="113" height="13" />
+      </frame>
+      <frame id="3:993" name="Today · Salmon bowl" x="546" y="629" width="254" height="269">
+        <frame id="3:994" name="Salmon bowl photo" x="10" y="10" width="234" height="153" />
+        <text id="3:995" name="DINNER" x="18" y="176" width="37" height="12" />
+        <text id="3:996" name="Salmon bowl" x="18" y="198" width="116" height="24" />
+        <text id="3:997" name="610 kcal · 60 g protein" x="18" y="237" width="114" height="13" />
+      </frame>
+      <frame id="3:998" name="Food discovery shortcut" x="820" y="578" width="492" height="320">
+        <frame id="3:999" name="Fresh ingredients" x="255" y="18" width="217" height="284" />
+        <text id="3:1000" name="A fresh
+kind of find." x="24" y="30" width="176" height="78" />
+        <text id="3:1001" name="Meet your next
+favourite ingredient." x="24" y="139" width="128" height="34" />
+        <frame id="3:1002" name="Explore foods →" x="24" y="245" width="199" height="42">
+          <text id="3:1003" name="Explore foods →" x="18" y="11" width="94" height="16" />
+        </frame>
+      </frame>
+    </frame>
+  </frame>
+  <frame id="3:1018" name="Setup 1 · Personal information" x="-800" y="880" width="1600" height="1100">
+    <frame id="3:1019" name="Setup modal" x="440" y="194" width="720" height="712">
+      <text id="3:1020" name="A LITTLE ABOUT YOU" x="34" y="28" width="106" height="13" />
+      <frame id="3:1021" name="×" x="640" y="20" width="46" height="44">
+        <text id="3:1022" name="×" x="20" y="12" width="9" height="16" />
+      </frame>
+      <frame id="3:1024" name="Step indicator 1" x="34" y="82" width="120" height="4" />
+      <frame id="3:1025" name="Step indicator 2" x="166" y="82" width="120" height="4" />
+      <frame id="3:1026" name="Step indicator 3" x="298" y="82" width="120" height="4" />
+      <frame id="3:1027" name="Step indicator 4" x="430" y="82" width="120" height="4" />
+      <frame id="3:1028" name="Step indicator 5" x="562" y="82" width="120" height="4" />
+      <text id="3:1029" name="STEP 1 OF 5" x="34" y="114" width="57" height="13" />
+      <text id="3:1030" name="Let’s start with you." x="34" y="143" width="289" height="39" />
+      <frame id="3:1031" name="Continue  →" x="458" y="626" width="228" height="44">
+        <text id="3:1032" name="Continue  →" x="20" y="12" width="69" height="16" />
+      </frame>
+      <text id="3:1101" name="Weight" x="34" y="226" width="41" height="16" />
+      <frame id="3:1102" name="Setup field · Weight" x="34" y="253" width="310" height="56">
+        <text id="3:1103" name="65 kg" x="18" y="17" width="45" height="21" />
+      </frame>
+      <text id="3:1104" name="Height" x="376" y="226" width="39" height="16" />
+      <frame id="3:1105" name="Setup field · Height" x="376" y="253" width="310" height="56">
+        <text id="3:1106" name="170 cm" x="18" y="17" width="55" height="21" />
+      </frame>
+      <text id="3:1107" name="Age" x="34" y="339" width="23" height="16" />
+      <frame id="3:1108" name="Setup field · Age" x="34" y="366" width="310" height="56">
+        <text id="3:1109" name="28 years" x="18" y="17" width="70" height="21" />
+      </frame>
+      <text id="3:1110" name="Gender" x="376" y="339" width="43" height="16" />
+      <frame id="3:1111" name="Setup field · Gender" x="376" y="366" width="310" height="56">
+        <text id="3:1112" name="Woman  ⌄" x="18" y="17" width="77" height="21" />
+      </frame>
+      <text id="3:1113" name="These details help estimate your needs. You can edit them anytime." x="34" y="509" width="394" height="16" />
+    </frame>
+  </frame>
+  <frame id="3:1033" name="Setup 2 · BMI result" x="880" y="880" width="1600" height="1100">
+    <frame id="3:1034" name="Setup modal" x="440" y="194" width="720" height="712">
+      <text id="3:1035" name="A LITTLE ABOUT YOU" x="34" y="28" width="106" height="13" />
+      <frame id="3:1036" name="×" x="640" y="20" width="46" height="44">
+        <text id="3:1037" name="×" x="20" y="12" width="9" height="16" />
+      </frame>
+      <frame id="3:1039" name="Step indicator 1" x="34" y="82" width="120" height="4" />
+      <frame id="3:1040" name="Step indicator 2" x="166" y="82" width="120" height="4" />
+      <frame id="3:1041" name="Step indicator 3" x="298" y="82" width="120" height="4" />
+      <frame id="3:1042" name="Step indicator 4" x="430" y="82" width="120" height="4" />
+      <frame id="3:1043" name="Step indicator 5" x="562" y="82" width="120" height="4" />
+      <text id="3:1044" name="STEP 2 OF 5" x="34" y="114" width="60" height="13" />
+      <text id="3:1045" name="A number, not your story." x="34" y="143" width="372" height="39" />
+      <frame id="3:1046" name="Continue  →" x="458" y="626" width="228" height="44">
+        <text id="3:1047" name="Continue  →" x="20" y="12" width="69" height="16" />
+      </frame>
+      <frame id="3:1048" name="← Back" x="34" y="626" width="120" height="44">
+        <text id="3:1049" name="← Back" x="20" y="12" width="41" height="16" />
+      </frame>
+      <frame id="3:1114" name="Calculated BMI" x="34" y="226" width="652" height="190">
+        <text id="3:1115" name="22.5" x="30" y="28" width="132" height="80" />
+        <text id="3:1116" name="Within the standard range" x="255" y="57" width="268" height="27" />
+        <text id="3:1117" name="65 kg ÷ (1.70 m × 1.70 m)" x="255" y="99" width="149" height="16" />
+      </frame>
+      <text id="3:1118" name="BMI is a general screening guide, not a diagnosis.
+It does not reflect every aspect of your health or body composition." x="34" y="453" width="433" height="34" />
+    </frame>
+  </frame>
+  <frame id="3:1050" name="Setup 3 · Goal selection" x="2560" y="880" width="1600" height="1100">
+    <frame id="3:1051" name="Setup modal" x="440" y="194" width="720" height="712">
+      <text id="3:1052" name="A LITTLE ABOUT YOU" x="34" y="28" width="106" height="13" />
+      <frame id="3:1053" name="×" x="640" y="20" width="46" height="44">
+        <text id="3:1054" name="×" x="20" y="12" width="9" height="16" />
+      </frame>
+      <frame id="3:1056" name="Step indicator 1" x="34" y="82" width="120" height="4" />
+      <frame id="3:1057" name="Step indicator 2" x="166" y="82" width="120" height="4" />
+      <frame id="3:1058" name="Step indicator 3" x="298" y="82" width="120" height="4" />
+      <frame id="3:1059" name="Step indicator 4" x="430" y="82" width="120" height="4" />
+      <frame id="3:1060" name="Step indicator 5" x="562" y="82" width="120" height="4" />
+      <text id="3:1061" name="STEP 3 OF 5" x="34" y="114" width="60" height="13" />
+      <text id="3:1062" name="What feels right for you?" x="34" y="143" width="361" height="39" />
+      <frame id="3:1063" name="Continue  →" x="458" y="626" width="228" height="44">
+        <text id="3:1064" name="Continue  →" x="20" y="12" width="69" height="16" />
+      </frame>
+      <frame id="3:1065" name="← Back" x="34" y="626" width="120" height="44">
+        <text id="3:1066" name="← Back" x="20" y="12" width="41" height="16" />
+      </frame>
+      <frame id="3:1122" name="Lose weight" x="34" y="228" width="652" height="82">
+        <text id="3:1123" name="Lose weight" x="20" y="16" width="72" height="16" />
+        <text id="3:1124" name="A gentle deficit, with room to enjoy food." x="20" y="48" width="242" height="16" />
+      </frame>
+      <frame id="3:1126" name="Maintain weight" x="34" y="333" width="652" height="82">
+        <text id="3:1127" name="Maintain weight" x="20" y="16" width="100" height="16" />
+        <text id="3:1128" name="Nourish your body and keep your balance." x="20" y="48" width="249" height="16" />
+      </frame>
+      <frame id="3:1130" name="Gain weight" x="34" y="438" width="652" height="82">
+        <text id="3:1131" name="Gain weight" x="20" y="16" width="74" height="16" />
+        <text id="3:1132" name="A little extra energy to support your growth." x="20" y="48" width="263" height="16" />
+      </frame>
+    </frame>
+  </frame>
+  <frame id="3:1067" name="Setup 4 · Activity level" x="4240" y="880" width="1600" height="1100">
+    <frame id="3:1068" name="Setup modal" x="440" y="194" width="720" height="712">
+      <text id="3:1069" name="A LITTLE ABOUT YOU" x="34" y="28" width="106" height="13" />
+      <frame id="3:1070" name="×" x="640" y="20" width="46" height="44">
+        <text id="3:1071" name="×" x="20" y="12" width="9" height="16" />
+      </frame>
+      <frame id="3:1073" name="Step indicator 1" x="34" y="82" width="120" height="4" />
+      <frame id="3:1074" name="Step indicator 2" x="166" y="82" width="120" height="4" />
+      <frame id="3:1075" name="Step indicator 3" x="298" y="82" width="120" height="4" />
+      <frame id="3:1076" name="Step indicator 4" x="430" y="82" width="120" height="4" />
+      <frame id="3:1077" name="Step indicator 5" x="562" y="82" width="120" height="4" />
+      <text id="3:1078" name="STEP 4 OF 5" x="34" y="114" width="60" height="13" />
+      <text id="3:1079" name="Find your everyday rhythm." x="34" y="143" width="403" height="39" />
+      <frame id="3:1080" name="Continue  →" x="458" y="626" width="228" height="44">
+        <text id="3:1081" name="Continue  →" x="20" y="12" width="69" height="16" />
+      </frame>
+      <frame id="3:1082" name="← Back" x="34" y="626" width="120" height="44">
+        <text id="3:1083" name="← Back" x="20" y="12" width="41" height="16" />
+      </frame>
+      <frame id="3:1134" name="Sedentary" x="34" y="222" width="652" height="44">
+        <text id="3:1135" name="Sedentary" x="20" y="12" width="61" height="16" />
+      </frame>
+      <frame id="3:1137" name="Lightly active" x="34" y="291" width="652" height="44">
+        <text id="3:1138" name="Lightly active" x="20" y="12" width="81" height="16" />
+      </frame>
+      <frame id="3:1140" name="Moderately active" x="34" y="360" width="652" height="44">
+        <text id="3:1141" name="Moderately active" x="20" y="12" width="109" height="16" />
+      </frame>
+      <frame id="3:1143" name="Very active" x="34" y="429" width="652" height="44">
+        <text id="3:1144" name="Very active" x="20" y="12" width="67" height="16" />
+      </frame>
+      <frame id="3:1146" name="Extremely active" x="34" y="498" width="652" height="44">
+        <text id="3:1147" name="Extremely active" x="20" y="12" width="100" height="16" />
+      </frame>
+    </frame>
+  </frame>
+  <frame id="3:1084" name="Setup 5 · Recommendations" x="5920" y="880" width="1600" height="1100">
+    <frame id="3:1085" name="Setup modal" x="440" y="194" width="720" height="712">
+      <text id="3:1086" name="A LITTLE ABOUT YOU" x="34" y="28" width="106" height="13" />
+      <frame id="3:1087" name="×" x="640" y="20" width="46" height="44">
+        <text id="3:1088" name="×" x="20" y="12" width="9" height="16" />
+      </frame>
+      <frame id="3:1090" name="Step indicator 1" x="34" y="82" width="120" height="4" />
+      <frame id="3:1091" name="Step indicator 2" x="166" y="82" width="120" height="4" />
+      <frame id="3:1092" name="Step indicator 3" x="298" y="82" width="120" height="4" />
+      <frame id="3:1093" name="Step indicator 4" x="430" y="82" width="120" height="4" />
+      <frame id="3:1094" name="Step indicator 5" x="562" y="82" width="120" height="4" />
+      <text id="3:1095" name="STEP 5 OF 5" x="34" y="114" width="59" height="13" />
+      <text id="3:1096" name="Your daily balance, found." x="34" y="143" width="375" height="39" />
+      <frame id="3:1097" name="Make it mine  →" x="458" y="626" width="228" height="44">
+        <text id="3:1098" name="Make it mine  →" x="20" y="12" width="96" height="16" />
+      </frame>
+      <frame id="3:1099" name="← Back" x="34" y="626" width="120" height="44">
+        <text id="3:1100" name="← Back" x="20" y="12" width="41" height="16" />
+      </frame>
+      <text id="3:1121" name="Maintain weight" x="34" y="207" width="113" height="19" />
+      <text id="3:1149" name="DAILY" x="334" y="260" width="30" height="13" />
+      <text id="3:1150" name="WEEKLY" x="513" y="260" width="39" height="13" />
+      <text id="3:1151" name="Calories" x="34" y="300" width="62" height="21" />
+      <text id="3:1152" name="2,200 kcal" x="334" y="300" width="86" height="21" />
+      <text id="3:1153" name="15,400 kcal" x="513" y="300" width="88" height="21" />
+      <text id="3:1154" name="Protein" x="34" y="352" width="55" height="21" />
+      <text id="3:1155" name="150 g" x="334" y="352" width="44" height="21" />
+      <text id="3:1156" name="1,050 g" x="513" y="352" width="56" height="21" />
+      <text id="3:1157" name="Carbs" x="34" y="404" width="44" height="21" />
+      <text id="3:1158" name="220 g" x="334" y="404" width="49" height="21" />
+      <text id="3:1159" name="1,540 g" x="513" y="404" width="57" height="21" />
+      <text id="3:1160" name="Fat" x="34" y="456" width="25" height="21" />
+      <text id="3:1161" name="80 g" x="334" y="456" width="38" height="21" />
+      <text id="3:1162" name="560 g" x="513" y="456" width="47" height="21" />
+      <text id="3:1163" name="Example recommendations · a starting point, not medical advice." x="34" y="548" width="346" height="15" />
+    </frame>
+  </frame>
+  <frame id="3:1278" name="Planner state · Dragging an apple" x="880" y="2160" width="1600" height="1100" />
+  <frame id="3:1545" name="Planner state · Apple added" x="2560" y="2160" width="1600" height="1100" />
+  <frame id="3:1812" name="Planner state · Apple moved" x="4240" y="2160" width="1600" height="1100" />
+  <frame id="3:2079" name="Planner state · Apple duplicated" x="5920" y="2160" width="1600" height="1100" />
+  <frame id="3:2346" name="Planner state · Two foods selected" x="7600" y="2160" width="1600" height="1100" />
+  <frame id="3:2613" name="Planner state · Plan saved" x="9280" y="2160" width="1600" height="1100">
+    <frame id="3:2614" name="Sidebar" x="0" y="0" width="224" height="1100">
+      <text id="3:2615" name="mealora" x="28" y="34" width="135" height="43" />
+      <text id="3:2616" name="A little better, every day." x="28" y="83" width="122" height="13" />
+      <frame id="3:2617" name="Nav · Dashboard" x="16" y="164" width="192" height="50">
+        <frame id="3:2618" name="Dashboard icon" x="16" y="13" width="24" height="24" />
+        <text id="3:2624" name="Dashboard" x="50" y="15" width="68" height="17" />
+      </frame>
+      <frame id="3:2625" name="Nav · Weekly Planner" x="16" y="226" width="192" height="50">
+        <frame id="3:2626" name="Weekly Planner icon" x="16" y="13" width="24" height="24" />
+        <text id="3:2630" name="Weekly Planner" x="50" y="15" width="101" height="17" />
+      </frame>
+      <frame id="3:2631" name="Nav · Food Explorer" x="16" y="288" width="192" height="50">
+        <frame id="3:2632" name="Food Explorer icon" x="16" y="13" width="24" height="24" />
+        <text id="3:2636" name="Food Explorer" x="50" y="15" width="88" height="17" />
+      </frame>
+      <frame id="3:2637" name="Nav · Statistics" x="16" y="350" width="192" height="50">
+        <frame id="3:2638" name="Statistics icon" x="16" y="13" width="24" height="24" />
+        <text id="3:2641" name="Statistics" x="50" y="15" width="58" height="17" />
+      </frame>
+      <frame id="3:2642" name="Nav · Profile &amp; Settings" x="16" y="412" width="192" height="50">
+        <frame id="3:2643" name="Profile &amp; Settings icon" x="16" y="13" width="24" height="24" />
+        <text id="3:2647" name="Profile &amp; Settings" x="50" y="15" width="109" height="17" />
+      </frame>
+      <frame id="3:2648" name="Mindful planning note" x="20" y="768" width="184" height="170">
+        <text id="3:2649" name="Good things
+take a little care." x="18" y="20" width="156" height="48" />
+        <text id="3:2650" name="Plan with intention.
+Enjoy every bite." x="18" y="89" width="115" height="32" />
+      </frame>
+      <frame id="3:2651" name="Olivia profile" x="24" y="1006" width="40" height="40" />
+      <text id="3:2652" name="Olivia Martin" x="76" y="1008" width="86" height="17" />
+      <text id="3:2653" name="Your personal space" x="76" y="1031" width="98" height="13" />
+    </frame>
+    <frame id="3:2654" name="Header" x="256" y="32" width="1312" height="100">
+      <text id="3:2655" name="YOUR WEEKLY PLANNER" x="0" y="0" width="121" height="13" />
+      <text id="3:2656" name="A little planning. A lot of good." x="0" y="22" width="500" height="43" />
+      <text id="3:2657" name="Your week, thoughtfully put together." x="0" y="70" width="236" height="17" />
+      <frame id="3:2658" name="Notifications" x="1180" y="18" width="44" height="44">
+        <frame id="3:2659" name="Notification bell" x="10" y="10" width="24" height="24" />
+      </frame>
+      <frame id="3:2662" name="Open profile" x="1240" y="12" width="54" height="54" />
+    </frame>
+    <frame id="3:2663" name="Workspace" x="256" y="156" width="1312" height="908">
+      <text id="3:2664" name="Nov 16 – 22, 2026" x="0" y="8" width="216" height="31" />
+      <frame id="3:2665" name="‹" x="266" y="0" width="40" height="38">
+        <text id="3:2666" name="‹" x="16" y="10" width="5" height="16" />
+      </frame>
+      <frame id="3:2667" name="›" x="314" y="0" width="40" height="38">
+        <text id="3:2668" name="›" x="16" y="10" width="5" height="16" />
+      </frame>
+      <frame id="3:2669" name="Today" x="366" y="0" width="78" height="38">
+        <text id="3:2670" name="Today" x="16" y="10" width="36" height="16" />
+      </frame>
+      <frame id="3:2671" name="↶ Undo" x="724" y="0" width="92" height="38">
+        <text id="3:2672" name="↶ Undo" x="16" y="10" width="50" height="16" />
+      </frame>
+      <frame id="3:2673" name="↷ Redo" x="824" y="0" width="92" height="38">
+        <text id="3:2674" name="↷ Redo" x="16" y="10" width="50" height="16" />
+      </frame>
+      <frame id="3:2675" name="Save Plan" x="1188" y="0" width="124" height="38">
+        <text id="3:2676" name="Save Plan" x="16" y="10" width="58" height="16" />
+      </frame>
+      <frame id="3:2677" name="Seven-day meal calendar" x="0" y="62" width="1000" height="580">
+        <frame id="3:2678" name="Day · MON" x="86" y="12" width="121" height="51">
+          <text id="3:2679" name="MON  16" x="16" y="16" width="52" height="16" />
+        </frame>
+        <frame id="3:2680" name="Day · TUE" x="215" y="12" width="121" height="51">
+          <text id="3:2681" name="TUE  17" x="16" y="16" width="45" height="16" />
+        </frame>
+        <frame id="3:2682" name="Day · WED" x="344" y="12" width="121" height="51">
+          <text id="3:2683" name="WED  18" x="16" y="16" width="49" height="16" />
+        </frame>
+        <frame id="3:2684" name="Day · THU" x="473" y="12" width="121" height="51">
+          <text id="3:2685" name="THU  19" x="16" y="16" width="46" height="16" />
+        </frame>
+        <frame id="3:2686" name="Day · FRI" x="602" y="12" width="121" height="51">
+          <text id="3:2687" name="FRI  20" x="16" y="16" width="47" height="16" />
+        </frame>
+        <frame id="3:2688" name="Day · SAT" x="731" y="12" width="121" height="51">
+          <text id="3:2689" name="SAT  21" x="16" y="16" width="44" height="16" />
+        </frame>
+        <frame id="3:2690" name="Day · SUN" x="860" y="12" width="121" height="51">
+          <text id="3:2691" name="SUN  22" x="16" y="16" width="49" height="16" />
+        </frame>
+        <text id="3:2692" name="Breakfast" x="12" y="104" width="53" height="15" />
+        <frame id="3:2693" name="Slot · MON · Breakfast" x="86" y="76" width="121" height="114">
+          <frame id="3:2694" name="Meal card · MON · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2695" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2696" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2697" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2698" name="Slot · TUE · Breakfast" x="215" y="76" width="121" height="114">
+          <frame id="3:2699" name="Meal card · TUE · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2700" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2701" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2702" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2703" name="Slot · WED · Breakfast" x="344" y="76" width="121" height="114">
+          <frame id="3:2704" name="Meal card · WED · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2705" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2706" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2707" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2708" name="Slot · THU · Breakfast" x="473" y="76" width="121" height="114">
+          <frame id="3:2709" name="Meal card · THU · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2710" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2711" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2712" name="430 kcal" x="6" y="82" width="38" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2713" name="Slot · FRI · Breakfast" x="602" y="76" width="121" height="114">
+          <frame id="3:2714" name="Meal card · FRI · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2715" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2716" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2717" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2718" name="Slot · SAT · Breakfast" x="731" y="76" width="121" height="114">
+          <frame id="3:2719" name="Meal card · SAT · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2720" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2721" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2722" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2723" name="Slot · SUN · Breakfast" x="860" y="76" width="121" height="114">
+          <frame id="3:2724" name="Meal card · SUN · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2725" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2726" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2727" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <text id="3:2728" name="Lunch" x="12" y="228" width="32" height="15" />
+        <frame id="3:2729" name="Slot · MON · Lunch" x="86" y="200" width="121" height="114">
+          <frame id="3:2730" name="Meal card · MON · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:2731" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2732" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:2733" name="520 kcal" x="6" y="82" width="38" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2734" name="Slot · TUE · Lunch" x="215" y="200" width="121" height="114">
+          <frame id="3:2735" name="Meal card · TUE · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:2736" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2737" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:2738" name="520 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2739" name="Slot · WED · Lunch" x="344" y="200" width="121" height="114">
+          <frame id="3:2740" name="Meal card · WED · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:2741" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2742" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:2743" name="520 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2744" name="Slot · THU · Lunch" x="473" y="200" width="121" height="114">
+          <frame id="3:2745" name="Meal card · THU · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:2746" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2747" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:2748" name="520 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2749" name="Slot · FRI · Lunch" x="602" y="200" width="121" height="114">
+          <frame id="3:2750" name="Meal card · FRI · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:2751" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2752" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:2753" name="520 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2754" name="Slot · SAT · Lunch" x="731" y="200" width="121" height="114">
+          <frame id="3:2755" name="Meal card · SAT · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:2756" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2757" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:2758" name="520 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2759" name="Slot · SUN · Lunch" x="860" y="200" width="121" height="114">
+          <frame id="3:2760" name="Meal card · SUN · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:2761" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2762" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:2763" name="520 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <text id="3:2764" name="Dinner" x="12" y="352" width="36" height="15" />
+        <frame id="3:2765" name="Slot · MON · Dinner" x="86" y="324" width="121" height="114">
+          <frame id="3:2766" name="Meal card · MON · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:2767" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2768" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:2769" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2770" name="Slot · TUE · Dinner" x="215" y="324" width="121" height="114">
+          <frame id="3:2771" name="Meal card · TUE · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:2772" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2773" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:2774" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2775" name="Slot · WED · Dinner" x="344" y="324" width="121" height="114">
+          <frame id="3:2776" name="Meal card · WED · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:2777" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2778" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:2779" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2780" name="Slot · THU · Dinner" x="473" y="324" width="121" height="114">
+          <frame id="3:2781" name="Meal card · THU · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:2782" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2783" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:2784" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2785" name="Slot · FRI · Dinner" x="602" y="324" width="121" height="114">
+          <frame id="3:2786" name="Meal card · FRI · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:2787" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2788" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:2789" name="610 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2790" name="Slot · SAT · Dinner" x="731" y="324" width="121" height="114">
+          <frame id="3:2791" name="Meal card · SAT · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:2792" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2793" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:2794" name="610 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2795" name="Slot · SUN · Dinner" x="860" y="324" width="121" height="114">
+          <frame id="3:2796" name="Meal card · SUN · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:2797" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2798" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:2799" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <text id="3:2800" name="Snacks" x="12" y="476" width="38" height="15" />
+        <frame id="3:2801" name="Slot · MON · Snacks" x="86" y="448" width="121" height="114">
+          <frame id="3:3437" name="Placed apple" x="5" y="5" width="111" height="104">
+            <frame id="3:3438" name="Apple photo" x="4" y="4" width="103" height="54" />
+            <text id="3:3439" name="Apple" x="6" y="63" width="28" height="13" />
+            <text id="3:3440" name="95 kcal" x="6" y="82" width="33" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2803" name="Slot · TUE · Snacks" x="215" y="448" width="121" height="114">
+          <text id="3:2804" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:2805" name="Slot · WED · Snacks" x="344" y="448" width="121" height="114">
+          <text id="3:2806" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:2807" name="Slot · THU · Snacks" x="473" y="448" width="121" height="114">
+          <text id="3:2808" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:2809" name="Slot · FRI · Snacks" x="602" y="448" width="121" height="114">
+          <text id="3:2810" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:2811" name="Slot · SAT · Snacks" x="731" y="448" width="121" height="114">
+          <text id="3:2812" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:2813" name="Slot · SUN · Snacks" x="860" y="448" width="121" height="114">
+          <text id="3:2814" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+      </frame>
+      <frame id="3:2815" name="Selected day nutrition" x="1020" y="62" width="292" height="580">
+        <text id="3:2816" name="MONDAY, NOV 16" x="24" y="25" width="86" height="13" />
+        <text id="3:2817" name="A nourishing day" x="24" y="49" width="179" height="28" />
+        <ellipse id="3:2818" name="Daily calorie progress ring" x="63" y="101" width="166" height="166" />
+        <ellipse id="3:2819" name="75 percent of daily calorie target" x="63" y="101" width="166" height="166" />
+        <text id="3:2820" name="1,650" x="95" y="148" width="73" height="39" />
+        <text id="3:2821" name="of 2,200 kcal" x="99" y="189" width="72" height="15" />
+        <text id="3:2822" name="Protein" x="24" y="304" width="47" height="17" />
+        <text id="3:2823" name="120 / 150 g" x="157" y="305" width="75" height="16" />
+        <frame id="3:2824" name="Protein track" x="24" y="332" width="244" height="7" />
+        <frame id="3:2825" name="Protein progress" x="24" y="332" width="196.01333618164062" height="7" />
+        <text id="3:2826" name="Carbs" x="24" y="368" width="37" height="17" />
+        <text id="3:2827" name="180 / 220 g" x="157" y="369" width="72" height="16" />
+        <frame id="3:2828" name="Carbs track" x="24" y="396" width="244" height="7" />
+        <frame id="3:2829" name="Carbs progress" x="24" y="396" width="227.36363220214844" height="7" />
+        <text id="3:2830" name="Fat" x="24" y="432" width="21" height="17" />
+        <text id="3:2831" name="50 / 80 g" x="157" y="433" width="67" height="16" />
+        <frame id="3:2832" name="Fat track" x="24" y="460" width="244" height="7" />
+        <frame id="3:2833" name="Fat progress" x="24" y="460" width="153.4149932861328" height="7" />
+        <frame id="3:2834" name="Nutrition tip" x="18" y="512" width="256" height="49" />
+        <text id="3:2835" name="550 kcal left to nourish your day." x="31" y="529" width="180" height="15" />
+      </frame>
+      <frame id="3:2836" name="Always-visible food tray" x="0" y="664" width="1312" height="244">
+        <text id="3:2837" name="A little of what you love" x="22" y="18" width="245" height="27" />
+        <text id="3:2838" name="Drag ingredients or saved meals into your week." x="22" y="49" width="261" height="15" />
+        <frame id="3:2839" name="⌕  Search foods" x="608" y="18" width="200" height="38">
+          <text id="3:2840" name="⌕  Search foods" x="16" y="10" width="93" height="16" />
+        </frame>
+        <frame id="3:2841" name="All foods" x="820" y="18" width="104" height="38">
+          <text id="3:2842" name="All foods" x="16" y="10" width="54" height="16" />
+        </frame>
+        <frame id="3:2843" name="Saved meals" x="934" y="18" width="124" height="38">
+          <text id="3:2844" name="Saved meals" x="16" y="10" width="74" height="16" />
+        </frame>
+        <frame id="3:2845" name="View all foods →" x="1110" y="18" width="182" height="38">
+          <text id="3:2846" name="View all foods →" x="16" y="10" width="98" height="16" />
+        </frame>
+        <frame id="3:2847" name="Horizontal food collection" x="20" y="84" width="1274" height="141">
+          <frame id="3:2848" name="Tray item · Apple" x="0" y="0" width="152" height="135">
+            <frame id="3:2849" name="Apple photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:2850" name="Apple" x="10" y="85" width="31" height="15" />
+            <text id="3:2851" name="95 kcal · 1 medium" x="10" y="109" width="82" height="12" />
+          </frame>
+          <frame id="3:2852" name="Tray item · Banana" x="164" y="0" width="152" height="135">
+            <frame id="3:2853" name="Banana photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:2854" name="Banana" x="10" y="85" width="42" height="15" />
+            <text id="3:2855" name="105 kcal · 1 medium" x="10" y="109" width="86" height="12" />
+          </frame>
+          <frame id="3:2856" name="Tray item · Chicken breast" x="328" y="0" width="152" height="135">
+            <frame id="3:2857" name="Chicken breast photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:2858" name="Chicken breast" x="10" y="85" width="81" height="15" />
+            <text id="3:2859" name="165 kcal · 100 g" x="10" y="109" width="69" height="12" />
+          </frame>
+          <frame id="3:2860" name="Tray item · Rice" x="492" y="0" width="152" height="135">
+            <frame id="3:2861" name="Rice photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:2862" name="Rice" x="10" y="85" width="23" height="15" />
+            <text id="3:2863" name="130 kcal · 100 g" x="10" y="109" width="70" height="12" />
+          </frame>
+          <frame id="3:2864" name="Tray item · Avocado" x="656" y="0" width="152" height="135">
+            <frame id="3:2865" name="Avocado photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:2866" name="Avocado" x="10" y="85" width="48" height="15" />
+            <text id="3:2867" name="160 kcal · 100 g" x="10" y="109" width="70" height="12" />
+          </frame>
+          <frame id="3:2868" name="Tray item · Broccoli" x="820" y="0" width="152" height="135">
+            <frame id="3:2869" name="Broccoli photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:2870" name="Broccoli" x="10" y="85" width="43" height="15" />
+            <text id="3:2871" name="34 kcal · 100 g" x="10" y="109" width="67" height="12" />
+          </frame>
+          <frame id="3:2872" name="Tray item · Salmon" x="984" y="0" width="152" height="135">
+            <frame id="3:2873" name="Salmon photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:2874" name="Salmon" x="10" y="85" width="40" height="15" />
+            <text id="3:2875" name="208 kcal · 100 g" x="10" y="109" width="73" height="12" />
+          </frame>
+          <frame id="3:2876" name="Tray item · Berry oat bowl" x="1148" y="0" width="152" height="135">
+            <frame id="3:2877" name="Berry oat bowl photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:2878" name="Berry oat bowl" x="10" y="85" width="83" height="15" />
+            <text id="3:2879" name="430 kcal · 1 bowl" x="10" y="109" width="76" height="12" />
+          </frame>
+          <frame id="3:7507" name="Tray item · Fruit &amp; Oat Bowl" x="1312" y="0" width="152" height="135">
+            <frame id="3:7508" name="Berry oat bowl photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:7509" name="Berry oat bowl" x="10" y="85" width="91" height="15" />
+            <text id="3:7510" name="430 kcal · 1 bowl" x="10" y="109" width="76" height="12" />
+          </frame>
+        </frame>
+      </frame>
+    </frame>
+    <frame id="3:3441" name="Saved confirmation" x="630" y="50" width="400" height="60">
+      <text id="3:3442" name="✓  Your week is saved. A little peace of mind." x="20" y="20" width="266" height="16" />
+    </frame>
+  </frame>
+  <frame id="3:2880" name="Planner state · Next week" x="10960" y="2160" width="1600" height="1100">
+    <frame id="3:2881" name="Sidebar" x="0" y="0" width="224" height="1100">
+      <text id="3:2882" name="mealora" x="28" y="34" width="135" height="43" />
+      <text id="3:2883" name="A little better, every day." x="28" y="83" width="122" height="13" />
+      <frame id="3:2884" name="Nav · Dashboard" x="16" y="164" width="192" height="50">
+        <frame id="3:2885" name="Dashboard icon" x="16" y="13" width="24" height="24" />
+        <text id="3:2891" name="Dashboard" x="50" y="15" width="68" height="17" />
+      </frame>
+      <frame id="3:2892" name="Nav · Weekly Planner" x="16" y="226" width="192" height="50">
+        <frame id="3:2893" name="Weekly Planner icon" x="16" y="13" width="24" height="24" />
+        <text id="3:2897" name="Weekly Planner" x="50" y="15" width="101" height="17" />
+      </frame>
+      <frame id="3:2898" name="Nav · Food Explorer" x="16" y="288" width="192" height="50">
+        <frame id="3:2899" name="Food Explorer icon" x="16" y="13" width="24" height="24" />
+        <text id="3:2903" name="Food Explorer" x="50" y="15" width="88" height="17" />
+      </frame>
+      <frame id="3:2904" name="Nav · Statistics" x="16" y="350" width="192" height="50">
+        <frame id="3:2905" name="Statistics icon" x="16" y="13" width="24" height="24" />
+        <text id="3:2908" name="Statistics" x="50" y="15" width="58" height="17" />
+      </frame>
+      <frame id="3:2909" name="Nav · Profile &amp; Settings" x="16" y="412" width="192" height="50">
+        <frame id="3:2910" name="Profile &amp; Settings icon" x="16" y="13" width="24" height="24" />
+        <text id="3:2914" name="Profile &amp; Settings" x="50" y="15" width="109" height="17" />
+      </frame>
+      <frame id="3:2915" name="Mindful planning note" x="20" y="768" width="184" height="170">
+        <text id="3:2916" name="Good things
+take a little care." x="18" y="20" width="156" height="48" />
+        <text id="3:2917" name="Plan with intention.
+Enjoy every bite." x="18" y="89" width="115" height="32" />
+      </frame>
+      <frame id="3:2918" name="Olivia profile" x="24" y="1006" width="40" height="40" />
+      <text id="3:2919" name="Olivia Martin" x="76" y="1008" width="86" height="17" />
+      <text id="3:2920" name="Your personal space" x="76" y="1031" width="98" height="13" />
+    </frame>
+    <frame id="3:2921" name="Header" x="256" y="32" width="1312" height="100">
+      <text id="3:2922" name="YOUR WEEKLY PLANNER" x="0" y="0" width="121" height="13" />
+      <text id="3:2923" name="A little planning. A lot of good." x="0" y="22" width="500" height="43" />
+      <text id="3:2924" name="Your week, thoughtfully put together." x="0" y="70" width="236" height="17" />
+      <frame id="3:2925" name="Notifications" x="1180" y="18" width="44" height="44">
+        <frame id="3:2926" name="Notification bell" x="10" y="10" width="24" height="24" />
+      </frame>
+      <frame id="3:2929" name="Open profile" x="1240" y="12" width="54" height="54" />
+    </frame>
+    <frame id="3:2930" name="Workspace" x="256" y="156" width="1312" height="908">
+      <text id="3:2931" name="Nov 16 – 22, 2026" x="0" y="8" width="222" height="31" />
+      <frame id="3:2932" name="‹" x="266" y="0" width="40" height="38">
+        <text id="3:2933" name="‹" x="16" y="10" width="5" height="16" />
+      </frame>
+      <frame id="3:2934" name="›" x="314" y="0" width="40" height="38">
+        <text id="3:2935" name="›" x="16" y="10" width="5" height="16" />
+      </frame>
+      <frame id="3:2936" name="Today" x="366" y="0" width="78" height="38">
+        <text id="3:2937" name="Today" x="16" y="10" width="36" height="16" />
+      </frame>
+      <frame id="3:2938" name="↶ Undo" x="724" y="0" width="92" height="38">
+        <text id="3:2939" name="↶ Undo" x="16" y="10" width="50" height="16" />
+      </frame>
+      <frame id="3:2940" name="↷ Redo" x="824" y="0" width="92" height="38">
+        <text id="3:2941" name="↷ Redo" x="16" y="10" width="50" height="16" />
+      </frame>
+      <frame id="3:2942" name="Save Plan" x="1188" y="0" width="124" height="38">
+        <text id="3:2943" name="Save Plan" x="16" y="10" width="58" height="16" />
+      </frame>
+      <frame id="3:2944" name="Seven-day meal calendar" x="0" y="62" width="1000" height="580">
+        <frame id="3:2945" name="Day · MON" x="86" y="12" width="121" height="51">
+          <text id="3:2946" name="MON  16" x="16" y="16" width="55" height="16" />
+        </frame>
+        <frame id="3:2947" name="Day · TUE" x="215" y="12" width="121" height="51">
+          <text id="3:2948" name="TUE  17" x="16" y="16" width="48" height="16" />
+        </frame>
+        <frame id="3:2949" name="Day · WED" x="344" y="12" width="121" height="51">
+          <text id="3:2950" name="WED  18" x="16" y="16" width="52" height="16" />
+        </frame>
+        <frame id="3:2951" name="Day · THU" x="473" y="12" width="121" height="51">
+          <text id="3:2952" name="THU  19" x="16" y="16" width="49" height="16" />
+        </frame>
+        <frame id="3:2953" name="Day · FRI" x="602" y="12" width="121" height="51">
+          <text id="3:2954" name="FRI  20" x="16" y="16" width="47" height="16" />
+        </frame>
+        <frame id="3:2955" name="Day · SAT" x="731" y="12" width="121" height="51">
+          <text id="3:2956" name="SAT  21" x="16" y="16" width="47" height="16" />
+        </frame>
+        <frame id="3:2957" name="Day · SUN" x="860" y="12" width="121" height="51">
+          <text id="3:2958" name="SUN  22" x="16" y="16" width="49" height="16" />
+        </frame>
+        <text id="3:2959" name="Breakfast" x="12" y="104" width="53" height="15" />
+        <frame id="3:2960" name="Slot · MON · Breakfast" x="86" y="76" width="121" height="114">
+          <frame id="3:2961" name="Meal card · MON · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2962" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2963" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2964" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2965" name="Slot · TUE · Breakfast" x="215" y="76" width="121" height="114">
+          <frame id="3:2966" name="Meal card · TUE · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2967" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2968" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2969" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2970" name="Slot · WED · Breakfast" x="344" y="76" width="121" height="114">
+          <frame id="3:2971" name="Meal card · WED · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2972" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2973" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2974" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2975" name="Slot · THU · Breakfast" x="473" y="76" width="121" height="114">
+          <frame id="3:2976" name="Meal card · THU · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2977" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2978" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2979" name="430 kcal" x="6" y="82" width="38" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2980" name="Slot · FRI · Breakfast" x="602" y="76" width="121" height="114">
+          <frame id="3:2981" name="Meal card · FRI · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2982" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2983" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2984" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2985" name="Slot · SAT · Breakfast" x="731" y="76" width="121" height="114">
+          <frame id="3:2986" name="Meal card · SAT · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2987" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2988" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2989" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:2990" name="Slot · SUN · Breakfast" x="860" y="76" width="121" height="114">
+          <frame id="3:2991" name="Meal card · SUN · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:2992" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2993" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:2994" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <text id="3:2995" name="Lunch" x="12" y="228" width="32" height="15" />
+        <frame id="3:2996" name="Slot · MON · Lunch" x="86" y="200" width="121" height="114">
+          <frame id="3:2997" name="Meal card · MON · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:2998" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:2999" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3000" name="520 kcal" x="6" y="82" width="38" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3001" name="Slot · TUE · Lunch" x="215" y="200" width="121" height="114">
+          <frame id="3:3002" name="Meal card · TUE · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3003" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3004" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3005" name="520 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3006" name="Slot · WED · Lunch" x="344" y="200" width="121" height="114">
+          <frame id="3:3007" name="Meal card · WED · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3008" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3009" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3010" name="520 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3011" name="Slot · THU · Lunch" x="473" y="200" width="121" height="114">
+          <frame id="3:3012" name="Meal card · THU · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3013" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3014" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3015" name="520 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3016" name="Slot · FRI · Lunch" x="602" y="200" width="121" height="114">
+          <frame id="3:3017" name="Meal card · FRI · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3018" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3019" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3020" name="520 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3021" name="Slot · SAT · Lunch" x="731" y="200" width="121" height="114">
+          <frame id="3:3022" name="Meal card · SAT · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3023" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3024" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3025" name="520 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3026" name="Slot · SUN · Lunch" x="860" y="200" width="121" height="114">
+          <frame id="3:3027" name="Meal card · SUN · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3028" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3029" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3030" name="520 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <text id="3:3031" name="Dinner" x="12" y="352" width="36" height="15" />
+        <frame id="3:3032" name="Slot · MON · Dinner" x="86" y="324" width="121" height="114">
+          <frame id="3:3033" name="Meal card · MON · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3034" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3035" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3036" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3037" name="Slot · TUE · Dinner" x="215" y="324" width="121" height="114">
+          <frame id="3:3038" name="Meal card · TUE · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3039" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3040" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3041" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3042" name="Slot · WED · Dinner" x="344" y="324" width="121" height="114">
+          <frame id="3:3043" name="Meal card · WED · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3044" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3045" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3046" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3047" name="Slot · THU · Dinner" x="473" y="324" width="121" height="114">
+          <frame id="3:3048" name="Meal card · THU · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3049" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3050" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3051" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3052" name="Slot · FRI · Dinner" x="602" y="324" width="121" height="114">
+          <frame id="3:3053" name="Meal card · FRI · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3054" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3055" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3056" name="610 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3057" name="Slot · SAT · Dinner" x="731" y="324" width="121" height="114">
+          <frame id="3:3058" name="Meal card · SAT · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3059" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3060" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3061" name="610 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3062" name="Slot · SUN · Dinner" x="860" y="324" width="121" height="114">
+          <frame id="3:3063" name="Meal card · SUN · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3064" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3065" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3066" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <text id="3:3067" name="Snacks" x="12" y="476" width="38" height="15" />
+        <frame id="3:3068" name="Slot · MON · Snacks" x="86" y="448" width="121" height="114">
+          <text id="3:3069" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:3070" name="Slot · TUE · Snacks" x="215" y="448" width="121" height="114">
+          <text id="3:3071" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:3072" name="Slot · WED · Snacks" x="344" y="448" width="121" height="114">
+          <text id="3:3073" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:3074" name="Slot · THU · Snacks" x="473" y="448" width="121" height="114">
+          <text id="3:3075" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:3076" name="Slot · FRI · Snacks" x="602" y="448" width="121" height="114">
+          <text id="3:3077" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:3078" name="Slot · SAT · Snacks" x="731" y="448" width="121" height="114">
+          <text id="3:3079" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:3080" name="Slot · SUN · Snacks" x="860" y="448" width="121" height="114">
+          <text id="3:3081" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+      </frame>
+      <frame id="3:3082" name="Selected day nutrition" x="1020" y="62" width="292" height="580">
+        <text id="3:3083" name="MONDAY, NOV 16" x="24" y="25" width="88" height="13" />
+        <text id="3:3084" name="A nourishing day" x="24" y="49" width="179" height="28" />
+        <ellipse id="3:3085" name="Daily calorie progress ring" x="63" y="101" width="166" height="166" />
+        <ellipse id="3:3086" name="75 percent of daily calorie target" x="63" y="101" width="166" height="166" />
+        <text id="3:3087" name="1,650" x="95" y="148" width="77" height="39" />
+        <text id="3:3088" name="of 2,200 kcal" x="99" y="189" width="72" height="15" />
+        <text id="3:3089" name="Protein" x="24" y="304" width="47" height="17" />
+        <text id="3:3090" name="120 / 150 g" x="157" y="305" width="66" height="16" />
+        <frame id="3:3091" name="Protein track" x="24" y="332" width="244" height="7" />
+        <frame id="3:3092" name="Protein progress" x="24" y="332" width="195.1999969482422" height="7" />
+        <text id="3:3093" name="Carbs" x="24" y="368" width="37" height="17" />
+        <text id="3:3094" name="180 / 220 g" x="157" y="369" width="70" height="16" />
+        <frame id="3:3095" name="Carbs track" x="24" y="396" width="244" height="7" />
+        <frame id="3:3096" name="Carbs progress" x="24" y="396" width="199.63636779785156" height="7" />
+        <text id="3:3097" name="Fat" x="24" y="432" width="21" height="17" />
+        <text id="3:3098" name="50 / 80 g" x="157" y="433" width="57" height="16" />
+        <frame id="3:3099" name="Fat track" x="24" y="460" width="244" height="7" />
+        <frame id="3:3100" name="Fat progress" x="24" y="460" width="152.5" height="7" />
+        <frame id="3:3101" name="Nutrition tip" x="18" y="512" width="256" height="49" />
+        <text id="3:3102" name="550 kcal left to nourish your day." x="31" y="529" width="181" height="15" />
+      </frame>
+      <frame id="3:3103" name="Always-visible food tray" x="0" y="664" width="1312" height="244">
+        <text id="3:3104" name="A little of what you love" x="22" y="18" width="245" height="27" />
+        <text id="3:3105" name="Drag ingredients or saved meals into your week." x="22" y="49" width="261" height="15" />
+        <frame id="3:3106" name="⌕  Search foods" x="608" y="18" width="200" height="38">
+          <text id="3:3107" name="⌕  Search foods" x="16" y="10" width="93" height="16" />
+        </frame>
+        <frame id="3:3108" name="All foods" x="820" y="18" width="104" height="38">
+          <text id="3:3109" name="All foods" x="16" y="10" width="54" height="16" />
+        </frame>
+        <frame id="3:3110" name="Saved meals" x="934" y="18" width="124" height="38">
+          <text id="3:3111" name="Saved meals" x="16" y="10" width="74" height="16" />
+        </frame>
+        <frame id="3:3112" name="View all foods →" x="1110" y="18" width="182" height="38">
+          <text id="3:3113" name="View all foods →" x="16" y="10" width="98" height="16" />
+        </frame>
+        <frame id="3:3114" name="Horizontal food collection" x="20" y="84" width="1274" height="141">
+          <frame id="3:3115" name="Tray item · Apple" x="0" y="0" width="152" height="135">
+            <frame id="3:3116" name="Apple photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3117" name="Apple" x="10" y="85" width="31" height="15" />
+            <text id="3:3118" name="95 kcal · 1 medium" x="10" y="109" width="82" height="12" />
+          </frame>
+          <frame id="3:3119" name="Tray item · Banana" x="164" y="0" width="152" height="135">
+            <frame id="3:3120" name="Banana photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3121" name="Banana" x="10" y="85" width="42" height="15" />
+            <text id="3:3122" name="105 kcal · 1 medium" x="10" y="109" width="86" height="12" />
+          </frame>
+          <frame id="3:3123" name="Tray item · Chicken breast" x="328" y="0" width="152" height="135">
+            <frame id="3:3124" name="Chicken breast photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3125" name="Chicken breast" x="10" y="85" width="81" height="15" />
+            <text id="3:3126" name="165 kcal · 100 g" x="10" y="109" width="69" height="12" />
+          </frame>
+          <frame id="3:3127" name="Tray item · Rice" x="492" y="0" width="152" height="135">
+            <frame id="3:3128" name="Rice photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3129" name="Rice" x="10" y="85" width="23" height="15" />
+            <text id="3:3130" name="130 kcal · 100 g" x="10" y="109" width="70" height="12" />
+          </frame>
+          <frame id="3:3131" name="Tray item · Avocado" x="656" y="0" width="152" height="135">
+            <frame id="3:3132" name="Avocado photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3133" name="Avocado" x="10" y="85" width="48" height="15" />
+            <text id="3:3134" name="160 kcal · 100 g" x="10" y="109" width="70" height="12" />
+          </frame>
+          <frame id="3:3135" name="Tray item · Broccoli" x="820" y="0" width="152" height="135">
+            <frame id="3:3136" name="Broccoli photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3137" name="Broccoli" x="10" y="85" width="43" height="15" />
+            <text id="3:3138" name="34 kcal · 100 g" x="10" y="109" width="67" height="12" />
+          </frame>
+          <frame id="3:3139" name="Tray item · Salmon" x="984" y="0" width="152" height="135">
+            <frame id="3:3140" name="Salmon photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3141" name="Salmon" x="10" y="85" width="40" height="15" />
+            <text id="3:3142" name="208 kcal · 100 g" x="10" y="109" width="73" height="12" />
+          </frame>
+          <frame id="3:3143" name="Tray item · Berry oat bowl" x="1148" y="0" width="152" height="135">
+            <frame id="3:3144" name="Berry oat bowl photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3145" name="Berry oat bowl" x="10" y="85" width="83" height="15" />
+            <text id="3:3146" name="430 kcal · 1 bowl" x="10" y="109" width="76" height="12" />
+          </frame>
+          <frame id="3:7512" name="Tray item · Fruit &amp; Oat Bowl" x="1312" y="0" width="152" height="135">
+            <frame id="3:7513" name="Berry oat bowl photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:7514" name="Berry oat bowl" x="10" y="85" width="91" height="15" />
+            <text id="3:7515" name="430 kcal · 1 bowl" x="10" y="109" width="76" height="12" />
+          </frame>
+        </frame>
+      </frame>
+    </frame>
+  </frame>
+  <frame id="3:3147" name="Planner state · Previous week" x="12640" y="2160" width="1600" height="1100">
+    <frame id="3:3148" name="Sidebar" x="0" y="0" width="224" height="1100">
+      <text id="3:3149" name="mealora" x="28" y="34" width="135" height="43" />
+      <text id="3:3150" name="A little better, every day." x="28" y="83" width="122" height="13" />
+      <frame id="3:3151" name="Nav · Dashboard" x="16" y="164" width="192" height="50">
+        <frame id="3:3152" name="Dashboard icon" x="16" y="13" width="24" height="24" />
+        <text id="3:3158" name="Dashboard" x="50" y="15" width="68" height="17" />
+      </frame>
+      <frame id="3:3159" name="Nav · Weekly Planner" x="16" y="226" width="192" height="50">
+        <frame id="3:3160" name="Weekly Planner icon" x="16" y="13" width="24" height="24" />
+        <text id="3:3164" name="Weekly Planner" x="50" y="15" width="101" height="17" />
+      </frame>
+      <frame id="3:3165" name="Nav · Food Explorer" x="16" y="288" width="192" height="50">
+        <frame id="3:3166" name="Food Explorer icon" x="16" y="13" width="24" height="24" />
+        <text id="3:3170" name="Food Explorer" x="50" y="15" width="88" height="17" />
+      </frame>
+      <frame id="3:3171" name="Nav · Statistics" x="16" y="350" width="192" height="50">
+        <frame id="3:3172" name="Statistics icon" x="16" y="13" width="24" height="24" />
+        <text id="3:3175" name="Statistics" x="50" y="15" width="58" height="17" />
+      </frame>
+      <frame id="3:3176" name="Nav · Profile &amp; Settings" x="16" y="412" width="192" height="50">
+        <frame id="3:3177" name="Profile &amp; Settings icon" x="16" y="13" width="24" height="24" />
+        <text id="3:3181" name="Profile &amp; Settings" x="50" y="15" width="109" height="17" />
+      </frame>
+      <frame id="3:3182" name="Mindful planning note" x="20" y="768" width="184" height="170">
+        <text id="3:3183" name="Good things
+take a little care." x="18" y="20" width="156" height="48" />
+        <text id="3:3184" name="Plan with intention.
+Enjoy every bite." x="18" y="89" width="115" height="32" />
+      </frame>
+      <frame id="3:3185" name="Olivia profile" x="24" y="1006" width="40" height="40" />
+      <text id="3:3186" name="Olivia Martin" x="76" y="1008" width="86" height="17" />
+      <text id="3:3187" name="Your personal space" x="76" y="1031" width="98" height="13" />
+    </frame>
+    <frame id="3:3188" name="Header" x="256" y="32" width="1312" height="100">
+      <text id="3:3189" name="YOUR WEEKLY PLANNER" x="0" y="0" width="121" height="13" />
+      <text id="3:3190" name="A little planning. A lot of good." x="0" y="22" width="500" height="43" />
+      <text id="3:3191" name="Your week, thoughtfully put together." x="0" y="70" width="236" height="17" />
+      <frame id="3:3192" name="Notifications" x="1180" y="18" width="44" height="44">
+        <frame id="3:3193" name="Notification bell" x="10" y="10" width="24" height="24" />
+      </frame>
+      <frame id="3:3196" name="Open profile" x="1240" y="12" width="54" height="54" />
+    </frame>
+    <frame id="3:3197" name="Workspace" x="256" y="156" width="1312" height="908">
+      <text id="3:3198" name="Nov 16 – 22, 2026" x="0" y="8" width="199" height="31" />
+      <frame id="3:3199" name="‹" x="266" y="0" width="40" height="38">
+        <text id="3:3200" name="‹" x="16" y="10" width="5" height="16" />
+      </frame>
+      <frame id="3:3201" name="›" x="314" y="0" width="40" height="38">
+        <text id="3:3202" name="›" x="16" y="10" width="5" height="16" />
+      </frame>
+      <frame id="3:3203" name="Today" x="366" y="0" width="78" height="38">
+        <text id="3:3204" name="Today" x="16" y="10" width="36" height="16" />
+      </frame>
+      <frame id="3:3205" name="↶ Undo" x="724" y="0" width="92" height="38">
+        <text id="3:3206" name="↶ Undo" x="16" y="10" width="50" height="16" />
+      </frame>
+      <frame id="3:3207" name="↷ Redo" x="824" y="0" width="92" height="38">
+        <text id="3:3208" name="↷ Redo" x="16" y="10" width="50" height="16" />
+      </frame>
+      <frame id="3:3209" name="Save Plan" x="1188" y="0" width="124" height="38">
+        <text id="3:3210" name="Save Plan" x="16" y="10" width="58" height="16" />
+      </frame>
+      <frame id="3:3211" name="Seven-day meal calendar" x="0" y="62" width="1000" height="580">
+        <frame id="3:3212" name="Day · MON" x="86" y="12" width="121" height="51">
+          <text id="3:3213" name="MON  16" x="16" y="16" width="47" height="16" />
+        </frame>
+        <frame id="3:3214" name="Day · TUE" x="215" y="12" width="121" height="51">
+          <text id="3:3215" name="TUE  17" x="16" y="16" width="45" height="16" />
+        </frame>
+        <frame id="3:3216" name="Day · WED" x="344" y="12" width="121" height="51">
+          <text id="3:3217" name="WED  18" x="16" y="16" width="46" height="16" />
+        </frame>
+        <frame id="3:3218" name="Day · THU" x="473" y="12" width="121" height="51">
+          <text id="3:3219" name="THU  19" x="16" y="16" width="46" height="16" />
+        </frame>
+        <frame id="3:3220" name="Day · FRI" x="602" y="12" width="121" height="51">
+          <text id="3:3221" name="FRI  20" x="16" y="16" width="44" height="16" />
+        </frame>
+        <frame id="3:3222" name="Day · SAT" x="731" y="12" width="121" height="51">
+          <text id="3:3223" name="SAT  21" x="16" y="16" width="44" height="16" />
+        </frame>
+        <frame id="3:3224" name="Day · SUN" x="860" y="12" width="121" height="51">
+          <text id="3:3225" name="SUN  22" x="16" y="16" width="45" height="16" />
+        </frame>
+        <text id="3:3226" name="Breakfast" x="12" y="104" width="53" height="15" />
+        <frame id="3:3227" name="Slot · MON · Breakfast" x="86" y="76" width="121" height="114">
+          <frame id="3:3228" name="Meal card · MON · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:3229" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3230" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:3231" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3232" name="Slot · TUE · Breakfast" x="215" y="76" width="121" height="114">
+          <frame id="3:3233" name="Meal card · TUE · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:3234" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3235" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:3236" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3237" name="Slot · WED · Breakfast" x="344" y="76" width="121" height="114">
+          <frame id="3:3238" name="Meal card · WED · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:3239" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3240" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:3241" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3242" name="Slot · THU · Breakfast" x="473" y="76" width="121" height="114">
+          <frame id="3:3243" name="Meal card · THU · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:3244" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3245" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:3246" name="430 kcal" x="6" y="82" width="38" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3247" name="Slot · FRI · Breakfast" x="602" y="76" width="121" height="114">
+          <frame id="3:3248" name="Meal card · FRI · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:3249" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3250" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:3251" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3252" name="Slot · SAT · Breakfast" x="731" y="76" width="121" height="114">
+          <frame id="3:3253" name="Meal card · SAT · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:3254" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3255" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:3256" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3257" name="Slot · SUN · Breakfast" x="860" y="76" width="121" height="114">
+          <frame id="3:3258" name="Meal card · SUN · Breakfast" x="5" y="5" width="111" height="104">
+            <frame id="3:3259" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3260" name="Berry oat bowl" x="6" y="63" width="75" height="13" />
+            <text id="3:3261" name="430 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <text id="3:3262" name="Lunch" x="12" y="228" width="32" height="15" />
+        <frame id="3:3263" name="Slot · MON · Lunch" x="86" y="200" width="121" height="114">
+          <frame id="3:3264" name="Meal card · MON · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3265" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3266" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3267" name="520 kcal" x="6" y="82" width="38" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3268" name="Slot · TUE · Lunch" x="215" y="200" width="121" height="114">
+          <frame id="3:3269" name="Meal card · TUE · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3270" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3271" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3272" name="520 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3273" name="Slot · WED · Lunch" x="344" y="200" width="121" height="114">
+          <frame id="3:3274" name="Meal card · WED · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3275" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3276" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3277" name="520 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3278" name="Slot · THU · Lunch" x="473" y="200" width="121" height="114">
+          <frame id="3:3279" name="Meal card · THU · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3280" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3281" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3282" name="520 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3283" name="Slot · FRI · Lunch" x="602" y="200" width="121" height="114">
+          <frame id="3:3284" name="Meal card · FRI · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3285" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3286" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3287" name="520 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3288" name="Slot · SAT · Lunch" x="731" y="200" width="121" height="114">
+          <frame id="3:3289" name="Meal card · SAT · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3290" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3291" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3292" name="520 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3293" name="Slot · SUN · Lunch" x="860" y="200" width="121" height="114">
+          <frame id="3:3294" name="Meal card · SUN · Lunch" x="5" y="5" width="111" height="104">
+            <frame id="3:3295" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3296" name="Chicken &amp; rice" x="6" y="63" width="70" height="13" />
+            <text id="3:3297" name="520 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <text id="3:3298" name="Dinner" x="12" y="352" width="36" height="15" />
+        <frame id="3:3299" name="Slot · MON · Dinner" x="86" y="324" width="121" height="114">
+          <frame id="3:3300" name="Meal card · MON · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3301" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3302" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3303" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3304" name="Slot · TUE · Dinner" x="215" y="324" width="121" height="114">
+          <frame id="3:3305" name="Meal card · TUE · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3306" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3307" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3308" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3309" name="Slot · WED · Dinner" x="344" y="324" width="121" height="114">
+          <frame id="3:3310" name="Meal card · WED · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3311" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3312" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3313" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3314" name="Slot · THU · Dinner" x="473" y="324" width="121" height="114">
+          <frame id="3:3315" name="Meal card · THU · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3316" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3317" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3318" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3319" name="Slot · FRI · Dinner" x="602" y="324" width="121" height="114">
+          <frame id="3:3320" name="Meal card · FRI · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3321" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3322" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3323" name="610 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3324" name="Slot · SAT · Dinner" x="731" y="324" width="121" height="114">
+          <frame id="3:3325" name="Meal card · SAT · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3326" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3327" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3328" name="610 kcal" x="6" y="82" width="39" height="12" />
+          </frame>
+        </frame>
+        <frame id="3:3329" name="Slot · SUN · Dinner" x="860" y="324" width="121" height="114">
+          <frame id="3:3330" name="Meal card · SUN · Dinner" x="5" y="5" width="111" height="104">
+            <frame id="3:3331" name="Meal photograph" x="4" y="4" width="103" height="54" />
+            <text id="3:3332" name="Salmon bowl" x="6" y="63" width="64" height="13" />
+            <text id="3:3333" name="610 kcal" x="6" y="82" width="40" height="12" />
+          </frame>
+        </frame>
+        <text id="3:3334" name="Snacks" x="12" y="476" width="38" height="15" />
+        <frame id="3:3335" name="Slot · MON · Snacks" x="86" y="448" width="121" height="114">
+          <text id="3:3336" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:3337" name="Slot · TUE · Snacks" x="215" y="448" width="121" height="114">
+          <text id="3:3338" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:3339" name="Slot · WED · Snacks" x="344" y="448" width="121" height="114">
+          <text id="3:3340" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:3341" name="Slot · THU · Snacks" x="473" y="448" width="121" height="114">
+          <text id="3:3342" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:3343" name="Slot · FRI · Snacks" x="602" y="448" width="121" height="114">
+          <text id="3:3344" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:3345" name="Slot · SAT · Snacks" x="731" y="448" width="121" height="114">
+          <text id="3:3346" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+        <frame id="3:3347" name="Slot · SUN · Snacks" x="860" y="448" width="121" height="114">
+          <text id="3:3348" name="+" x="51" y="40" width="18" height="34" />
+        </frame>
+      </frame>
+      <frame id="3:3349" name="Selected day nutrition" x="1020" y="62" width="292" height="580">
+        <text id="3:3350" name="MONDAY, NOV 16" x="24" y="25" width="82" height="13" />
+        <text id="3:3351" name="A nourishing day" x="24" y="49" width="179" height="28" />
+        <ellipse id="3:3352" name="Daily calorie progress ring" x="63" y="101" width="166" height="166" />
+        <ellipse id="3:3353" name="75 percent of daily calorie target" x="63" y="101" width="166" height="166" />
+        <text id="3:3354" name="1,650" x="95" y="148" width="77" height="39" />
+        <text id="3:3355" name="of 2,200 kcal" x="99" y="189" width="72" height="15" />
+        <text id="3:3356" name="Protein" x="24" y="304" width="47" height="17" />
+        <text id="3:3357" name="120 / 150 g" x="157" y="305" width="66" height="16" />
+        <frame id="3:3358" name="Protein track" x="24" y="332" width="244" height="7" />
+        <frame id="3:3359" name="Protein progress" x="24" y="332" width="195.1999969482422" height="7" />
+        <text id="3:3360" name="Carbs" x="24" y="368" width="37" height="17" />
+        <text id="3:3361" name="180 / 220 g" x="157" y="369" width="70" height="16" />
+        <frame id="3:3362" name="Carbs track" x="24" y="396" width="244" height="7" />
+        <frame id="3:3363" name="Carbs progress" x="24" y="396" width="199.63636779785156" height="7" />
+        <text id="3:3364" name="Fat" x="24" y="432" width="21" height="17" />
+        <text id="3:3365" name="50 / 80 g" x="157" y="433" width="57" height="16" />
+        <frame id="3:3366" name="Fat track" x="24" y="460" width="244" height="7" />
+        <frame id="3:3367" name="Fat progress" x="24" y="460" width="152.5" height="7" />
+        <frame id="3:3368" name="Nutrition tip" x="18" y="512" width="256" height="49" />
+        <text id="3:3369" name="550 kcal left to nourish your day." x="31" y="529" width="181" height="15" />
+      </frame>
+      <frame id="3:3370" name="Always-visible food tray" x="0" y="664" width="1312" height="244">
+        <text id="3:3371" name="A little of what you love" x="22" y="18" width="245" height="27" />
+        <text id="3:3372" name="Drag ingredients or saved meals into your week." x="22" y="49" width="261" height="15" />
+        <frame id="3:3373" name="⌕  Search foods" x="608" y="18" width="200" height="38">
+          <text id="3:3374" name="⌕  Search foods" x="16" y="10" width="93" height="16" />
+        </frame>
+        <frame id="3:3375" name="All foods" x="820" y="18" width="104" height="38">
+          <text id="3:3376" name="All foods" x="16" y="10" width="54" height="16" />
+        </frame>
+        <frame id="3:3377" name="Saved meals" x="934" y="18" width="124" height="38">
+          <text id="3:3378" name="Saved meals" x="16" y="10" width="74" height="16" />
+        </frame>
+        <frame id="3:3379" name="View all foods →" x="1110" y="18" width="182" height="38">
+          <text id="3:3380" name="View all foods →" x="16" y="10" width="98" height="16" />
+        </frame>
+        <frame id="3:3381" name="Horizontal food collection" x="20" y="84" width="1274" height="141">
+          <frame id="3:3382" name="Tray item · Apple" x="0" y="0" width="152" height="135">
+            <frame id="3:3383" name="Apple photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3384" name="Apple" x="10" y="85" width="31" height="15" />
+            <text id="3:3385" name="95 kcal · 1 medium" x="10" y="109" width="82" height="12" />
+          </frame>
+          <frame id="3:3386" name="Tray item · Banana" x="164" y="0" width="152" height="135">
+            <frame id="3:3387" name="Banana photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3388" name="Banana" x="10" y="85" width="42" height="15" />
+            <text id="3:3389" name="105 kcal · 1 medium" x="10" y="109" width="86" height="12" />
+          </frame>
+          <frame id="3:3390" name="Tray item · Chicken breast" x="328" y="0" width="152" height="135">
+            <frame id="3:3391" name="Chicken breast photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3392" name="Chicken breast" x="10" y="85" width="81" height="15" />
+            <text id="3:3393" name="165 kcal · 100 g" x="10" y="109" width="69" height="12" />
+          </frame>
+          <frame id="3:3394" name="Tray item · Rice" x="492" y="0" width="152" height="135">
+            <frame id="3:3395" name="Rice photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3396" name="Rice" x="10" y="85" width="23" height="15" />
+            <text id="3:3397" name="130 kcal · 100 g" x="10" y="109" width="70" height="12" />
+          </frame>
+          <frame id="3:3398" name="Tray item · Avocado" x="656" y="0" width="152" height="135">
+            <frame id="3:3399" name="Avocado photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3400" name="Avocado" x="10" y="85" width="48" height="15" />
+            <text id="3:3401" name="160 kcal · 100 g" x="10" y="109" width="70" height="12" />
+          </frame>
+          <frame id="3:3402" name="Tray item · Broccoli" x="820" y="0" width="152" height="135">
+            <frame id="3:3403" name="Broccoli photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3404" name="Broccoli" x="10" y="85" width="43" height="15" />
+            <text id="3:3405" name="34 kcal · 100 g" x="10" y="109" width="67" height="12" />
+          </frame>
+          <frame id="3:3406" name="Tray item · Salmon" x="984" y="0" width="152" height="135">
+            <frame id="3:3407" name="Salmon photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3408" name="Salmon" x="10" y="85" width="40" height="15" />
+            <text id="3:3409" name="208 kcal · 100 g" x="10" y="109" width="73" height="12" />
+          </frame>
+          <frame id="3:3410" name="Tray item · Berry oat bowl" x="1148" y="0" width="152" height="135">
+            <frame id="3:3411" name="Berry oat bowl photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:3412" name="Berry oat bowl" x="10" y="85" width="83" height="15" />
+            <text id="3:3413" name="430 kcal · 1 bowl" x="10" y="109" width="76" height="12" />
+          </frame>
+          <frame id="3:7517" name="Tray item · Fruit &amp; Oat Bowl" x="1312" y="0" width="152" height="135">
+            <frame id="3:7518" name="Berry oat bowl photograph" x="7" y="7" width="138" height="71" />
+            <text id="3:7519" name="Berry oat bowl" x="10" y="85" width="91" height="15" />
+            <text id="3:7520" name="430 kcal · 1 bowl" x="10" y="109" width="76" height="12" />
+          </frame>
+        </frame>
+      </frame>
+    </frame>
+  </frame>
+  <frame id="3:3443" name="Explorer state · Multiple ingredients selected" x="-800" y="3440" width="1600" height="1100" />
+  <frame id="3:3595" name="Explorer state · Create Fruit &amp; Oat Bowl" x="880" y="3440" width="1600" height="1100" />
+  <frame id="3:3747" name="Explorer state · Meal saved" x="2560" y="3440" width="1600" height="1100" />
+  <frame id="3:3899" name="Explorer state · Apple nutrition details" x="4240" y="3440" width="1600" height="1100" />
+  <frame id="3:4051" name="Explorer state · Fruit filter" x="5920" y="3440" width="1600" height="1100" />
+  <frame id="3:4655" name="Portion editor · 1 apple" x="-800" y="4720" width="1600" height="1100">
+    <frame id="3:4656" name="Food portion modal" x="520" y="227" width="560" height="646">
+      <text id="3:4657" name="MONDAY · SNACKS" x="28" y="26" width="92" height="13" />
+      <text id="3:4658" name="A little more? A little less?" x="28" y="57" width="341" height="35" />
+      <frame id="3:4659" name="Apple photo" x="28" y="116" width="128" height="118" />
+      <text id="3:4660" name="Apple" x="181" y="134" width="67" height="32" />
+      <text id="3:4661" name="95 kcal · 182 g" x="181" y="179" width="95" height="17" />
+      <text id="3:4662" name="Portions" x="28" y="269" width="52" height="17" />
+      <frame id="3:4663" name="−" x="28" y="306" width="54" height="44">
+        <text id="3:4664" name="−" x="18" y="12" width="9" height="16" />
+      </frame>
+      <text id="3:4665" name="1" x="118" y="314" width="10" height="31" />
+      <frame id="3:4666" name="+" x="170" y="306" width="54" height="44">
+        <text id="3:4667" name="+" x="18" y="12" width="9" height="16" />
+      </frame>
+      <text id="3:4668" name="1 medium apple" x="270" y="320" width="97" height="17" />
+      <frame id="3:4669" name="Portion nutrition" x="28" y="380" width="504" height="73">
+        <text id="3:4670" name="P 0.5 g   ·   C 25 g   ·   F 0.3 g" x="20" y="26" width="190" height="17" />
+      </frame>
+      <frame id="3:4671" name="Duplicate" x="28" y="486" width="150" height="44">
+        <text id="3:4672" name="Duplicate" x="18" y="12" width="55" height="16" />
+      </frame>
+      <frame id="3:4673" name="Remove" x="194" y="486" width="150" height="44">
+        <text id="3:4674" name="Remove" x="18" y="12" width="47" height="16" />
+      </frame>
+      <frame id="3:4675" name="Apply changes →" x="28" y="566" width="504" height="44">
+        <text id="3:4676" name="Apply changes →" x="18" y="12" width="100" height="16" />
+      </frame>
+      <frame id="3:4677" name="×" x="480" y="18" width="52" height="44">
+        <text id="3:4678" name="×" x="18" y="12" width="9" height="16" />
+      </frame>
+    </frame>
+  </frame>
+  <frame id="3:4679" name="Portion editor · 2 apples" x="880" y="4720" width="1600" height="1100">
+    <frame id="3:4680" name="Food portion modal" x="520" y="227" width="560" height="646">
+      <text id="3:4681" name="MONDAY · SNACKS" x="28" y="26" width="92" height="13" />
+      <text id="3:4682" name="A little more? A little less?" x="28" y="57" width="341" height="35" />
+      <frame id="3:4683" name="Apple photo" x="28" y="116" width="128" height="118" />
+      <text id="3:4684" name="Apple" x="181" y="134" width="67" height="32" />
+      <text id="3:4685" name="190 kcal · 364 g" x="181" y="179" width="105" height="17" />
+      <text id="3:4686" name="Portions" x="28" y="269" width="52" height="17" />
+      <frame id="3:4687" name="−" x="28" y="306" width="54" height="44">
+        <text id="3:4688" name="−" x="18" y="12" width="9" height="16" />
+      </frame>
+      <text id="3:4689" name="2" x="118" y="314" width="17" height="31" />
+      <frame id="3:4690" name="+" x="170" y="306" width="54" height="44">
+        <text id="3:4691" name="+" x="18" y="12" width="9" height="16" />
+      </frame>
+      <text id="3:4692" name="2 medium apples" x="270" y="320" width="107" height="17" />
+      <frame id="3:4693" name="Portion nutrition" x="28" y="380" width="504" height="73">
+        <text id="3:4694" name="P 1 g   ·   C 50 g   ·   F 0.6 g" x="20" y="26" width="177" height="17" />
+      </frame>
+      <frame id="3:4695" name="Duplicate" x="28" y="486" width="150" height="44">
+        <text id="3:4696" name="Duplicate" x="18" y="12" width="55" height="16" />
+      </frame>
+      <frame id="3:4697" name="Remove" x="194" y="486" width="150" height="44">
+        <text id="3:4698" name="Remove" x="18" y="12" width="47" height="16" />
+      </frame>
+      <frame id="3:4699" name="Apply changes →" x="28" y="566" width="504" height="44">
+        <text id="3:4700" name="Apply changes →" x="18" y="12" width="100" height="16" />
+      </frame>
+      <frame id="3:4701" name="×" x="480" y="18" width="52" height="44">
+        <text id="3:4702" name="×" x="18" y="12" width="9" height="16" />
+      </frame>
+    </frame>
+  </frame>
+  <frame id="3:4703" name="Planner state · Group moved to Tuesday" x="2560" y="4720" width="1600" height="1100" />
+  <frame id="3:4977" name="Planner state · Fruit &amp; Oat Bowl added" x="4240" y="4720" width="1600" height="1100" />
+  <frame id="3:5647" name="Statistics state · Daily view" x="-800" y="6000" width="1600" height="1100" />
+  <frame id="3:5823" name="Statistics state · Macronutrient charts" x="880" y="6000" width="1600" height="1100" />
+  <frame id="3:6038" name="Profile state · Changes saved" x="2560" y="6000" width="1600" height="1100" />
+  <frame id="3:6165" name="Profile state · Imperial units" x="4240" y="6000" width="1600" height="1100" />
+  <frame id="3:6290" name="Explorer filter · Vegetables" x="-800" y="7280" width="1600" height="1100" />
+  <frame id="3:6442" name="Explorer filter · Proteins" x="880" y="7280" width="1600" height="1100" />
+  <frame id="3:6594" name="Explorer filter · Carbs" x="2560" y="7280" width="1600" height="1100" />
+  <frame id="3:6746" name="Explorer filter · Dairy" x="4240" y="7280" width="1600" height="1100" />
+  <frame id="3:6900" name="Explorer filter · Fats" x="5920" y="7280" width="1600" height="1100" />
+  <rounded-rectangle id="19:2" name="Tomato and Basil Organic Collage 1" x="-561" y="-3065" width="1536" height="1024" />
+</canvas>
