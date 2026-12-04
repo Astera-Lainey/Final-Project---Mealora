@@ -1,25 +1,40 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Page } from "../types";
 import { foods } from "../data/foods";
 import { Header } from "../components/layout/Header";
+import { useMealsStore } from "../store/useMealsStore";
+import { findFood, format, totals } from "../nutrition";
 
 export function Explorer({ go }: { go: (p: Page) => void }) {
   const [filter, setFilter] = useState("All foods");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [selectedFood, setSelectedFood] = useState<(typeof foods)[number] | null>(null);
-  const [savedMeal, setSavedMeal] = useState(
-    () => localStorage.getItem("mealora-fruit-oat-bowl") === "true",
-  );
-  useEffect(() => localStorage.setItem("mealora-fruit-oat-bowl", String(savedMeal)), [savedMeal]);
+  const [justSaved, setJustSaved] = useState(false);
+  const meals = useMealsStore((s) => s.meals);
+  const saveMeal = useMealsStore((s) => s.saveMeal);
+  const deleteMeal = useMealsStore((s) => s.deleteMeal);
   const categories = ["All foods", "Fruits", "Vegetables", "Proteins", "Carbs", "Dairy", "Fats"];
   const shown = foods.filter(
     (food) =>
       (filter === "All foods" || food.category === filter) &&
       food.name.toLowerCase().includes(search.toLowerCase()),
   );
-  const toggle = (name: string) =>
+  const toggle = (name: string) => {
+    setJustSaved(false);
     setSelected((x) => (x.includes(name) ? x.filter((n) => n !== name) : [...x, name]));
+  };
+  // The new meal uses one serving of each selected food, and is named after them.
+  const createMeal = () => {
+    saveMeal(
+      selected.join(" + "),
+      foods
+        .filter((food) => selected.includes(food.name))
+        .map((food) => ({ foodId: food.id, grams: food.servingGrams })),
+    );
+    setSelected([]);
+    setJustSaved(true);
+  };
   return (
     <>
       <Header
@@ -111,7 +126,7 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
         ) : (
           <aside className="creator card">
             <p className="eyebrow pale">YOUR CREATIVE CORNER</p>
-            <h2>{savedMeal ? "Fruit & Oat Bowl" : "A meal, made by you."}</h2>
+            <h2>A meal, made by you.</h2>
             <p>
               {selected.length
                 ? `${selected.length} lovely ingredient${selected.length > 1 ? "s" : ""}, ready to become a meal.`
@@ -141,12 +156,8 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
                 ? selected.join(" · ")
                 : "Drag across the food cards to select ingredients, or click to take a closer look."}
             </p>
-            <button
-              className="pill dark full"
-              disabled={!selected.length}
-              onClick={() => setSavedMeal(true)}
-            >
-              {savedMeal ? "Meal saved ✓" : "Create Meal  →"}
+            <button className="pill dark full" disabled={!selected.length} onClick={createMeal}>
+              {justSaved ? "Meal saved ✓" : "Create Meal  →"}
             </button>
             <small>Selected ingredients will appear here.</small>
           </aside>
@@ -155,14 +166,28 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
       <section className="saved-section">
         <h2>Saved with love</h2>
         <p>Your meals, ready for another day.</p>
-        <article>
-          <img src={`/assets/${savedMeal ? "05f44.png" : "9be05.png"}`} alt="" />
-          <div>
-            <h3>{savedMeal ? "Fruit & Oat Bowl" : "Berry oat bowl"}</h3>
-            <p>{savedMeal ? "510" : "430"} kcal · 12 g protein · 1 bowl</p>
-          </div>
-          <button onClick={() => go("planner")}>Add to planner →</button>
-        </article>
+        {meals.length === 0 && <p className="mt-4">No saved meals yet.</p>}
+        {meals.map((meal) => {
+          const image = findFood(meal.ingredients[0]?.foodId)?.image;
+          const nutrition = totals(meal.ingredients);
+          return (
+            <article key={meal.id}>
+              {image && <img src={`/assets/${image}`} alt="" />}
+              <div className="min-w-0">
+                <h3>{meal.name}</h3>
+                <p>{`${format(nutrition.kcal)} kcal · ${format(nutrition.protein)} g protein`}</p>
+              </div>
+              <div className="ml-auto flex shrink-0 gap-2">
+                <button
+                  onClick={() => window.confirm(`Delete "${meal.name}"?`) && deleteMeal(meal.id)}
+                >
+                  Delete
+                </button>
+                <button onClick={() => go("planner")}>Add to planner →</button>
+              </div>
+            </article>
+          );
+        })}
       </section>
     </>
   );

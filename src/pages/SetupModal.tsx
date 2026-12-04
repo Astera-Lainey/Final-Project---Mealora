@@ -3,16 +3,11 @@ import type { Profile } from "../types";
 import { Field } from "../components/Field";
 import { ChoiceList } from "../components/ChoiceList";
 import { bmiCategory, checkBasics } from "../validation";
+import { useProfileStore } from "../store/useProfileStore";
 
-export function SetupModal({
-  profile,
-  close,
-  complete,
-}: {
-  profile: Profile | null;
-  close: () => void;
-  complete: (profile: Profile) => void;
-}) {
+export function SetupModal({ close, complete }: { close: () => void; complete: () => void }) {
+  const profile = useProfileStore((s) => s.profile);
+  const setProfile = useProfileStore((s) => s.setProfile);
   const [step, setStep] = useState(1);
   // Numbers stay as text while typing, so an empty box stays empty instead of becoming 0.
   const [draft, setDraft] = useState(() => ({
@@ -25,6 +20,10 @@ export function SetupModal({
     activity: profile?.activity ?? "",
   }));
   const [error, setError] = useState("");
+  // What to do once the closing animation has finished; null while the modal is open.
+  const [afterClose, setAfterClose] = useState<(() => void) | null>(null);
+  // The extra arrow stops React from running the action immediately as a state updater.
+  const leave = (action: () => void) => setAfterClose((current) => current ?? action);
   const basics = checkBasics(draft);
   const bmi = basics.bmi;
   const heightMetres = Number(draft.height) / 100;
@@ -37,13 +36,16 @@ export function SetupModal({
     setError("");
     setStep((x) => Math.min(5, x + 1));
   };
-  const finish = () =>
-    complete({
+  const finish = () => {
+    const completed: Profile = {
       ...draft,
       weight: Number(draft.weight),
       height: Number(draft.height),
       age: Number(draft.age),
-    });
+    };
+    setProfile(completed);
+    complete();
+  };
   const titles = [
     "Let’s start with you.",
     "A number, not your story.",
@@ -52,11 +54,19 @@ export function SetupModal({
     "Your daily balance, found.",
   ];
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Goal setup">
+    <div
+      className={`modal-backdrop unfold ${afterClose ? "out" : ""}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Goal setup"
+      onAnimationEnd={(e) => {
+        if (e.animationName === "unfold-out") afterClose?.();
+      }}
+    >
       <div className="setup-modal">
         <div className="modal-top">
           <p className="eyebrow">A LITTLE ABOUT YOU</p>
-          <button onClick={close}>×</button>
+          <button onClick={() => leave(close)}>×</button>
         </div>
         <div className="steps">
           {[1, 2, 3, 4, 5].map((x) => (
@@ -167,7 +177,11 @@ export function SetupModal({
         </div>
         <div className="modal-actions">
           {step > 1 ? <button onClick={() => setStep((x) => x - 1)}>← Back</button> : <span />}
-          <button className="next" onClick={step === 5 ? finish : next} disabled={waitingForChoice}>
+          <button
+            className="next"
+            onClick={step === 5 ? () => leave(finish) : next}
+            disabled={waitingForChoice}
+          >
             {step === 5 ? "Make it mine  →" : "Continue  →"}
           </button>
         </div>

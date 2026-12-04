@@ -1,4 +1,5 @@
 import type { Page } from "../../types";
+import { useProfileStore } from "../../store/useProfileStore";
 
 const nav: { id: Page; label: string }[] = [
   { id: "dashboard", label: "Dashboard" },
@@ -16,15 +17,8 @@ const icons: Record<Page, { idle: string; active: string }> = {
   profile: { idle: "d6dce.svg", active: "70e7d.svg" },
 };
 
-export function Sidebar({
-  page,
-  onNavigate,
-  name,
-}: {
-  page: Page;
-  onNavigate: (p: Page) => void;
-  name: string;
-}) {
+export function Sidebar({ page, onNavigate }: { page: Page; onNavigate: (p: Page) => void }) {
+  const name = useProfileStore((s) => s.profile?.name ?? "");
   return (
     <aside className="sidebar">
       <div>

@@ -3,18 +3,11 @@ import type { Profile as UserProfile } from "../types";
 import { Header } from "../components/layout/Header";
 import { Field } from "../components/Field";
 import { bmiCategory, checkBasics, limits } from "../validation";
+import { useProfileStore } from "../store/useProfileStore";
 
-export function Profile({
-  profile,
-  setProfile,
-  openSetup,
-  onSaved,
-}: {
-  profile: UserProfile | null;
-  setProfile: (profile: UserProfile) => void;
-  openSetup: () => void;
-  onSaved: () => void;
-}) {
+export function Profile({ openSetup, onSaved }: { openSetup: () => void; onSaved: () => void }) {
+  const profile = useProfileStore((s) => s.profile);
+  const setProfile = useProfileStore((s) => s.setProfile);
   // Numbers stay as text while editing, so a cleared box stays empty instead of becoming 0.
   const [about, setAbout] = useState(
     () =>

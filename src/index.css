@@ -530,7 +530,7 @@
   width: 245px;
 }
 .menu-section {
-  height: 320px;
+  min-height: 320px;
 }
 .menu-section > .section-heading {
   height: 51px;
@@ -666,12 +666,14 @@
   color: #738074;
   padding-top: 28px;
 }
-.meal-row button {
-  height: 104px;
+.meal-row .cell {
+  min-height: 104px;
   border: 1px solid #e1e3d7;
   border-radius: 12px;
   background: #fffdf8;
   display: grid;
+  align-content: start;
+  gap: 4px;
   padding: 5px;
   text-align: left;
 }
@@ -691,7 +693,11 @@
 .snack-row {
   margin-top: 8px;
 }
-.snack-row button {
+.snack-row .cell {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 5px;
   min-height: 72px;
   border: 1px solid #e1e3d7;
   border-radius: 12px;
@@ -699,10 +705,41 @@
   color: #9dad97;
   font-size: 24px;
 }
-.snack {
-  font-size: 9px;
-  color: #027746;
+.cell .empty {
+  place-self: center;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+}
+.meal-row .cell:has(.empty),
+.snack-row .cell:has(.empty) {
+  align-content: stretch;
+}
+.planned {
   display: block;
+  min-width: 0;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: #eeefe2;
+  padding: 3px;
+  text-align: left;
+  color: #027746;
+  cursor: grab;
+}
+.planned.selected {
+  border-color: #f15822;
+}
+.planned b,
+.planned small {
+  display: block;
+  font-size: 9px;
+}
+.planned small {
+  font-size: 8px;
+  color: #4f5e52;
+}
+.planner-toolbar button:disabled {
+  opacity: 0.45;
 }
 .day-summary {
   background: #e7ebd8;
@@ -715,8 +752,10 @@
 .calorie-ring {
   width: 150px;
   height: 150px;
-  border: 14px solid #173f2d;
-  border-top-color: #c8d4bd;
+  /* The dark arc is the share of the daily target already planned, set by --filled. */
+  background:
+    radial-gradient(closest-side, #e7ebd8 80%, transparent 81%),
+    conic-gradient(#173f2d var(--filled), #c8d4bd 0);
   border-radius: 50%;
   margin: 24px auto;
   display: flex;
@@ -980,7 +1019,7 @@
 }
 .saved-section article {
   width: 640px;
-  height: 94px;
+  min-height: 94px;
   background: #fffdf8;
   border-radius: 22px;
   padding: 8px;
@@ -1789,5 +1828,69 @@
   }
   .search-row button {
     display: none;
+  }
+}
+
+/* Unfolding modal: a thin line widens, opens to full height, then the card zooms in.
+   Closing plays the same steps in reverse. */
+.unfold {
+  animation: unfold-in 0.5s cubic-bezier(0.165, 0.84, 0.44, 1) both;
+}
+.unfold .setup-modal {
+  animation: zoom-in 0.25s 0.4s cubic-bezier(0.165, 0.84, 0.44, 1) both;
+}
+.unfold.out {
+  pointer-events: none;
+  animation: unfold-out 0.5s 0.15s cubic-bezier(0.165, 0.84, 0.44, 1) both;
+}
+.unfold.out .setup-modal {
+  animation: zoom-out 0.25s cubic-bezier(0.165, 0.84, 0.44, 1) both;
+}
+@keyframes unfold-in {
+  0% {
+    transform: scale(0, 0.005);
+  }
+  50% {
+    transform: scale(1, 0.005);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+@keyframes unfold-out {
+  0% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1, 0.005);
+  }
+  100% {
+    transform: scale(0, 0.005);
+  }
+}
+@keyframes zoom-in {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes zoom-out {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(0);
+  }
+}
+/* Near-instant for people who turn motion off. The animations still end, so closing works. */
+@media (prefers-reduced-motion: reduce) {
+  .unfold,
+  .unfold .setup-modal,
+  .unfold.out,
+  .unfold.out .setup-modal {
+    animation-duration: 1ms;
+    animation-delay: 0s;
   }
 }

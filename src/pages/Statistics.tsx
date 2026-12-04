@@ -1,12 +1,49 @@
 import { useState } from "react";
 import type { Page } from "../types";
 import { Header } from "../components/layout/Header";
+import { usePlanStore } from "../store/usePlanStore";
+import { countMeals, dailyTargets, days, format, slots, today, totals } from "../nutrition";
+
+const signed = (value: number) => `${value > 0 ? "+" : ""}${format(value)}`;
 
 export function Statistics({ go }: { go: (p: Page) => void }) {
   const [period, setPeriod] = useState<"Weekly" | "Daily">("Weekly");
   const [metric, setMetric] = useState<"Calories" | "Macros">("Calories");
-  const values =
-    period === "Weekly" ? [1650, 2100, 2050, 2200, 1850, 1800, 1750] : [320, 510, 760, 1410, 1650];
+  const items = usePlanStore((s) => s.items);
+
+  const daily = days.map((day) => totals(items.filter((item) => item.day === day.id)));
+  const week = totals(items);
+  const average = week.kcal / days.length;
+  const weeklyTarget = dailyTargets.kcal * days.length;
+  const todayItems = items.filter((item) => item.day === today);
+  const todayTotals = totals(todayItems);
+
+  const bars =
+    period === "Weekly"
+      ? days.map((day, i) => ({ label: day.id as string, ...daily[i] }))
+      : [
+          ...slots.map((slot) => ({
+            label: slot.label,
+            ...totals(todayItems.filter((item) => item.slot === slot.id)),
+          })),
+          { label: "Total", ...todayTotals },
+        ];
+  const values = bars.map((bar) =>
+    Math.round(metric === "Calories" ? bar.kcal : bar.protein + bar.carbs + bar.fat),
+  );
+  const target =
+    metric === "Calories"
+      ? dailyTargets.kcal
+      : dailyTargets.protein + dailyTargets.carbs + dailyTargets.fat;
+  const tallest = Math.max(target, ...values);
+
+  // Share of energy: protein and carbs give 4 kcal per gram, fat gives 9.
+  const energy = [todayTotals.protein * 4, todayTotals.carbs * 4, todayTotals.fat * 9];
+  const energySum = energy[0] + energy[1] + energy[2];
+  const [protein, carbs, fat] = energy.map((e) =>
+    energySum ? Math.round((e / energySum) * 100) : 0,
+  );
+
   return (
     <>
       <Header
@@ -45,61 +82,77 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
       </section>
       <section className="stat-cards">
         <article>
-          <b>13,400</b>
+          <b>{format(week.kcal)}</b>
           <span>kcal planned this week</span>
-          <small>of 15,400 kcal weekly target</small>
+          <small>of {format(weeklyTarget)} kcal weekly target</small>
         </article>
         <article>
-          <b>1,914</b>
+          <b>{format(average)}</b>
           <span>average daily calories</span>
-          <small>286 kcal below daily target</small>
+          <small>
+            {format(Math.abs(dailyTargets.kcal - average))} kcal{" "}
+            {average <= dailyTargets.kcal ? "below" : "above"} daily target
+          </small>
         </article>
         <article className="dark">
-          <b>87%</b>
+          <b>{Math.round((week.kcal / weeklyTarget) * 100)}%</b>
           <span>of your weekly target</span>
-          <small>A balanced week in the making</small>
+          <small>{items.length ? "Your week is taking shape" : "Plan a meal to begin"}</small>
         </article>
         <article className="gold">
-          <b>21</b>
+          <b>{countMeals(items)}</b>
           <span>meals in your planner</span>
           <small>Every good choice adds up</small>
         </article>
       </section>
       <section className="charts">
         <article className="card bar-chart">
-          <h2>{metric === "Calories" ? "Your week, in calories" : "Your macro rhythm"}</h2>
+          <h2>
+            {metric === "Macros"
+              ? "Your macro rhythm"
+              : period === "Weekly"
+                ? "Your week, in calories"
+                : "Your day, in calories"}
+          </h2>
           <div className="chart-area">
-            {values.map((v, i) => (
-              <div key={i}>
-                <span>{v}</span>
+            {values.map((value, i) => (
+              <div key={bars[i].label}>
+                <span>{metric === "Calories" ? format(value) : `${format(value)} g`}</span>
                 <i
                   className={i === 0 ? "orange" : ""}
-                  style={{ height: metric === "Calories" ? v / 12 : 70 + i * 8 }}
+                  style={{ height: (value / tallest) * 180 }}
                 />
-                <small>
-                  {period === "Weekly"
-                    ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i]
-                    : ["B", "L", "S", "D", "Total"][i]}
-                </small>
+                <small>{bars[i].label}</small>
               </div>
             ))}
           </div>
-          <p>A little under target. Leave room for a nourishing snack.</p>
+          <p>
+            {metric === "Macros"
+              ? "Protein, carbs and fat combined, in grams."
+              : "Based on the meals in your weekly planner."}
+          </p>
         </article>
         <article className="card donut-card">
           <h2>The bigger picture</h2>
-          <div className="donut">
+          <div
+            className="donut"
+            style={{
+              background: energySum
+                ? `conic-gradient(#ef6847 0 ${carbs}%, #c5aa69 ${carbs}% ${carbs + fat}%, #173f2d ${carbs + fat}%)`
+                : "#d4dac6",
+            }}
+          >
             <span>Balance</span>
           </div>
           <ul>
             <li>
-              Protein <b>29%</b>
+              Protein <b>{protein}%</b>
             </li>
             <li>
-              Carbs <b>44%</b>
+              Carbs <b>{carbs}%</b>
             </li>
             <li>
-              Fat <b>27%</b>
+              Fat <b>{fat}%</b>
             </li>
           </ul>
           <small>Share of Monday’s planned energy</small>
@@ -118,14 +171,14 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
         </div>
         <div className="table-row">
           <b>Calories</b>
-          {[1650, 2100, 2050, 2200, 1850, 1800, 1750, 1914].map((x) => (
-            <span key={x}>{x} kcal</span>
+          {[...daily.map((d) => d.kcal), average].map((x, i) => (
+            <span key={i}>{format(x)} kcal</span>
           ))}
         </div>
         <div className="table-row">
           <b>Difference</b>
-          {[-550, -100, -150, 0, -350, -400, -450, -286].map((x) => (
-            <span key={x}>{x} kcal</span>
+          {[...daily.map((d) => d.kcal), average].map((x, i) => (
+            <span key={i}>{signed(Math.round(x) - dailyTargets.kcal)} kcal</span>
           ))}
         </div>
       </section>
