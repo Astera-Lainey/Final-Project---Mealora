@@ -2,19 +2,26 @@
 
 @font-face {
   font-family: "Shantell Sans:Regular";
-  src: url("https://static.figma.com/font/ShantellSans_BNCE_INFM_SPAC_wght__1") format("woff2");
+  src: url("/fonts/ShantellSans-Regular.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
 }
 @font-face {
+  font-family: "Shantell Sans:Regular";
+  src: url("/fonts/ShantellSans-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+}
+/* No Medium (500) file yet, so Medium uses SemiBold */
+@font-face {
   font-family: "Shantell Sans:Medium";
-  src: url("https://static.figma.com/font/ShantellSans_BNCE_INFM_SPAC_wght__1") format("woff2");
+  src: url("/fonts/ShantellSans-SemiBold.ttf") format("truetype");
   font-style: normal;
   font-weight: 500;
 }
 @font-face {
   font-family: "Shantell Sans:SemiBold";
-  src: url("https://static.figma.com/font/ShantellSans_BNCE_INFM_SPAC_wght__1") format("woff2");
+  src: url("/fonts/ShantellSans-SemiBold.ttf") format("truetype");
   font-style: normal;
   font-weight: 600;
 }
@@ -232,7 +239,7 @@
 }
 .eyebrow.pale,
 .pale {
-  color: #bacab5;
+  color: #4f5e52;
 }
 .eyebrow.orange {
   color: #f15822;
@@ -338,7 +345,7 @@
 }
 .goal-values span {
   font-size: 11px;
-  color: #fff;
+  color: #4f5e52;
 }
 .goals-card > .pill {
   position: absolute;
@@ -348,7 +355,7 @@
   position: absolute;
   left: 222px;
   bottom: 28px;
-  color: #fff;
+  color: #4f5e52;
   font-size: 12px;
 }
 .setup-prompt {
@@ -516,7 +523,7 @@
 }
 .planner-cta p {
   font-size: 13px;
-  color: #fff;
+  color: #4f5e52;
   margin: 28px 0 34px;
 }
 .planner-cta .pill {
@@ -572,7 +579,7 @@
 }
 .discovery-card p {
   font-size: 13px;
-  color: #fff;
+  color: #4f5e52;
   margin-top: 40px;
 }
 .discovery-card .pill {
@@ -722,7 +729,7 @@
 }
 .calorie-ring span {
   font-size: 9px;
-  color: #fff;
+  color: #4f5e52;
 }
 .day-summary .macro {
   margin-top: 16px;
@@ -730,7 +737,7 @@
 .day-summary .macro > b {
   font-size: 10px;
   margin: -12px 0 0 auto;
-  color: #fff;
+  color: #4f5e52;
 }
 .remaining {
   background: #fffdf8;
@@ -892,7 +899,7 @@
 }
 .creator > p {
   font-size: 12px;
-  color: #fff;
+  color: #4f5e52;
 }
 .ingredient-stack {
   height: 180px;
@@ -957,7 +964,7 @@
 }
 .food-detail dd {
   margin: 0;
-  color: #fff;
+  color: #4f5e52;
   text-align: right;
 }
 .saved-section {
@@ -1004,8 +1011,7 @@
   padding: 12px 24px;
   font-size: 10px;
 }
-.stats-toolbar button,
-.mini-segment button {
+.stats-toolbar button {
   background: #fffdf8;
   border: 0;
   border-radius: 22px;
@@ -1014,8 +1020,7 @@
   color: #027746;
   font-size: 11px;
 }
-.stats-toolbar button.active,
-.mini-segment button.active {
+.stats-toolbar button.active {
   background: #173f2d;
   color: #fff;
 }
@@ -1139,13 +1144,13 @@
 }
 .donut-card li b {
   margin-left: 28px;
-  color: #fff;
+  color: #4f5e52;
 }
 .donut-card > small {
   position: absolute;
   bottom: 26px;
   font-size: 9px;
-  color: #fff;
+  color: #4f5e52;
 }
 .story-table {
   max-width: 1312px;
@@ -1213,29 +1218,6 @@
   font-size: 12px;
   min-width: 0;
 }
-.segmented {
-  display: grid;
-  grid-template-columns: 1fr 156px 156px;
-  align-items: center;
-  margin-top: 28px;
-  font-size: 11px;
-}
-.segmented button {
-  height: 42px;
-  border: 0;
-  color: #027746;
-  background: #f1f1e8;
-}
-.segmented button:nth-of-type(1) {
-  border-radius: 22px 0 0 22px;
-}
-.segmented button:nth-of-type(2) {
-  border-radius: 0 22px 22px 0;
-}
-.segmented button.active {
-  background: #173f2d;
-  color: #fff;
-}
 .balance-card {
   background: #173f2d;
   color: #fff;
@@ -1275,44 +1257,8 @@
   font-size: 12px;
 }
 .bmi small {
-  color: #fff;
+  color: #4f5e52;
   font-size: 9px;
-}
-.setting-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 28px;
-  font-size: 11px;
-}
-.mini-segment {
-  display: flex;
-}
-.mini-segment button {
-  height: 38px;
-  min-width: 110px;
-}
-.toggle {
-  width: 54px;
-  height: 30px;
-  border: 0;
-  border-radius: 15px;
-  background: #d7ddcf;
-  padding: 4px;
-}
-.toggle i {
-  display: block;
-  width: 22px;
-  height: 22px;
-  background: #fff;
-  border-radius: 50%;
-  transition: 0.2s;
-}
-.toggle.on {
-  background: #173f2d;
-}
-.toggle.on i {
-  transform: translateX(24px);
 }
 .save-panel {
   grid-column: 1/-1;
@@ -1322,7 +1268,7 @@
   align-items: center;
 }
 .save-panel p {
-  color: #fff !important;
+  color: #4f5e52 !important;
 }
 .save-panel button {
   width: 225px;
@@ -1538,7 +1484,7 @@
 }
 .bmi-result span {
   font-size: 12px;
-  color: #fff;
+  color: #4f5e52;
 }
 .choice-list {
   display: grid;
@@ -1563,7 +1509,7 @@
   color: #738074;
 }
 .recommendations > p {
-  color: #fff;
+  color: #4f5e52;
   font-size: 14px;
 }
 .recommendations > div {
@@ -1597,37 +1543,6 @@
   width: 228px;
   background: #f15822;
   color: #fff;
-}
-.dark-theme {
-  --bg: #12291f;
-  --panel: #203b30;
-  --soft: #29473a;
-  --ink: #c9f0d8;
-  --deep: #081c14;
-  --muted: #a9b8ad;
-  --sage: #2b493b;
-}
-.dark-theme .app-bg {
-  opacity: 0.08;
-}
-.dark-theme .sidebar {
-  background: #10251c;
-}
-.dark-theme .card,
-.dark-theme input,
-.dark-theme select,
-.dark-theme button:not(.active):not(.orange-bg):not(.save) {
-  color: var(--ink);
-}
-.dark-theme .sidebar-note {
-  background: #203b30;
-}
-.dark-theme .meal-card,
-.dark-theme .food-grid > button,
-.dark-theme .tray-list button,
-.dark-theme .search-row input,
-.dark-theme .search-row button {
-  background: #203b30;
 }
 
 @media (max-width: 1100px) {
@@ -1834,13 +1749,6 @@
   .fields.four,
   .step-content .fields.two {
     grid-template-columns: 1fr;
-  }
-  .segmented {
-    grid-template-columns: 1fr 1fr;
-  }
-  .segmented span {
-    grid-column: 1/-1;
-    margin-bottom: 12px;
   }
   .profile-layout .card {
     padding: 20px;
