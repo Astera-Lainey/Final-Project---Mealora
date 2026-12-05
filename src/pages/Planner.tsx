@@ -7,7 +7,8 @@ import { PortionEditor } from "./PortionEditor";
 import { usePlanStore } from "../store/usePlanStore";
 import { useMealsStore } from "../store/useMealsStore";
 import { useSelectionStore } from "../store/useSelectionStore";
-import { dailyTargets, days, findFood, format, percent, slots, today, totals } from "../nutrition";
+import { days, findFood, format, percent, slots, today, totals } from "../nutrition";
+import { useTargets } from "../store/useTargets";
 
 // What is being dragged: a food or saved meal from the tray, or an item already planned.
 type Dragged = { kind: "food" | "meal" | "item"; id: string };
@@ -45,7 +46,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const thisWeek = weekOffset === 0;
   const planned = thisWeek ? items : [];
   const todayTotals = totals(items.filter((item) => item.day === today));
-  const left = dailyTargets.kcal - todayTotals.kcal;
+  const targets = useTargets();
+  const left = targets ? targets.kcal - todayTotals.kcal : 0;
   const editing = items.find((item) => item.id === editingId);
 
   const drop = (day: Day, slot: Slot) => (e: DragEvent) => {
@@ -188,12 +190,10 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           <h2>A nourishing day</h2>
           <div
             className="calorie-ring"
-            style={
-              { "--filled": `${percent(todayTotals.kcal, dailyTargets.kcal)}%` } as CSSProperties
-            }
+            style={{ "--filled": `${percent(todayTotals.kcal, targets?.kcal)}%` } as CSSProperties}
           >
             <b>{format(todayTotals.kcal)}</b>
-            <span>of {format(dailyTargets.kcal)} kcal</span>
+            <span>{targets ? `of ${format(targets.kcal)} kcal` : "kcal planned"}</span>
           </div>
           {(
             [
@@ -205,16 +205,18 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             <Macro
               key={key}
               name={label}
-              value={`${format(todayTotals[key])} / ${dailyTargets[key]} g`}
+              value={`${format(todayTotals[key])}${targets ? ` / ${targets[key]}` : ""} g`}
               note=""
-              progress={percent(todayTotals[key], dailyTargets[key])}
+              progress={percent(todayTotals[key], targets?.[key])}
               color={color === "green" ? undefined : color}
             />
           ))}
           <div className="remaining">
-            {left >= 0
-              ? `${format(left)} kcal left to nourish your day.`
-              : `${format(-left)} kcal over your daily target.`}
+            {!targets
+              ? "Complete your setup to see your daily target."
+              : left >= 0
+                ? `${format(left)} kcal left to nourish your day.`
+                : `${format(-left)} kcal over your daily target.`}
           </div>
         </aside>
       </section>

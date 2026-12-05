@@ -1,9 +1,11 @@
 import { useState } from "react";
 import type { Profile } from "../types";
 import { Field } from "../components/Field";
+import { NumberInput } from "../components/NumberInput";
 import { ChoiceList } from "../components/ChoiceList";
-import { bmiCategory, checkBasics } from "../validation";
+import { bmiCategory, bmiRanges, checkBasics, genders, limits } from "../validation";
 import { useProfileStore } from "../store/useProfileStore";
+import { calculateTargets, targetRows } from "../nutrition";
 
 export function SetupModal({ close, complete }: { close: () => void; complete: () => void }) {
   const profile = useProfileStore((s) => s.profile);
@@ -15,7 +17,8 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
     weight: profile ? String(profile.weight) : "",
     height: profile ? String(profile.height) : "",
     age: profile ? String(profile.age) : "",
-    gender: profile?.gender ?? "",
+    // A saved gender that is no longer offered counts as not chosen.
+    gender: profile && genders.includes(profile.gender) ? profile.gender : "",
     goal: profile?.goal ?? "",
     activity: profile?.activity ?? "",
   }));
@@ -26,7 +29,12 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
   const leave = (action: () => void) => setAfterClose((current) => current ?? action);
   const basics = checkBasics(draft);
   const bmi = basics.bmi;
-  const heightMetres = Number(draft.height) / 100;
+  const targets = calculateTargets({
+    ...draft,
+    weight: Number(draft.weight),
+    height: Number(draft.height),
+    age: Number(draft.age),
+  });
   const waitingForChoice = (step === 3 && !draft.goal) || (step === 4 && !draft.activity);
   const next = () => {
     if (step === 1 && basics.error) {
@@ -48,7 +56,7 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
   };
   const titles = [
     "Let’s start with you.",
-    "A number, not your story.",
+    "Your body mass index.",
     "What feels right for you?",
     "Find your everyday rhythm.",
     "Your daily balance, found.",
@@ -79,25 +87,25 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
           {step === 1 && (
             <>
               <div className="fields two">
-                <Field label="Weight">
-                  <input
-                    type="number"
+                <Field label="Weight (kg)">
+                  <NumberInput
+                    {...limits.weight}
                     value={draft.weight}
-                    onChange={(e) => setDraft({ ...draft, weight: e.target.value })}
+                    onChange={(weight) => setDraft({ ...draft, weight })}
                   />
                 </Field>
-                <Field label="Height">
-                  <input
-                    type="number"
+                <Field label="Height (cm)">
+                  <NumberInput
+                    {...limits.height}
                     value={draft.height}
-                    onChange={(e) => setDraft({ ...draft, height: e.target.value })}
+                    onChange={(height) => setDraft({ ...draft, height })}
                   />
                 </Field>
                 <Field label="Age">
-                  <input
-                    type="number"
+                  <NumberInput
+                    {...limits.age}
                     value={draft.age}
-                    onChange={(e) => setDraft({ ...draft, age: e.target.value })}
+                    onChange={(age) => setDraft({ ...draft, age })}
                   />
                 </Field>
                 <Field label="Gender">
@@ -106,9 +114,9 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
                     onChange={(e) => setDraft({ ...draft, gender: e.target.value })}
                   >
                     <option value="">Select...</option>
-                    <option>Woman</option>
-                    <option>Man</option>
-                    <option>Non-binary</option>
+                    {genders.map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
                   </select>
                 </Field>
               </div>
@@ -124,16 +132,30 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
                   <div>
                     <strong>{bmiCategory(bmi)}</strong>
                     <span>
-                      {draft.weight} kg ÷ ({heightMetres.toFixed(2)} m × {heightMetres.toFixed(2)}{" "}
-                      m)
+                      This is your BMI, worked out from your weight ({draft.weight} kg) and height (
+                      {draft.height} cm).
                     </span>
                   </div>
                 )}
               </div>
+              <ul className="mt-5 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+                {bmiRanges.map((r) => {
+                  const yours = bmi !== null && r.label === bmiCategory(bmi);
+                  return (
+                    <li
+                      className={`rounded-2xl px-2 py-3 text-xs ${yours ? "bg-[#173f2d] text-white" : "bg-[#f1f1e8] text-[#4f5e52]"}`}
+                      aria-current={yours || undefined}
+                      key={r.name}
+                    >
+                      <b className="block">{r.name}</b>
+                      {r.range}
+                    </li>
+                  );
+                })}
+              </ul>
               <p>
-                BMI is a general screening guide, not a diagnosis.
-                <br />
-                It does not reflect every aspect of your health or body composition.
+                BMI is only a rough guide for adults, not a diagnosis. It can't tell muscle from
+                fat, for example.
               </p>
             </>
           )}
@@ -157,21 +179,21 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
               onSelect={(activity) => setDraft({ ...draft, activity })}
             />
           )}
-          {step === 5 && (
+          {step === 5 && targets && (
             <div className="recommendations">
               <p>{draft.goal}</p>
               <div>
                 <span />
                 <small>DAILY</small>
                 <small>WEEKLY</small>
-                {[
-                  ["Calories", "2,200 kcal", "15,400 kcal"],
-                  ["Protein", "150 g", "1,050 g"],
-                  ["Carbs", "220 g", "1,540 g"],
-                  ["Fat", "80 g", "560 g"],
-                ].flatMap((r) => r.map((x) => <span key={x}>{x}</span>))}
+                {targetRows(targets).flatMap((row) =>
+                  row.map((x, i) => <span key={`${row[0]} ${i}`}>{x}</span>),
+                )}
               </div>
-              <small>Example recommendations · a starting point, not medical advice.</small>
+              <small>
+                Estimated from your details, activity level and goal (Mifflin-St Jeor equation). A
+                starting point, not medical advice.
+              </small>
             </div>
           )}
         </div>

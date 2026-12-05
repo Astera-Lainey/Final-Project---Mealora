@@ -5,17 +5,8 @@ import { Metric } from "../components/Metric";
 import { Macro } from "../components/Macro";
 import { useProfileStore } from "../store/useProfileStore";
 import { usePlanStore } from "../store/usePlanStore";
-import {
-  countMeals,
-  dailyTargets,
-  days,
-  findFood,
-  format,
-  percent,
-  slots,
-  today,
-  totals,
-} from "../nutrition";
+import { countMeals, days, findFood, format, percent, slots, today, totals } from "../nutrition";
+import { useTargets } from "../store/useTargets";
 
 export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup: () => void }) {
   const profile = useProfileStore((s) => s.profile);
@@ -23,6 +14,12 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
   const name = profile?.name.trim();
   const todayItems = items.filter((item) => item.day === today);
   const todayTotals = totals(todayItems);
+  const targets = useTargets();
+  const dayKcal = days.map((day) => totals(items.filter((item) => item.day === day.id)).kcal);
+  // Without a target, the week bars are compared with each other instead.
+  const barScale = targets?.kcal ?? Math.max(...dayKcal);
+  const note = (grams: number | undefined) =>
+    grams === undefined ? "no target yet" : `of ${grams} g target`;
   const menu = slots.flatMap((slot) =>
     todayItems.filter((item) => item.slot === slot.id).map((item) => ({ item, slot })),
   );
@@ -36,7 +33,7 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
       />
       <section className="dashboard-grid">
         <article className="card goals-card">
-          {profile ? (
+          {profile && targets ? (
             <>
               <p className="eyebrow pale">YOUR GOALS</p>
               <h2>Your kind of balance.</h2>
@@ -44,15 +41,15 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
                 {profile.goal} · {profile.activity}
               </p>
               <div className="goal-values">
-                <Metric value="2,200" label="kcal / day" />
-                <Metric value="150 g" label="protein" />
-                <Metric value="220 g" label="carbs" />
-                <Metric value="80 g" label="fat" />
+                <Metric value={format(targets.kcal)} label="kcal / day" />
+                <Metric value={`${targets.protein} g`} label="protein" />
+                <Metric value={`${targets.carbs} g`} label="carbs" />
+                <Metric value={`${targets.fat} g`} label="fat" />
               </div>
               <button className="pill light" onClick={openSetup}>
                 Edit goals
               </button>
-              <span className="balance-note">Weekly balance · 15,400 kcal</span>
+              <span className="balance-note">Weekly balance · {format(targets.kcal * 7)} kcal</span>
             </>
           ) : (
             <div className="setup-prompt">
@@ -84,16 +81,13 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
             <span>meals planned</span>
           </div>
           <div className="week-bars">
-            {days.map((day) => {
-              const kcal = totals(items.filter((item) => item.day === day.id)).kcal;
-              return (
-                <i
-                  key={day.id}
-                  className={day.id === today ? "today" : ""}
-                  style={{ height: 6 + percent(kcal, dailyTargets.kcal) * 0.32 }}
-                />
-              );
-            })}
+            {days.map((day, i) => (
+              <i
+                key={day.id}
+                className={day.id === today ? "today" : ""}
+                style={{ height: 6 + percent(dayKcal[i], barScale) * 0.32 }}
+              />
+            ))}
           </div>
           <div className="week-labels">
             {days.map((day) => (
@@ -111,26 +105,26 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
             <div className="calorie-box">
               <b>{format(todayTotals.kcal)}</b>
               <span>kcal planned today</span>
-              <Progress value={percent(todayTotals.kcal, dailyTargets.kcal)} />
+              <Progress value={percent(todayTotals.kcal, targets?.kcal)} />
             </div>
             <Macro
               name="Protein"
               value={`${format(todayTotals.protein)} g`}
-              note={`of ${dailyTargets.protein} g target`}
-              progress={percent(todayTotals.protein, dailyTargets.protein)}
+              note={note(targets?.protein)}
+              progress={percent(todayTotals.protein, targets?.protein)}
             />
             <Macro
               name="Carbs"
               value={`${format(todayTotals.carbs)} g`}
-              note={`of ${dailyTargets.carbs} g target`}
-              progress={percent(todayTotals.carbs, dailyTargets.carbs)}
+              note={note(targets?.carbs)}
+              progress={percent(todayTotals.carbs, targets?.carbs)}
               color="orange"
             />
             <Macro
               name="Fat"
               value={`${format(todayTotals.fat)} g`}
-              note={`of ${dailyTargets.fat} g target`}
-              progress={percent(todayTotals.fat, dailyTargets.fat)}
+              note={note(targets?.fat)}
+              progress={percent(todayTotals.fat, targets?.fat)}
               color="gold"
             />
           </div>

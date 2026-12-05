@@ -1531,7 +1531,7 @@
 }
 .choice-list button {
   min-height: 54px;
-  border: 0;
+  border: 2px solid transparent;
   border-radius: 22px;
   background: #f3f2e9;
   color: #027746;
@@ -1540,12 +1540,26 @@
   display: grid;
   gap: 10px;
 }
+.choice-list button:hover {
+  border-color: #9eb491;
+}
 .choice-list button.selected {
-  background: #e7ebd8;
+  border-color: #173f2d;
+  background: #173f2d;
+  color: #fffdf8;
+}
+/* A tick, so the choice doesn't depend on colour alone. */
+.choice-list button.selected strong::after {
+  content: "✓" / "";
+  float: right;
+  color: #f9a26c;
 }
 .choice-list span {
   font-size: 12px;
   color: #738074;
+}
+.choice-list button.selected span {
+  color: #d5e0d0;
 }
 .recommendations > p {
   color: #4f5e52;
@@ -1582,6 +1596,10 @@
   width: 228px;
   background: #f15822;
   color: #fff;
+}
+.modal-actions .next:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 @media (max-width: 1100px) {

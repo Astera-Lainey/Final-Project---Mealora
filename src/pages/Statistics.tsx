@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { Page } from "../types";
 import { Header } from "../components/layout/Header";
 import { usePlanStore } from "../store/usePlanStore";
-import { countMeals, dailyTargets, days, format, slots, today, totals } from "../nutrition";
+import { countMeals, days, format, slots, today, totals } from "../nutrition";
+import { useTargets } from "../store/useTargets";
 
 const signed = (value: number) => `${value > 0 ? "+" : ""}${format(value)}`;
 
@@ -14,7 +15,8 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
   const daily = days.map((day) => totals(items.filter((item) => item.day === day.id)));
   const week = totals(items);
   const average = week.kcal / days.length;
-  const weeklyTarget = dailyTargets.kcal * days.length;
+  const targets = useTargets();
+  const weeklyTarget = targets && targets.kcal * days.length;
   const todayItems = items.filter((item) => item.day === today);
   const todayTotals = totals(todayItems);
 
@@ -31,11 +33,12 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
   const values = bars.map((bar) =>
     Math.round(metric === "Calories" ? bar.kcal : bar.protein + bar.carbs + bar.fat),
   );
-  const target =
-    metric === "Calories"
-      ? dailyTargets.kcal
-      : dailyTargets.protein + dailyTargets.carbs + dailyTargets.fat;
-  const tallest = Math.max(target, ...values);
+  const target = !targets
+    ? 0
+    : metric === "Calories"
+      ? targets.kcal
+      : targets.protein + targets.carbs + targets.fat;
+  const tallest = Math.max(1, target, ...values); // at least 1, to avoid dividing by zero
 
   // Share of energy: protein and carbs give 4 kcal per gram, fat gives 9.
   const energy = [todayTotals.protein * 4, todayTotals.carbs * 4, todayTotals.fat * 9];
@@ -84,20 +87,31 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
         <article>
           <b>{format(week.kcal)}</b>
           <span>kcal planned this week</span>
-          <small>of {format(weeklyTarget)} kcal weekly target</small>
+          <small>
+            {weeklyTarget
+              ? `of ${format(weeklyTarget)} kcal weekly target`
+              : "no weekly target yet"}
+          </small>
         </article>
         <article>
           <b>{format(average)}</b>
           <span>average daily calories</span>
           <small>
-            {format(Math.abs(dailyTargets.kcal - average))} kcal{" "}
-            {average <= dailyTargets.kcal ? "below" : "above"} daily target
+            {targets
+              ? `${format(Math.abs(targets.kcal - average))} kcal ${average <= targets.kcal ? "below" : "above"} daily target`
+              : "no daily target yet"}
           </small>
         </article>
         <article className="dark">
-          <b>{Math.round((week.kcal / weeklyTarget) * 100)}%</b>
+          <b>{weeklyTarget ? `${Math.round((week.kcal / weeklyTarget) * 100)}%` : "—"}</b>
           <span>of your weekly target</span>
-          <small>{items.length ? "Your week is taking shape" : "Plan a meal to begin"}</small>
+          <small>
+            {!targets
+              ? "Complete your setup to compare"
+              : items.length
+                ? "Your week is taking shape"
+                : "Plan a meal to begin"}
+          </small>
         </article>
         <article className="gold">
           <b>{countMeals(items)}</b>
@@ -178,7 +192,7 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
         <div className="table-row">
           <b>Difference</b>
           {[...daily.map((d) => d.kcal), average].map((x, i) => (
-            <span key={i}>{signed(Math.round(x) - dailyTargets.kcal)} kcal</span>
+            <span key={i}>{targets ? `${signed(Math.round(x) - targets.kcal)} kcal` : "—"}</span>
           ))}
         </div>
       </section>

@@ -10,7 +10,12 @@ export function ChoiceList({
   return (
     <div className="choice-list">
       {choices.map((x) => (
-        <button className={x === selected ? "selected" : ""} onClick={() => onSelect(x)} key={x}>
+        <button
+          className={x === selected ? "selected" : ""}
+          aria-pressed={x === selected}
+          onClick={() => onSelect(x)}
+          key={x}
+        >
           <strong>{x}</strong>
           {choices.length === 3 && (
             <span>
