@@ -1,5 +1,6 @@
 import type { Page } from "../../types";
 import { useProfileStore } from "../../store/useProfileStore";
+import { Attribution } from "../Attribution";
 
 const nav: { id: Page; label: string }[] = [
   { id: "dashboard", label: "Dashboard" },
@@ -41,19 +42,12 @@ export function Sidebar({ page, onNavigate }: { page: Page; onNavigate: (p: Page
         ))}
       </nav>
       <div className="sidebar-note">
-        <strong>
-          Good things
-          <br />
-          take a little care.
-        </strong>
+        <strong>Food source:</strong>
         <span>
-          Plan with intention.
-          <br />
-          Enjoy every bite.
+          <Attribution />
         </span>
       </div>
       <button className="profile-chip" onClick={() => onNavigate("profile")}>
-        <img src="/assets/00f04.png" alt="" />
         <span>
           <strong>{name.trim() || "Your profile"}</strong>
           <small>Your personal space</small>

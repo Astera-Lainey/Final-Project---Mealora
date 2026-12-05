@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Page } from "../types";
 import { Header } from "../components/layout/Header";
 import { usePlanStore } from "../store/usePlanStore";
 import { countMeals, days, format, slots, today, totals } from "../nutrition";
@@ -7,7 +6,7 @@ import { useTargets } from "../store/useTargets";
 
 const signed = (value: number) => `${value > 0 ? "+" : ""}${format(value)}`;
 
-export function Statistics({ go }: { go: (p: Page) => void }) {
+export function Statistics() {
   const [period, setPeriod] = useState<"Weekly" | "Daily">("Weekly");
   const [metric, setMetric] = useState<"Calories" | "Macros">("Calories");
   const items = usePlanStore((s) => s.items);
@@ -53,10 +52,9 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
         eyebrow="YOUR NUTRITION, IN FOCUS"
         title="Small steps. Real progress."
         subtitle="A clearer picture of how you nourish yourself."
-        onProfile={() => go("profile")}
       />
       <section className="stats-toolbar">
-        <h2>Nov 16 — 22, 2026</h2>
+        <h2>Your week</h2>
         <div>
           <button
             className={metric === "Calories" ? "active" : ""}
@@ -169,7 +167,7 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
               Fat <b>{fat}%</b>
             </li>
           </ul>
-          <small>Share of Monday’s planned energy</small>
+          <small>Share of {days.find((day) => day.id === today)?.name}’s planned energy</small>
         </article>
       </section>
       <section className="story-table card">

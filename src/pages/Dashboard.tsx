@@ -3,9 +3,20 @@ import { Header } from "../components/layout/Header";
 import { Progress } from "../components/Progress";
 import { Metric } from "../components/Metric";
 import { Macro } from "../components/Macro";
+import { CategoryIcon } from "../components/CategoryIcon";
 import { useProfileStore } from "../store/useProfileStore";
 import { usePlanStore } from "../store/usePlanStore";
-import { countMeals, days, findFood, format, percent, slots, today, totals } from "../nutrition";
+import {
+  countMeals,
+  days,
+  findFood,
+  foodLabel,
+  format,
+  percent,
+  slots,
+  today,
+  totals,
+} from "../nutrition";
 import { useTargets } from "../store/useTargets";
 
 export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup: () => void }) {
@@ -20,8 +31,11 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
   const barScale = targets?.kcal ?? Math.max(...dayKcal);
   const note = (grams: number | undefined) =>
     grams === undefined ? "no target yet" : `of ${grams} g target`;
+  // Items whose food is unknown are left out, so the empty message can appear.
   const menu = slots.flatMap((slot) =>
-    todayItems.filter((item) => item.slot === slot.id).map((item) => ({ item, slot })),
+    todayItems
+      .filter((item) => item.slot === slot.id && findFood(item.foodId))
+      .map((item) => ({ item, slot })),
   );
   return (
     <>
@@ -29,7 +43,6 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
         eyebrow="YOUR DAILY DOSE OF GOOD"
         title={name ? `Good morning, ${name}` : "Good morning"}
         subtitle="Let’s make room for a nourishing day."
-        onProfile={() => go("profile")}
       />
       <section className="dashboard-grid">
         <article className="card goals-card">
@@ -99,7 +112,7 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
         <article className="card nutrition-card">
           <div className="section-heading">
             <h2>Today, in balance</h2>
-            <span>MONDAY, NOV 16</span>
+            <span>{days.find((day) => day.id === today)?.name.toUpperCase()}</span>
           </div>
           <div className="nutrition-inner">
             <div className="calorie-box">
@@ -152,10 +165,11 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
                 if (!food) return null;
                 return (
                   <article className="meal-card" key={item.id}>
-                    {food.image && <img src={`/assets/${food.image}`} alt="" />}
+                    <CategoryIcon category={food.category} />
                     <small className="block">{slot.label.toUpperCase()}</small>
-                    <h3>{food.name}</h3>
-                    <p>{`${item.grams} g · ${format(totals([item]).kcal)} kcal`}</p>
+                    <h3>{foodLabel(food, item.grams)}</h3>
+                    <p>{item.grams} g</p>
+                    <p>{`${format(totals([item]).kcal)} kcal`}</p>
                   </article>
                 );
               })}

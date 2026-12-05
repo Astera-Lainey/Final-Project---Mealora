@@ -3,12 +3,16 @@ import type { Day, Page, Slot } from "../types";
 import { foods } from "../data/foods";
 import { Header } from "../components/layout/Header";
 import { Macro } from "../components/Macro";
+import { CategoryIcon, MealIcon } from "../components/CategoryIcon";
 import { PortionEditor } from "./PortionEditor";
 import { usePlanStore } from "../store/usePlanStore";
 import { useMealsStore } from "../store/useMealsStore";
 import { useSelectionStore } from "../store/useSelectionStore";
-import { days, findFood, format, percent, slots, today, totals } from "../nutrition";
+import { days, findFood, foodLabel, format, percent, slots, today, totals } from "../nutrition";
 import { useTargets } from "../store/useTargets";
+
+// The dataset has thousands of foods, so only the first matches are drawn.
+const TRAY_LIMIT = 30;
 
 // What is being dragged: a food or saved meal from the tray, or an item already planned.
 type Dragged = { kind: "food" | "meal" | "item"; id: string };
@@ -17,10 +21,10 @@ const startDrag = (dragged: Dragged) => (e: DragEvent) =>
   e.dataTransfer.setData("text/plain", JSON.stringify(dragged));
 
 export function Planner({ go }: { go: (p: Page) => void }) {
-  const [weekOffset, setWeekOffset] = useState(0);
   const [saved, setSaved] = useState(false);
   const [tab, setTab] = useState<"foods" | "meals">("foods");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [search, setSearch] = useState(""); // filters whichever tray tab is open
 
   // Each line picks one thing from a store; the page re-renders when that thing changes.
   const items = usePlanStore((s) => s.items);
@@ -42,17 +46,17 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     };
   }, [clear]);
 
-  // Planned items have no date yet, so they belong to this week only.
-  const thisWeek = weekOffset === 0;
-  const planned = thisWeek ? items : [];
   const todayTotals = totals(items.filter((item) => item.day === today));
   const targets = useTargets();
   const left = targets ? targets.kcal - todayTotals.kcal : 0;
   const editing = items.find((item) => item.id === editingId);
+  const matches = ({ name }: { name: string }) =>
+    name.toLowerCase().includes(search.trim().toLowerCase());
+  const trayFoods = foods.filter(matches).slice(0, TRAY_LIMIT);
+  const trayMeals = meals.filter(matches);
 
   const drop = (day: Day, slot: Slot) => (e: DragEvent) => {
     e.preventDefault();
-    if (!thisWeek) return;
     let dragged: Dragged;
     try {
       dragged = JSON.parse(e.dataTransfer.getData("text/plain"));
@@ -67,13 +71,15 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       if (meal) addItems(day, slot, meal.ingredients);
     } else if (dragged.kind === "item") {
       const item = items.find((i) => i.id === dragged.id);
-      // Dropping an item where it already is would create an undo step that does nothing.
-      if (item && (item.day !== day || item.slot !== slot)) moveItem(item.id, day, slot);
+      if (item) moveItem(item.id, day, slot);
     }
   };
 
   const cell = (day: Day, slot: Slot) => {
-    const here = planned.filter((item) => item.day === day && item.slot === slot);
+    // Items whose food is unknown are left out, so their cell still shows the "+".
+    const here = items.filter(
+      (item) => item.day === day && item.slot === slot && findFood(item.foodId),
+    );
     return (
       <div
         className="cell"
@@ -102,11 +108,11 @@ export function Planner({ go }: { go: (p: Page) => void }) {
                 }
               }}
             >
-              {here.length === 1 && slot !== "snack" && food.image && (
-                <img src={`/assets/${food.image}`} alt="" />
-              )}
-              <b>{food.name}</b>
-              <small>{`${item.grams} g · ${format(totals([item]).kcal)} kcal`}</small>
+              {here.length === 1 && slot !== "snack" && <CategoryIcon category={food.category} />}
+              <b>{foodLabel(food, item.grams)}</b>
+              {/* Two lines, because a day column is too narrow for both values side by side. */}
+              <small>{item.grams} g</small>
+              <small>{`${format(totals([item]).kcal)} kcal`}</small>
             </button>
           );
         })}
@@ -120,21 +126,9 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         eyebrow="YOUR WEEKLY PLANNER"
         title="A little planning. A lot of good."
         subtitle="Your week, thoughtfully put together."
-        onProfile={() => go("profile")}
       />
       <section className="planner-toolbar">
-        <h2>
-          {weekOffset === 0
-            ? "Nov 16 — 22, 2026"
-            : weekOffset > 0
-              ? "Nov 23 — 29, 2026"
-              : "Nov 9 — 15, 2026"}
-        </h2>
-        <div>
-          <button onClick={() => setWeekOffset((x) => x - 1)}>‹</button>
-          <button onClick={() => setWeekOffset((x) => x + 1)}>›</button>
-          <button onClick={() => setWeekOffset(0)}>Today</button>
-        </div>
+        <h2>Your week</h2>
         <div>
           <button
             disabled={!canUndo}
@@ -171,7 +165,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             <span />
             {days.map((day) => (
               <span className={day.id === today ? "active-day" : ""} key={day.id}>
-                {day.id.toUpperCase()} {day.date}
+                {day.id.toUpperCase()}
               </span>
             ))}
           </div>
@@ -186,7 +180,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           ))}
         </div>
         <aside className="card day-summary">
-          <p className="eyebrow pale">MONDAY, NOV 16</p>
+          <p className="eyebrow pale">{days.find((d) => d.id === today)?.name.toUpperCase()}</p>
           <h2>A nourishing day</h2>
           <div
             className="calorie-ring"
@@ -224,13 +218,17 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         <div className="tray-title">
           <h2>A little of what you love</h2>
           <p>
-            {thisWeek
-              ? "Drag ingredients or saved meals into your week. Ctrl/Cmd+click selects planned items."
-              : "Only this week can be planned for now."}
+            Drag ingredients or saved meals into your week. Ctrl/Cmd+click selects planned items.
           </p>
         </div>
         <div className="tray-actions">
-          <button onClick={() => go("explorer")}>⌕ Search foods</button>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={tab === "foods" ? "⌕ Search foods" : "⌕ Search saved meals"}
+            aria-label={tab === "foods" ? "Search foods" : "Search saved meals"}
+          />
           <button className={tab === "foods" ? "active" : ""} onClick={() => setTab("foods")}>
             All foods
           </button>
@@ -241,33 +239,38 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         </div>
         <div className="tray-list">
           {tab === "foods" &&
-            foods.slice(0, 7).map((food) => (
+            trayFoods.map((food) => (
               <button
                 draggable
                 onDragStart={startDrag({ kind: "food", id: food.id })}
                 key={food.id}
               >
-                {food.image && <img src={`/assets/${food.image}`} alt="" />}
+                <CategoryIcon category={food.category} />
                 <b>{food.name}</b>
-                <small>{`${food.kcal} kcal / 100 g`}</small>
+                <small>{food.kcal} kcal</small>
+                <small>per 100 g</small>
               </button>
             ))}
           {tab === "meals" &&
-            meals.map((meal) => {
-              const image = findFood(meal.ingredients[0]?.foodId)?.image;
+            trayMeals.map((meal) => {
               return (
                 <button
                   draggable
                   onDragStart={startDrag({ kind: "meal", id: meal.id })}
                   key={meal.id}
                 >
-                  {image && <img src={`/assets/${image}`} alt="" />}
+                  <MealIcon />
                   <b>{meal.name}</b>
                   <small>{`${format(totals(meal.ingredients).kcal)} kcal`}</small>
                 </button>
               );
             })}
         </div>
+        {tab === "foods" && foods.length === 0 && <p className="remaining">No foods loaded yet.</p>}
+        {(tab === "foods" ? foods : meals).length > 0 &&
+          (tab === "foods" ? trayFoods : trayMeals).length === 0 && (
+            <p className="remaining">Nothing matches your search.</p>
+          )}
         {tab === "meals" && meals.length === 0 && (
           <p className="remaining">No saved meals yet. Create one in the Food Explorer.</p>
         )}
@@ -281,8 +284,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             if (grams !== editing.grams) setPortion(editing.id, grams);
             setEditingId(null);
           }}
-          duplicate={() => {
-            addItem(editing.day, editing.slot, editing.foodId, editing.grams);
+          addOneMore={(servingGrams) => {
+            addItem(editing.day, editing.slot, editing.foodId, servingGrams);
             setEditingId(null);
           }}
           remove={() => {

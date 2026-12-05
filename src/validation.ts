@@ -7,6 +7,9 @@ export const limits = {
 
 export const genders = ["Woman", "Man"];
 
+// Long enough for a full name, short enough to fit in the sidebar and greeting.
+export const NAME_LIMIT = 40;
+
 const isBetween = (value: string, { min, max }: { min: number; max: number }) =>
   value.trim() !== "" && Number(value) >= min && Number(value) <= max;
 

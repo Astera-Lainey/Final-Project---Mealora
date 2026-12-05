@@ -1,15 +1,15 @@
 // Calculations shared by the Planner, Dashboard, Statistics and Explorer.
 import { foods } from "./data/foods";
-import type { Day, Ingredient, PlannedItem, Profile, Slot } from "./types";
+import type { Day, Food, Ingredient, PlannedItem, Profile, Slot } from "./types";
 
-export const days: { id: Day; name: string; date: number }[] = [
-  { id: "Mon", name: "Monday", date: 16 },
-  { id: "Tue", name: "Tuesday", date: 17 },
-  { id: "Wed", name: "Wednesday", date: 18 },
-  { id: "Thu", name: "Thursday", date: 19 },
-  { id: "Fri", name: "Friday", date: 20 },
-  { id: "Sat", name: "Saturday", date: 21 },
-  { id: "Sun", name: "Sunday", date: 22 },
+export const days: { id: Day; name: string }[] = [
+  { id: "Mon", name: "Monday" },
+  { id: "Tue", name: "Tuesday" },
+  { id: "Wed", name: "Wednesday" },
+  { id: "Thu", name: "Thursday" },
+  { id: "Fri", name: "Friday" },
+  { id: "Sat", name: "Saturday" },
+  { id: "Sun", name: "Sunday" },
 ];
 
 export const slots: { id: Slot; label: string }[] = [
@@ -19,8 +19,9 @@ export const slots: { id: Slot; label: string }[] = [
   { id: "snack", label: "Snacks" },
 ];
 
-// The app still shows a fixed week, with Monday as "today".
-export const today: Day = "Mon";
+// getDay() counts from Sunday (0) to Saturday (6), so this list starts on Sunday.
+const weekdays: Day[] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+export const today: Day = weekdays[new Date().getDay()];
 
 export type Targets = { kcal: number; protein: number; carbs: number; fat: number };
 
@@ -58,7 +59,18 @@ export function calculateTargets(profile: Profile): Targets | null {
   return { kcal, protein, carbs, fat };
 }
 
-export const findFood = (id: string) => foods.find((food) => food.id === id);
+// A Map finds a food by id directly, without searching thousands of foods each time.
+const foodsById = new Map(foods.map((food) => [food.id, food]));
+export const findFood = (id: string) => foodsById.get(id);
+
+// "Apple × 2" when the grams are exactly two or more servings, otherwise just "Apple".
+export function foodLabel(food: Food, grams: number) {
+  const servings = grams / food.servingGrams;
+  const count = Math.round(servings);
+  // A tiny difference is allowed, because computers add decimals slightly inexactly.
+  const exact = Math.abs(servings - count) < 1e-6;
+  return exact && count > 1 ? `${food.name} × ${count}` : food.name;
+}
 
 // Food values are per 100 g, so each one is scaled by grams / 100.
 export function totals(ingredients: Ingredient[]) {
@@ -79,9 +91,11 @@ export const countMeals = (items: PlannedItem[]) =>
   new Set(items.map((item) => `${item.day} ${item.slot}`)).size;
 
 // 0 when there is no target to compare with.
+// calculate the percentage of a target that has been met, capped at 100%.
 export const percent = (value: number, target: number | undefined) =>
   target ? Math.min(100, Math.round((value / target) * 100)) : 0;
 
+// rounds a number and adds thousands separators ie 1650.4 -> 1,650
 export const format = (value: number) => Math.round(value).toLocaleString("en-US");
 
 // Rows of the daily and weekly table in the setup wizard and on the Profile page.

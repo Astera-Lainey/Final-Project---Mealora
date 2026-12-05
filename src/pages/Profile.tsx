@@ -3,7 +3,7 @@ import type { Profile as UserProfile } from "../types";
 import { Header } from "../components/layout/Header";
 import { Field } from "../components/Field";
 import { NumberInput } from "../components/NumberInput";
-import { bmiCategory, checkBasics, genders, limits } from "../validation";
+import { bmiCategory, checkBasics, genders, limits, NAME_LIMIT } from "../validation";
 import { useProfileStore } from "../store/useProfileStore";
 import { useTargets } from "../store/useTargets";
 import { targetRows } from "../nutrition";
@@ -39,6 +39,7 @@ export function Profile({ openSetup, onSaved }: { openSetup: () => void; onSaved
     if (about) {
       setProfile({
         ...about,
+        name: about.name.trim(),
         weight: Number(about.weight),
         height: Number(about.height),
         age: Number(about.age),
@@ -48,12 +49,7 @@ export function Profile({ openSetup, onSaved }: { openSetup: () => void; onSaved
   };
   return (
     <>
-      <Header
-        eyebrow="PROFILE"
-        title="Made for you."
-        subtitle="Your goals and your rhythm."
-        onProfile={() => {}}
-      />
+      <Header eyebrow="PROFILE" title="Made for you." subtitle="Your goals and your rhythm." />
       <section className="profile-layout">
         {about ? (
           <>
@@ -62,7 +58,12 @@ export function Profile({ openSetup, onSaved }: { openSetup: () => void; onSaved
               <p>Keep your profile up to date for recommendations that fit.</p>
               <div className="fields">
                 <Field label="Full name">
-                  <input value={about.name} onChange={(e) => update("name", e.target.value)} />
+                  <input
+                    value={about.name}
+                    maxLength={NAME_LIMIT}
+                    autoComplete="name"
+                    onChange={(e) => update("name", e.target.value)}
+                  />
                 </Field>
               </div>
               <div className="fields four">

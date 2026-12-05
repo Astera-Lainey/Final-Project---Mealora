@@ -1,4 +1,6 @@
 node_modules/
+# The OpenNutrition dataset is too big to commit (280 MB).
+dataset/*.tsv
 dist/
 build/
 .cache/

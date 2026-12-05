@@ -126,7 +126,7 @@
   position: fixed;
   z-index: 5;
   inset: 0 auto 0 0;
-  width: 224px;
+  width: 264px;
   padding: 34px 16px 28px;
   background: #efefdf;
   display: flex;
@@ -134,12 +134,12 @@
 }
 .logo {
   font-family: "Shantell Sans:SemiBold";
-  font-size: 32px;
+  font-size: 36px;
   line-height: 1;
   color: #027746;
 }
 .tagline {
-  font-size: 10px;
+  font-size: 18px;
   color: #738074;
   margin-top: 10px;
 }
@@ -158,7 +158,7 @@
   align-items: center;
   gap: 12px;
   padding: 0 16px;
-  font-size: 13px;
+  font-size: 21px;
   text-align: left;
 }
 .nav-item img {
@@ -167,12 +167,8 @@
   object-fit: contain;
 }
 .nav-item.active {
-  background: #173f2d;
-  color: #fffdf8;
-}
-.dashboard .nav-item.active,
-.nav-item:first-child.active {
   background: #f15822;
+  color: #fffdf8;
 }
 .sidebar-note {
   margin-top: auto;
@@ -183,11 +179,11 @@
   gap: 20px;
 }
 .sidebar-note strong {
-  font-size: 18px;
+  font-size: 24px;
   line-height: 1.35;
 }
 .sidebar-note span {
-  font-size: 12px;
+  font-size: 19px;
   color: #738074;
   line-height: 1.4;
 }
@@ -202,38 +198,31 @@
   padding: 0 8px;
   margin-top: 64px;
 }
-.profile-chip img {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
-}
 .profile-chip span {
   display: grid;
 }
 .profile-chip strong {
-  font-size: 13px;
+  font-size: 21px;
 }
 .profile-chip small {
-  font-size: 10px;
+  font-size: 18px;
   color: #738074;
 }
 .content {
   position: relative;
   z-index: 1;
-  margin-left: 224px;
+  margin-left: 264px;
   padding: 32px;
   min-height: 100dvh;
 }
 .page-header {
-  height: 100px;
   display: flex;
   justify-content: space-between;
-  max-width: 1312px;
   margin: 0 auto 24px;
+  min-height: 100px;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: 18px;
   color: #738074;
   letter-spacing: 0.02em;
 }
@@ -245,12 +234,12 @@
   color: #f15822;
 }
 .page-header h1 {
-  font-size: 32px;
+  font-size: 38px;
   line-height: 1.15;
   margin-top: 10px;
 }
 .subtitle {
-  font-size: 13px;
+  font-size: 21px;
   color: #738074;
   margin-top: 6px;
 }
@@ -290,7 +279,7 @@
   border-radius: 22px;
   padding: 0 20px;
   border: 0;
-  font-size: 12px;
+  font-size: 20px;
 }
 .pill.light {
   background: #fffdf8;
@@ -313,113 +302,150 @@
   cursor: not-allowed;
 }
 .dashboard-grid {
-  max-width: 1312px;
   margin: auto;
   display: grid;
-  grid-template-columns: minmax(0, 800px) minmax(310px, 492px);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 16px;
 }
+.dashboard-grid .eyebrow,
+.dashboard-grid .section-heading > span {
+  font-size: 19px;
+}
+.dashboard-grid .section-heading > button {
+  font-size: 20px;
+}
+.dashboard-grid .pill {
+  font-size: 20px;
+  white-space: nowrap;
+}
+.dashboard-grid .week-card .eyebrow {
+  color: #d7e1cd;
+}
+.dashboard-grid .section-heading h2 {
+  font-size: 28px;
+}
+.dashboard-grid .macro > span {
+  font-size: 20px;
+}
+.dashboard-grid .macro > b {
+  font-size: 30px;
+  margin: 6px 0 2px;
+}
+.dashboard-grid .macro small {
+  font-size: 19px;
+}
+.dashboard-grid .progress {
+  margin-top: 10px;
+}
+.dashboard-grid .remaining {
+  font-size: 21px;
+  margin-top: 12px;
+}
+
 .goals-card {
-  height: 290px;
   background: #e7ebd8;
-  padding: 26px 28px;
+  padding: 22px 24px 76px;
   position: relative;
+  min-height: 230px;
 }
 .goals-card h2 {
-  font-size: 30px;
-  margin: 12px 0 6px;
+  font-size: 33px;
+  margin: 6px 0 4px;
 }
 .goals-card > p {
-  font-size: 12px;
+  font-size: 21px;
 }
 .goal-values {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  margin-top: 32px;
+  margin-top: 20px;
+  gap: 12px;
 }
 .goal-values div {
   display: grid;
 }
 .goal-values b {
-  font-size: 28px;
+  font-size: 33px;
 }
 .goal-values span {
-  font-size: 11px;
+  font-size: 20px;
   color: #4f5e52;
 }
 .goals-card > .pill {
   position: absolute;
-  bottom: 16px;
+  bottom: 18px;
 }
 .balance-note {
   position: absolute;
-  left: 222px;
+  left: 180px;
   bottom: 28px;
   color: #4f5e52;
-  font-size: 12px;
+  font-size: 20px;
 }
 .setup-prompt {
-  height: 100%;
+  height: calc(100% + 98px);
   display: grid;
-  grid-template-columns: 1fr 310px;
-  margin: -26px -28px;
+  grid-template-columns: 1fr 40%;
+  margin: -22px -24px -76px;
 }
 .setup-prompt > div {
-  padding: 26px 28px;
+  padding: 22px 24px;
 }
 .setup-prompt h2 {
-  font-size: 36px;
+  font-size: 34px;
   line-height: 1.25;
 }
 .setup-prompt p:not(.eyebrow) {
-  font-size: 12px;
+  font-size: 21px;
   margin-top: 12px;
 }
 .setup-prompt .pill {
-  margin-top: 28px;
+  margin-top: 18px;
 }
 .setup-prompt img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   border-radius: 100px 0 0 100px;
+  min-height: 0;
 }
 .week-card {
-  height: 290px;
   background: #173f2d;
   color: #fffdf8;
-  padding: 26px;
+  padding: 22px 24px;
 }
 .week-card h2 {
-  font-size: 23px;
+  font-size: 28px;
 }
 .week-card > .eyebrow {
-  margin-top: 20px;
+  margin-top: 10px;
 }
 .week-card > div:nth-of-type(1) {
   display: flex;
-  align-items: end;
-  gap: 28px;
-  margin-top: 12px;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 2px;
 }
 .week-card b {
-  font-size: 46px;
+  font-size: 43px;
 }
 .week-card span {
-  font-size: 14px;
+  font-size: 22px;
 }
 .week-bars,
 .week-labels {
   display: grid !important;
-  grid-template-columns: repeat(7, 28px);
-  gap: 35px !important;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px !important;
   align-items: end !important;
-  margin-top: 12px !important;
+  margin-top: 8px !important;
+  justify-items: center;
 }
 .week-bars i {
   display: block;
   border-radius: 14px;
   background: #b8c7a3;
+  width: 24px;
 }
 .week-bars i.today {
   background: #ef6847;
@@ -429,18 +455,17 @@
   text-align: center;
 }
 .week-labels span {
-  font-size: 11px;
+  font-size: 19px;
   color: #d7e1cd;
 }
 .week-card small {
   display: block;
   margin-top: 8px;
   color: #d7e1cd;
-  font-size: 11px;
+  font-size: 19px;
 }
 .nutrition-card {
-  height: 240px;
-  padding: 24px;
+  padding: 20px 22px;
 }
 .section-heading {
   display: flex;
@@ -448,33 +473,32 @@
   justify-content: space-between;
 }
 .section-heading h2 {
-  font-size: 23px;
+  font-size: 29px;
 }
 .section-heading > span,
 .section-heading > button {
-  font-size: 10px;
+  font-size: 19px;
   color: #738074;
   background: none;
   border: 0;
 }
 .nutrition-inner {
   display: grid;
-  grid-template-columns: 217px repeat(3, 1fr);
-  gap: 26px;
-  margin-top: 20px;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
 }
 .calorie-box {
-  height: 136px;
-  padding: 14px 18px;
+  padding: 12px 16px;
   border-radius: 22px;
   background: #f1f1e5;
   display: grid;
 }
 .calorie-box b {
-  font-size: 34px;
+  font-size: 38px;
 }
 .calorie-box span {
-  font-size: 12px;
+  font-size: 20px;
   color: #738074;
 }
 .macro {
@@ -483,15 +507,15 @@
   justify-content: center;
 }
 .macro > span {
-  font-size: 12px;
+  font-size: 18px;
   color: #738074;
 }
 .macro > b {
-  font-size: 25px;
+  font-size: 32px;
   margin: 10px 0;
 }
 .macro small {
-  font-size: 10px;
+  font-size: 16px;
   color: #738074;
 }
 .progress {
@@ -514,96 +538,104 @@
   background: #b49c60;
 }
 .planner-cta {
-  height: 240px;
   background: #e8dfc0;
-  padding: 24px 26px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
 }
 .planner-cta h2 {
-  font-size: 26px;
+  font-size: 28px;
 }
 .planner-cta p {
-  font-size: 13px;
+  font-size: 21px;
   color: #4f5e52;
-  margin: 28px 0 34px;
+  margin: 10px 0 16px;
 }
 .planner-cta .pill {
   width: 245px;
 }
 .menu-section {
-  min-height: 320px;
+
 }
 .menu-section > .section-heading {
-  height: 51px;
+  height: 42px;
 }
 .menu-section .section-heading button {
   color: #027746;
-  font-size: 12px;
+  font-size: 18px;
 }
 .meal-cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 19px;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 12px;
 }
 .meal-card {
-  height: 269px;
   background: #fffdf8;
-  border-radius: 26px;
-  padding: 10px;
+  border-radius: 20px;
+  padding: 8px 8px 12px;
 }
 .meal-card img {
   width: 100%;
-  height: 153px;
-  object-fit: cover;
-  border-radius: 20px;
+  height: 100px;
+  object-fit: contain;
+  border-radius: 14px;
 }
 .meal-card small,
 .meal-card p {
-  font-size: 9px;
+  font-size: 19px;
   color: #738074;
-  margin: 10px 8px 0;
+  margin: 6px 6px 0;
 }
 .meal-card h3 {
-  font-size: 18px;
-  margin: 8px;
+  font-size: 23px;
+  margin: 2px 6px 0;
 }
 .discovery-card {
-  height: 320px;
   background: #eeecdd;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   padding: 18px 20px 18px 24px;
+  align-self: start;
+  min-height: 220px;
+  gap: 12px;
 }
 .discovery-card h2 {
   font-size: 29px;
-  margin-top: 10px;
+  margin-top: 4px;
 }
 .discovery-card p {
-  font-size: 13px;
+  font-size: 21px;
   color: #4f5e52;
-  margin-top: 40px;
+  margin-top: 12px;
 }
 .discovery-card .pill {
-  margin-top: 58px;
-  width: 199px;
+  margin-top: 18px;
+  width: auto;
 }
 .discovery-card img {
   width: 100%;
-  height: 284px;
+  height: 100%;
   object-fit: cover;
-  border-radius: 80px;
+  border-radius: 60px;
+  max-height: 200px;
 }
 .planner-toolbar,
 .stats-toolbar {
-  max-width: 1312px;
   margin: 0 auto 20px;
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 20px;
 }
+/* The planner toolbar has only the heading and the plan actions. */
+.planner-toolbar {
+  grid-template-columns: 1fr auto;
+}
 .planner-toolbar h2,
 .stats-toolbar h2 {
-  font-size: 22px;
+  font-size: 28px;
 }
 .planner-toolbar > div,
 .stats-toolbar > div {
@@ -612,6 +644,7 @@
 }
 .planner-toolbar button,
 .stats-toolbar button,
+.tray-actions input,
 .tray-actions button,
 .filters button {
   border: 0;
@@ -620,35 +653,35 @@
   color: #027746;
   height: 40px;
   padding: 0 18px;
-  font-size: 11px;
+  font-size: 20px;
 }
 .planner-toolbar .save {
   background: #f15822;
   color: #fff;
 }
 .planner-layout {
-  max-width: 1312px;
   margin: auto;
   display: grid;
-  grid-template-columns: minmax(700px, 1fr) 292px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 16px;
 }
 .calendar {
   padding: 12px;
+  overflow-x: auto;
 }
 .calendar-grid {
   display: grid;
-  grid-template-columns: 72px repeat(7, minmax(90px, 1fr));
-  gap: 8px;
+  grid-template-columns: 96px repeat(7, minmax(102px, 1fr));
+  gap: 6px;
 }
 .header-row span {
-  height: 52px;
-  border-radius: 14px;
+  height: 44px;
+  border-radius: 12px;
   background: #f1f1e5;
   display: flex;
   align-items: center;
-  padding: 0 14px;
-  font-size: 11px;
+  padding: 0 10px;
+  font-size: 19px;
 }
 .header-row span:first-child {
   background: transparent;
@@ -658,16 +691,16 @@
   color: #fff;
 }
 .meal-row {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .meal-row label,
 .snack-row label {
-  font-size: 10px;
+  font-size: 19px;
   color: #738074;
   padding-top: 28px;
 }
 .meal-row .cell {
-  min-height: 104px;
+  min-height: 92px;
   border: 1px solid #e1e3d7;
   border-radius: 12px;
   background: #fffdf8;
@@ -679,31 +712,31 @@
 }
 .meal-row img {
   width: 100%;
-  height: 58px;
-  object-fit: cover;
+  height: 52px;
+  object-fit: contain;
   border-radius: 9px;
 }
 .meal-row b {
-  font-size: 9px;
+  font-size: 12px;
 }
 .meal-row small {
-  font-size: 8px;
+  font-size: 11px;
   color: #738074;
 }
 .snack-row {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .snack-row .cell {
   display: grid;
   align-content: start;
   gap: 4px;
   padding: 5px;
-  min-height: 72px;
+  min-height: 64px;
   border: 1px solid #e1e3d7;
   border-radius: 12px;
   background: #f7f6ef;
   color: #9dad97;
-  font-size: 24px;
+  font-size: 26px;
 }
 .cell .empty {
   place-self: center;
@@ -732,10 +765,12 @@
 .planned b,
 .planned small {
   display: block;
-  font-size: 9px;
+  font-size: 19px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 .planned small {
-  font-size: 8px;
+  font-size: 18px;
   color: #4f5e52;
 }
 .planner-toolbar button:disabled {
@@ -743,66 +778,67 @@
 }
 .day-summary {
   background: #e7ebd8;
-  padding: 24px;
+  padding: 20px;
 }
 .day-summary h2 {
-  font-size: 22px;
-  margin: 14px 0;
+  font-size: 26px;
+  margin: 8px 0;
 }
 .calorie-ring {
-  width: 150px;
-  height: 150px;
+  width: 136px;
+  height: 136px;
   /* The dark arc is the share of the daily target already planned, set by --filled. */
   background:
     radial-gradient(closest-side, #e7ebd8 80%, transparent 81%),
     conic-gradient(#173f2d var(--filled), #c8d4bd 0);
   border-radius: 50%;
-  margin: 24px auto;
+  margin: 14px auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 .calorie-ring b {
-  font-size: 28px;
+  font-size: 34px;
 }
 .calorie-ring span {
-  font-size: 9px;
+  font-size: 18px;
   color: #4f5e52;
 }
 .day-summary .macro {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 .day-summary .macro > b {
-  font-size: 10px;
-  margin: -12px 0 0 auto;
+  font-size: 19px;
+  margin: -18px 0 0 auto;
   color: #4f5e52;
 }
 .remaining {
   background: #fffdf8;
   border-radius: 16px;
-  padding: 18px;
-  margin-top: 22px;
-  font-size: 10px;
+  padding: 16px;
+  margin-top: 16px;
+  font-size: 20px;
 }
 .food-tray {
-  max-width: 1312px;
   margin: 20px auto 0;
   background: #e8ebdc;
   padding: 18px 22px;
+  margin-top: 16px;
 }
 .tray-title h2 {
-  font-size: 20px;
+  font-size: 26px;
 }
 .tray-title p {
-  font-size: 10px;
+  font-size: 20px;
   color: #738074;
 }
 .tray-actions {
   display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: -42px;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
 }
 .tray-actions button.active {
   background: #173f2d;
@@ -811,8 +847,12 @@
 .tray-list {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 12px;
-  margin-top: 20px;
+  align-content: start;
+  gap: 10px;
+  margin-top: 14px;
+  /* A long list scrolls here, so the calendar stays close enough to drag onto. */
+  max-height: 380px;
+  overflow-y: auto;
 }
 .tray-list button {
   border: 0;
@@ -824,26 +864,25 @@
 }
 .tray-list img {
   width: 100%;
-  height: 72px;
-  object-fit: cover;
+  height: 64px;
+  object-fit: contain;
   border-radius: 12px;
 }
 .tray-list b,
 .tray-list small {
   display: block;
-  font-size: 9px;
+  font-size: 19px;
   margin: 5px;
 }
 .tray-list small {
-  font-size: 8px;
+  font-size: 18px;
   color: #738074;
 }
 .explorer-layout {
-  max-width: 1312px;
   margin: auto;
   display: grid;
-  grid-template-columns: minmax(600px, 880px) minmax(290px, 404px);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 28%, 400px);
+  gap: 16px;
 }
 .search-row {
   display: grid;
@@ -858,21 +897,29 @@
   background: #fffdf8;
   padding: 0 20px;
   color: #027746;
-  font-size: 11px;
+  font-size: 20px;
 }
 .explorer-layout main > h2 {
-  font-size: 24px;
-  margin-top: 28px;
+  font-size: 28px;
+  margin-top: 18px;
+}
+.search-row input {
+  min-width: 0;
+  width: 100%;
+}
+.search-row {
+  grid-template-columns: minmax(0, 1fr) 160px;
 }
 .section-copy {
-  font-size: 11px;
+  font-size: 20px;
   color: #738074;
   margin-top: 6px;
 }
 .filters {
   display: flex;
-  gap: 10px;
-  margin: 22px 0;
+  gap: 8px;
+  margin: 14px 0;
+  flex-wrap: wrap;
 }
 .filters button {
   background: #fffdf8;
@@ -884,10 +931,14 @@
 }
 .food-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 12px;
 }
-.food-grid > button {
+.food-card {
+  display: grid;
+  position: relative;
+}
+.food-open {
   border: 2px solid transparent;
   border-radius: 22px;
   background: #fffdf8;
@@ -895,22 +946,20 @@
   text-align: left;
   color: #027746;
 }
-.food-grid > button.selected {
+.food-open.selected {
   border-color: #f15822;
-}
-.food-grid > button > div {
-  position: relative;
 }
 .food-grid img {
   width: 100%;
-  height: 135px;
-  border-radius: 18px;
-  object-fit: cover;
+  height: 108px;
+  border-radius: 16px;
+  object-fit: contain;
 }
-.food-grid div span {
+.food-heart {
   position: absolute;
-  right: 8px;
-  top: 8px;
+  right: 18px;
+  top: 18px;
+  color: #027746;
   width: 26px;
   height: 26px;
   background: #fff;
@@ -919,87 +968,95 @@
   place-items: center;
 }
 .food-grid h3 {
-  font-size: 17px;
-  margin: 10px 8px 4px;
+  font-size: 22px;
+  margin: 8px 6px 2px;
 }
 .food-grid p {
-  font-size: 9px;
+  font-size: 19px;
   color: #738074;
-  margin: 0 8px 8px;
+  margin: 0 6px 4px;
 }
 .creator {
   background: #e7ebd8;
-  padding: 26px;
-  min-height: 686px;
+  padding: 22px;
+  align-self: start;
 }
 .creator h2 {
-  font-size: 26px;
-  margin: 18px 0;
+  font-size: 28px;
+  margin: 8px 0;
 }
 .creator > p {
-  font-size: 12px;
+  font-size: 20px;
   color: #4f5e52;
 }
 .ingredient-stack {
-  height: 180px;
+  height: 124px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .ingredient-stack img,
 .ingredient-stack span {
-  width: 100px;
-  height: 100px;
+  width: 84px;
+  height: 84px;
   object-fit: cover;
   border-radius: 50%;
-  border: 8px solid #fffdf8;
+  border: 6px solid #fffdf8;
 }
 .ingredient-stack span {
   display: grid;
   place-items: center;
-  font-size: 30px;
+  font-size: 37px;
+  background: #fffdf8;
+}
+.ingredient-stack span img {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
 }
 .creator h3 {
-  font-size: 18px;
-  margin-bottom: 18px;
+  font-size: 23px;
+  margin-bottom: 8px;
 }
 .creator .pill {
-  margin-top: 70px;
+  margin-top: 18px;
 }
 .creator > small {
-  font-size: 9px;
+  font-size: 18px;
   color: #738074;
   display: block;
   text-align: center;
-  margin-top: 22px;
+  margin-top: 12px;
 }
 .food-detail {
-  min-height: 686px;
-  padding: 26px;
+  padding: 22px;
   background: #e7ebd8;
+  align-self: start;
 }
 .food-detail > img {
   width: 100%;
-  height: 238px;
-  margin-top: 28px;
+  height: 170px;
+  margin-top: 14px;
   border-radius: 22px;
-  object-fit: cover;
+  object-fit: contain;
 }
 .food-detail h2 {
-  margin-top: 24px;
+  margin-top: 14px;
   font-size: 28px;
 }
 .food-detail > p:not(.eyebrow) {
   margin-top: 8px;
   color: #738074;
-  font-size: 10px;
+  font-size: 19px;
 }
 .food-detail dl {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px;
-  margin: 28px 0 34px;
-  font-size: 11px;
+  gap: 10px;
+  margin: 16px 0 20px;
+  font-size: 20px;
 }
 .food-detail dd {
   margin: 0;
@@ -1007,38 +1064,39 @@
   text-align: right;
 }
 .saved-section {
-  max-width: 1312px;
-  margin: 28px auto 0;
+  margin: 20px auto 0;
+  margin-top: 20px;
 }
 .saved-section h2 {
-  font-size: 24px;
+  font-size: 28px;
 }
 .saved-section > p {
-  font-size: 11px;
+  font-size: 20px;
   color: #738074;
 }
 .saved-section article {
-  width: 640px;
-  min-height: 94px;
+  width: min(720px, 100%);
+  min-height: 86px;
   background: #fffdf8;
   border-radius: 22px;
   padding: 8px;
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-top: 16px;
+  gap: 14px;
+  margin-top: 12px;
+  flex-wrap: wrap;
 }
 .saved-section article img {
-  width: 100px;
-  height: 78px;
-  object-fit: cover;
+  width: 84px;
+  height: 68px;
+  object-fit: contain;
   border-radius: 16px;
 }
 .saved-section article h3 {
-  font-size: 18px;
+  font-size: 22px;
 }
 .saved-section article p {
-  font-size: 10px;
+  font-size: 19px;
   color: #738074;
 }
 .saved-section article button {
@@ -1047,8 +1105,8 @@
   border-radius: 18px;
   background: #e7ebd8;
   color: #027746;
-  padding: 12px 24px;
-  font-size: 10px;
+  padding: 10px 16px;
+  font-size: 19px;
 }
 .stats-toolbar button {
   background: #fffdf8;
@@ -1057,34 +1115,34 @@
   height: 40px;
   padding: 0 22px;
   color: #027746;
-  font-size: 11px;
+  font-size: 20px;
 }
 .stats-toolbar button.active {
   background: #173f2d;
   color: #fff;
 }
 .stat-cards {
-  max-width: 1312px;
   margin: auto;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  gap: 16px;
 }
 .stat-cards article {
-  height: 158px;
-  border-radius: 24px;
+  border-radius: 20px;
   background: #fffdf8;
-  padding: 24px;
+  padding: 18px 20px;
   display: grid;
+  align-content: start;
+  gap: 4px;
 }
 .stat-cards b {
-  font-size: 34px;
+  font-size: 37px;
 }
 .stat-cards span {
-  font-size: 12px;
+  font-size: 21px;
 }
 .stat-cards small {
-  font-size: 9px;
+  font-size: 19px;
   color: #738074;
 }
 .stat-cards .dark {
@@ -1098,29 +1156,27 @@
   background: #e8dfc0;
 }
 .charts {
-  max-width: 1312px;
-  margin: 20px auto;
+  margin: 16px auto;
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 20px;
+  gap: 16px;
 }
 .bar-chart,
 .donut-card {
-  height: 360px;
-  padding: 24px;
+  padding: 20px;
 }
 .bar-chart h2,
 .donut-card h2,
 .story-table h2 {
-  font-size: 22px;
+  font-size: 26px;
 }
 .chart-area {
-  height: 240px;
+  height: 230px;
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
   border-bottom: 1px solid #e4e4d9;
-  margin-top: 20px;
+  margin-top: 12px;
 }
 .chart-area div {
   height: 100%;
@@ -1131,7 +1187,7 @@
   gap: 6px;
 }
 .chart-area i {
-  width: 38px;
+  width: min(34px, 100%);
   background: #9eb491;
   border-radius: 14px 14px 0 0;
 }
@@ -1140,31 +1196,31 @@
 }
 .chart-area span,
 .chart-area small {
-  font-size: 9px;
+  font-size: 18px;
   color: #738074;
 }
 .bar-chart > p {
-  font-size: 10px;
+  font-size: 19px;
   color: #738074;
-  margin-top: 14px;
+  margin-top: 10px;
 }
 .donut-card {
   position: relative;
   background: #e7ebd8;
 }
 .donut {
-  width: 170px;
-  height: 170px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
   background: conic-gradient(#ef6847 0 44%, #c5aa69 44% 71%, #173f2d 71%);
   display: grid;
   place-items: center;
-  margin: 45px 0;
+  margin: 18px auto;
 }
 .donut:after {
   content: "";
-  width: 110px;
-  height: 110px;
+  width: 98px;
+  height: 98px;
   border-radius: 50%;
   background: #e7ebd8;
 }
@@ -1173,35 +1229,37 @@
   z-index: 1;
 }
 .donut-card ul {
-  position: absolute;
-  right: 30px;
-  top: 110px;
   list-style: none;
-  display: grid;
-  gap: 32px;
-  font-size: 11px;
+  display: flex;
+  gap: 8px 18px;
+  font-size: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0;
 }
 .donut-card li b {
-  margin-left: 28px;
+  margin-left: 4px;
   color: #4f5e52;
 }
 .donut-card > small {
-  position: absolute;
-  bottom: 26px;
-  font-size: 9px;
+  font-size: 19px;
   color: #4f5e52;
+  display: block;
+  margin-top: 14px;
+  text-align: center;
 }
 .story-table {
-  max-width: 1312px;
   margin: auto;
-  padding: 24px;
+  padding: 20px;
+  overflow-x: auto;
 }
 .table-row {
   display: grid;
-  grid-template-columns: 130px repeat(8, 1fr);
-  gap: 8px;
-  margin-top: 28px;
-  font-size: 10px;
+  grid-template-columns: 138px repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 19px;
+  min-width: 950px;
 }
 .table-row.labels {
   color: #738074;
@@ -1210,27 +1268,26 @@
   text-align: center;
 }
 .profile-layout {
-  max-width: 1312px;
   margin: auto;
   display: grid;
   grid-template-columns: 1.6fr 1.05fr;
-  gap: 20px;
+  gap: 16px;
 }
 .profile-layout .card {
-  padding: 26px;
+  padding: 22px;
 }
 .profile-layout h2 {
-  font-size: 24px;
+  font-size: 27px;
 }
 .profile-layout article > p {
-  font-size: 11px;
+  font-size: 20px;
   color: #738074;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 .fields {
   display: grid;
-  gap: 18px;
-  margin-top: 28px;
+  gap: 14px;
+  margin-top: 18px;
 }
 .fields.two {
   grid-template-columns: repeat(2, 1fr);
@@ -1240,21 +1297,21 @@
 }
 .field {
   display: grid;
-  gap: 10px;
+  gap: 6px;
 }
 .field > span {
-  font-size: 10px;
+  font-size: 19px;
   color: #738074;
 }
 .field input,
 .field select {
-  height: 48px;
+  height: 44px;
   border: 0;
   border-radius: 15px;
   background: #f1f1e8;
-  padding: 0 16px;
+  padding: 0 12px;
   color: #027746;
-  font-size: 12px;
+  font-size: 20px;
   min-width: 0;
 }
 .balance-card {
@@ -1264,40 +1321,40 @@
 .balance-table {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 26px;
-  margin-top: 34px;
-  font-size: 12px;
+  gap: 18px 12px;
+  margin-top: 22px;
+  font-size: 21px;
 }
 .balance-table small {
   color: #bacab5;
 }
 .balance-card > small {
   display: block;
-  margin-top: 32px;
+  margin-top: 20px;
   color: #bacab5;
-  font-size: 9px;
+  font-size: 19px;
 }
 .rhythm .bmi {
-  height: 92px;
   border-radius: 18px;
   background: #e7ebd8;
-  margin-top: 28px;
+  margin-top: 18px;
   display: flex;
   align-items: center;
-  gap: 44px;
-  padding: 18px;
+  gap: 24px;
+  padding: 14px 18px;
+  min-height: 76px;
 }
 .bmi > b {
-  font-size: 30px;
+  font-size: 37px;
 }
 .bmi span {
   display: grid;
-  gap: 8px;
-  font-size: 12px;
+  gap: 4px;
+  font-size: 20px;
 }
 .bmi small {
   color: #4f5e52;
-  font-size: 9px;
+  font-size: 19px;
 }
 .save-panel {
   grid-column: 1/-1;
@@ -1305,6 +1362,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
 }
 .save-panel p {
   color: #4f5e52 !important;
@@ -1322,7 +1380,7 @@
   padding: 18px 24px;
   border-radius: 18px;
   box-shadow: 0 14px 40px #173f2d44;
-  font-size: 12px;
+  font-size: 18px;
 }
 .modal-backdrop {
   position: fixed;
@@ -1346,7 +1404,7 @@
 }
 .portion-modal h2 {
   margin-top: 18px;
-  font-size: 26px;
+  font-size: 33px;
 }
 .portion-close {
   position: absolute;
@@ -1369,20 +1427,20 @@
   width: 128px;
   height: 118px;
   border-radius: 18px;
-  object-fit: cover;
+  object-fit: contain;
 }
 .portion-food h3 {
-  font-size: 24px;
+  font-size: 30px;
 }
 .portion-food p {
   margin-top: 12px;
   color: #738074;
-  font-size: 13px;
+  font-size: 19px;
 }
 .portion-label {
   margin-top: 32px;
   color: #738074;
-  font-size: 13px;
+  font-size: 19px;
 }
 .portion-controls {
   display: flex;
@@ -1399,18 +1457,18 @@
   color: #027746;
 }
 .portion-controls b {
-  font-size: 23px;
+  font-size: 29px;
 }
 .portion-controls span {
   margin-left: 16px;
-  font-size: 12px;
+  font-size: 18px;
 }
 .portion-nutrition {
   margin-top: 30px;
   padding: 28px 20px;
   border-radius: 18px;
   background: #e7ebd8;
-  font-size: 13px;
+  font-size: 19px;
 }
 .portion-secondary {
   display: flex;
@@ -1477,7 +1535,7 @@
   background: #173f2d;
 }
 .setup-modal > h2 {
-  font-size: 29px;
+  font-size: 35px;
   margin-top: 20px;
 }
 .step-content {
@@ -1485,7 +1543,7 @@
   flex: 1;
 }
 .step-content > p {
-  font-size: 12px;
+  font-size: 18px;
   color: #738074;
   margin-top: 34px;
 }
@@ -1512,17 +1570,17 @@
   padding: 30px;
 }
 .bmi-result > b {
-  font-size: 60px;
+  font-size: 71px;
 }
 .bmi-result div {
   display: grid;
   gap: 20px;
 }
 .bmi-result strong {
-  font-size: 20px;
+  font-size: 26px;
 }
 .bmi-result span {
-  font-size: 12px;
+  font-size: 18px;
   color: #4f5e52;
 }
 .choice-list {
@@ -1555,7 +1613,7 @@
   color: #f9a26c;
 }
 .choice-list span {
-  font-size: 12px;
+  font-size: 18px;
   color: #738074;
 }
 .choice-list button.selected span {
@@ -1563,7 +1621,7 @@
 }
 .recommendations > p {
   color: #4f5e52;
-  font-size: 14px;
+  font-size: 20px;
 }
 .recommendations > div {
   display: grid;
@@ -1572,7 +1630,7 @@
   margin-top: 34px;
 }
 .recommendations > div span {
-  font-size: 16px;
+  font-size: 22px;
 }
 .recommendations > small {
   display: block;
@@ -1622,12 +1680,8 @@
     font-size: 0;
   }
   .sidebar-note,
-  .profile-chip span {
-    display: none;
-  }
   .profile-chip {
-    margin-top: auto;
-    padding: 10px;
+    display: none;
   }
   .content {
     margin-left: 84px;
@@ -1676,6 +1730,48 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+@media (min-width: 721px) and (max-width: 1300px) {
+  .discovery-card {
+    grid-template-columns: 1fr;
+  }
+  .discovery-card img {
+    display: none;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1300px) {
+  .nutrition-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .goal-values {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .balance-note {
+    display: none;
+  }
+}
+@media (min-width: 721px) and (max-width: 1300px) {
+  .explorer-layout {
+    grid-template-columns: 1fr;
+  }
+  .food-detail,
+  .creator {
+    align-self: stretch;
+  }
+  .charts {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1300px) {
+  .planner-layout {
+    grid-template-columns: 1fr;
+  }
+  .day-summary {
+    display: none;
+  }
+  .profile-layout .fields.four {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 @media (max-width: 720px) {
   .sidebar {
     position: fixed;
@@ -1717,7 +1813,7 @@
     margin-bottom: 28px;
   }
   .page-header h1 {
-    font-size: 26px;
+    font-size: 33px;
   }
   .header-actions .circle-button {
     display: none;
@@ -1732,12 +1828,10 @@
   .dashboard-grid > * {
     margin-bottom: 16px;
   }
-  .goals-card {
-    min-height: 390px;
-  }
   .setup-prompt {
     display: block;
-    margin: -26px -28px;
+    height: auto;
+    margin: -22px -24px -76px;
   }
   .setup-prompt img {
     display: none;
@@ -1762,7 +1856,7 @@
     grid-template-columns: 1fr;
   }
   .menu-section {
-    height: auto;
+    min-height: 0;
   }
   .meal-card {
     height: auto;
@@ -1830,7 +1924,7 @@
     height: auto;
   }
   .bmi-result > b {
-    font-size: 48px;
+    font-size: 57px;
   }
   .modal-actions .next {
     width: auto;
@@ -1842,7 +1936,7 @@
     overflow-x: auto;
   }
   .search-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .search-row button {
     display: none;
@@ -1910,5 +2004,101 @@
   .unfold.out .setup-modal {
     animation-duration: 1ms;
     animation-delay: 0s;
+  }
+}
+
+/* Short windows: drop the decorative note and let the sidebar and setup modal fit. */
+@media (max-height: 780px) {
+  .sidebar-note {
+    display: none;
+  }
+  .profile-chip {
+    margin-top: auto;
+  }
+  .setup-modal {
+    min-height: 0;
+    max-height: calc(100dvh - 48px);
+    overflow: auto;
+  }
+}
+@media (min-width: 721px) and (max-width: 1100px) {
+  .logo {
+    font-size: 16px;
+    text-align: center;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1600px) {
+  .planner-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .day-summary {
+    display: block;
+  }
+}
+
+/* The setup modal scrolls rather than running off the screen. */
+.setup-modal {
+  min-height: min(712px, calc(100dvh - 48px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+}
+
+/* When the day summary sits under the calendar: ring on the left, macros beside it. */
+@media (min-width: 1101px) and (max-width: 1600px) {
+  .day-summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 32px;
+  }
+  .day-summary > .eyebrow,
+  .day-summary > h2,
+  .day-summary > .remaining {
+    grid-column: 1 / -1;
+  }
+  .day-summary > .calorie-ring {
+    grid-column: 1;
+    grid-row: 3 / span 3;
+    align-self: center;
+    width: 170px;
+    height: 170px;
+  }
+  .day-summary > .macro {
+    grid-column: 2;
+  }
+}
+
+/* Keep button labels on one line now that the text is larger. */
+.pill,
+.search-row button {
+  white-space: nowrap;
+}
+.planner-cta .pill {
+  width: auto;
+  max-width: 100%;
+}
+@media (min-width: 721px) {
+  .search-row {
+    grid-template-columns: minmax(0, 1fr) 190px;
+  }
+}
+/* The narrow side column cannot always fit this label on one line. */
+.planner-cta .pill {
+  white-space: normal;
+  height: auto;
+  min-height: 42px;
+  padding-block: 8px;
+}
+
+/* The sidebar note is hidden on narrow or short windows, so the credits move below the page. */
+.data-credit {
+  display: none;
+  margin-top: 24px;
+  font-size: 17px;
+  color: #4f5e52;
+  text-align: center;
+}
+@media (max-width: 1100px), (max-height: 780px) {
+  .data-credit {
+    display: block;
   }
 }

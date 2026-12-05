@@ -1,22 +1,24 @@
 import { useState } from "react";
 import type { PlannedItem } from "../types";
 import { days, findFood, format, slots, totals } from "../nutrition";
+import { CategoryIcon } from "../components/CategoryIcon";
 
 const STEP = 10;
 const MIN_GRAMS = 10;
 const MAX_GRAMS = 1000;
+const round = (grams: number) => Math.round(grams * 1e6) / 1e6;
 
 export function PortionEditor({
   item,
   close,
   apply,
-  duplicate,
+  addOneMore,
   remove,
 }: {
   item: PlannedItem;
   close: () => void;
   apply: (grams: number) => void;
-  duplicate: () => void;
+  addOneMore: (servingGrams: number) => void;
   remove: () => void;
 }) {
   // Kept here until "Apply changes", so each press of + or − isn't its own undo step.
@@ -35,7 +37,7 @@ export function PortionEditor({
         <p className="eyebrow">{`${day} · ${slot}`.toUpperCase()}</p>
         <h2>A little more? A little less?</h2>
         <div className="portion-food">
-          {food.image && <img src={`/assets/${food.image}`} alt={food.name} />}
+          <CategoryIcon category={food.category} />
           <div>
             <h3>{food.name}</h3>
             <p>{`${format(nutrition.kcal)} kcal · ${grams} g`}</p>
@@ -43,16 +45,28 @@ export function PortionEditor({
         </div>
         <p className="portion-label">Portion</p>
         <div className="portion-controls">
-          <button onClick={() => setGrams((value) => Math.max(MIN_GRAMS, value - STEP))}>−</button>
+          <button
+            onClick={() =>
+              setGrams((value) => Math.max(Math.min(value, MIN_GRAMS), round(value - STEP)))
+            }
+          >
+            −
+          </button>
           <b>{grams} g</b>
-          <button onClick={() => setGrams((value) => Math.min(MAX_GRAMS, value + STEP))}>+</button>
+          <button
+            onClick={() =>
+              setGrams((value) => Math.max(value, Math.min(MAX_GRAMS, round(value + STEP))))
+            }
+          >
+            +
+          </button>
           <span>One serving is {food.servingGrams} g</span>
         </div>
         <div className="portion-nutrition">
           {`P ${nutrition.protein.toFixed(1)} g　·　C ${nutrition.carbs.toFixed(1)} g　·　F ${nutrition.fat.toFixed(1)} g`}
         </div>
         <div className="portion-secondary">
-          <button onClick={duplicate}>Duplicate</button>
+          <button onClick={() => addOneMore(food.servingGrams)}>Add one more</button>
           <button className="remove" onClick={remove}>
             Remove
           </button>

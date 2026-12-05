@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Page } from "./types";
 import { Sidebar } from "./components/layout/Sidebar";
+import { Attribution } from "./components/Attribution";
 import { Dashboard } from "./pages/Dashboard";
 import { Planner } from "./pages/Planner";
 import { Explorer } from "./pages/Explorer";
@@ -28,13 +29,16 @@ export default function App() {
         {page === "dashboard" && <Dashboard go={go} openSetup={() => setSetupOpen(true)} />}
         {page === "planner" && <Planner go={go} />}
         {page === "explorer" && <Explorer go={go} />}
-        {page === "statistics" && <Statistics go={go} />}
+        {page === "statistics" && <Statistics />}
         {page === "profile" && (
           <Profile
             openSetup={() => setSetupOpen(true)}
             onSaved={() => notify("Your changes have been saved.")}
           />
         )}
+        <footer className="data-credit">
+          <Attribution />
+        </footer>
       </main>
       {setupOpen && (
         <SetupModal

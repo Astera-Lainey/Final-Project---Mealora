@@ -3,7 +3,7 @@ import type { Profile } from "../types";
 import { Field } from "../components/Field";
 import { NumberInput } from "../components/NumberInput";
 import { ChoiceList } from "../components/ChoiceList";
-import { bmiCategory, bmiRanges, checkBasics, genders, limits } from "../validation";
+import { bmiCategory, bmiRanges, checkBasics, genders, limits, NAME_LIMIT } from "../validation";
 import { useProfileStore } from "../store/useProfileStore";
 import { calculateTargets, targetRows } from "../nutrition";
 
@@ -47,6 +47,7 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
   const finish = () => {
     const completed: Profile = {
       ...draft,
+      name: draft.name.trim(),
       weight: Number(draft.weight),
       height: Number(draft.height),
       age: Number(draft.age),
@@ -86,6 +87,16 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
         <div className="step-content">
           {step === 1 && (
             <>
+              <div className="fields mb-3.5">
+                <Field label="Name (optional)">
+                  <input
+                    value={draft.name}
+                    maxLength={NAME_LIMIT}
+                    autoComplete="name"
+                    onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                  />
+                </Field>
+              </div>
               <div className="fields two">
                 <Field label="Weight (kg)">
                   <NumberInput
@@ -143,7 +154,7 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
                   const yours = bmi !== null && r.label === bmiCategory(bmi);
                   return (
                     <li
-                      className={`rounded-2xl px-2 py-3 text-xs ${yours ? "bg-[#173f2d] text-white" : "bg-[#f1f1e8] text-[#4f5e52]"}`}
+                      className={`rounded-2xl px-2 py-3 text-lg ${yours ? "bg-[#173f2d] text-white" : "bg-[#f1f1e8] text-[#4f5e52]"}`}
                       aria-current={yours || undefined}
                       key={r.name}
                     >

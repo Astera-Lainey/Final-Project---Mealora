@@ -24,6 +24,25 @@ const withHistory = (state: PlanStore, newItems: PlannedItem[]) => ({
   future: [],
 });
 
+// Puts food in a slot. A slot holds each food only once, so adding it again adds to its grams.
+// newId is used only when a new item is needed.
+function mergeInto(
+  items: PlannedItem[],
+  day: Day,
+  slot: Slot,
+  foodId: string,
+  grams: number,
+  newId: string = crypto.randomUUID(),
+): PlannedItem[] {
+  const match = items.find(
+    (item) => item.day === day && item.slot === slot && item.foodId === foodId,
+  );
+  if (!match) return [...items, { id: newId, day, slot, foodId, grams }];
+  // Rounded, so that adding decimals never shows something like 85.05000000000001 g.
+  const sum = Math.round((match.grams + grams) * 1e6) / 1e6;
+  return items.map((item) => (item === match ? { ...item, grams: sum } : item));
+}
+
 export const usePlanStore = create<PlanStore>()(
   persist(
     (set, get) => ({
@@ -32,34 +51,32 @@ export const usePlanStore = create<PlanStore>()(
       future: [],
 
       addItem: (day, slot, foodId, grams) =>
-        set((state) =>
-          withHistory(state, [
-            ...state.items,
-            { id: crypto.randomUUID(), day, slot, foodId, grams },
-          ]),
-        ),
+        set((state) => withHistory(state, mergeInto(state.items, day, slot, foodId, grams))),
 
+      // Each ingredient is merged into the result of the one before, then saved all at once.
       addItems: (day, slot, ingredients) =>
-        set((state) =>
-          withHistory(state, [
-            ...state.items,
-            ...ingredients.map(({ foodId, grams }) => ({
-              id: crypto.randomUUID(),
-              day,
-              slot,
-              foodId,
-              grams,
-            })),
-          ]),
-        ),
-
-      moveItem: (id, day, slot) =>
         set((state) =>
           withHistory(
             state,
-            state.items.map((item) => (item.id === id ? { ...item, day, slot } : item)),
+            ingredients.reduce(
+              (items, { foodId, grams }) => mergeInto(items, day, slot, foodId, grams),
+              state.items,
+            ),
           ),
         ),
+
+      moveItem: (id, day, slot) =>
+        set((state) => {
+          const moved = state.items.find((item) => item.id === id);
+          // Moving an item to where it already is changes nothing, so it isn't an undo step.
+          if (!moved || (moved.day === day && moved.slot === slot)) return state;
+          const others = state.items.filter((item) => item !== moved);
+          // The item keeps its id (and so stays selected) unless it merges into another one.
+          return withHistory(
+            state,
+            mergeInto(others, day, slot, moved.foodId, moved.grams, moved.id),
+          );
+        }),
 
       removeItem: (id) =>
         set((state) =>
