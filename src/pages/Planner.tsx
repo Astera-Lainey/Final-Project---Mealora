@@ -37,7 +37,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     usePlanStore.getState(); // actions never change, so there is nothing to subscribe to
   const meals = useMealsStore((s) => s.meals);
   const selectedIds = useSelectionStore((s) => s.selectedIds);
-  const { toggle, clear } = useSelectionStore.getState();
+  const {select, toggle, clear } = useSelectionStore.getState();
 
   // Keyboard shortcuts for the planner.
   useEffect(() => {
@@ -143,13 +143,14 @@ export function Planner({ go }: { go: (p: Page) => void }) {
               draggable
               onDragStart={startDrag({ kind: "item", id: item.id })}
               onClick={(e) => {
-                if (e.ctrlKey || e.metaKey) {
-                  toggle(item.id);
+                e.stopPropagation(); // don't let the click notify other components
+                if (e.ctrlKey || e.metaKey || e.shiftKey) { //if Ctrl, or Cmd, or Shift was held while clicking…
+                  toggle(item.id);              // add or remove from the selection
                 } else {
-                  clear();
-                  setEditingId(item.id);
+                  select([item.id], "replace"); // select only this one
                 }
               }}
+              onDoubleClick={() => setEditingId(item.id)} // open the portion editor}
             >
               {here.length === 1 && slot !== "snack" && <FoodImage food={food} size={40} />}
               <b>{foodLabel(food, item.grams)}</b>
@@ -204,7 +205,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         </div>
       </section>
       <section className="planner-layout">
-        <div className="calendar card">
+        <div className="calendar card" onClick={() => clear()}> 
+          {/* Clicking the calendar background clears the selection, but clicking a cell or item does not. */}
           <div className="calendar-grid header-row">
             <span />
             {days.map((day) => (
@@ -288,8 +290,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         <div className="tray-title">
           <h2>A little of what you love</h2>
           <p>
-            Drag ingredients or saved meals into your week. Ctrl/Cmd+click selects planned items.
-          </p>
+            Drag foods or saved meals into your week. Click to select, Ctrl+click to select several, double-click to edit.          </p>
         </div>
         <div className="tray-actions">
           <input
