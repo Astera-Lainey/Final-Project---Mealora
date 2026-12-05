@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { PlannedItem } from "../types";
 import { days, findFood, format, slots, totals } from "../nutrition";
-import { CategoryIcon } from "../components/CategoryIcon";
+import { FoodImage } from "../components/FoodImage";
 
 const STEP = 10;
 const MIN_GRAMS = 10;
@@ -37,10 +37,12 @@ export function PortionEditor({
         <p className="eyebrow">{`${day} · ${slot}`.toUpperCase()}</p>
         <h2>A little more? A little less?</h2>
         <div className="portion-food">
-          <CategoryIcon category={food.category} />
+          <FoodImage food={food} size={88} />
           <div>
             <h3>{food.name}</h3>
-            <p>{`${format(nutrition.kcal)} kcal · ${grams} g`}</p>
+            <p>
+              <span className="tone-calories">{format(nutrition.kcal)} kcal</span> · {grams} g
+            </p>
           </div>
         </div>
         <p className="portion-label">Portion</p>
@@ -63,7 +65,9 @@ export function PortionEditor({
           <span>One serving is {food.servingGrams} g</span>
         </div>
         <div className="portion-nutrition">
-          {`P ${nutrition.protein.toFixed(1)} g　·　C ${nutrition.carbs.toFixed(1)} g　·　F ${nutrition.fat.toFixed(1)} g`}
+          <span className="tone-protein">P {nutrition.protein.toFixed(1)} g</span>　·　
+          <span className="tone-carbs">C {nutrition.carbs.toFixed(1)} g</span>　·　
+          <span className="tone-fat">F {nutrition.fat.toFixed(1)} g</span>
         </div>
         <div className="portion-secondary">
           <button onClick={() => addOneMore(food.servingGrams)}>Add one more</button>

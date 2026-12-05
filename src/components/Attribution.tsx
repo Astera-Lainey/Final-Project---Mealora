@@ -3,7 +3,7 @@
 export function Attribution() {
   return (
     <a
-      className="text-[20px] font-bold text-[#f15822]"
+      className="text-[20px] font-bold text-accent-text"
       href="https://www.opennutrition.app"
       target="_blank"
       rel="noreferrer"

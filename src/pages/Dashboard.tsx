@@ -3,7 +3,7 @@ import { Header } from "../components/layout/Header";
 import { Progress } from "../components/Progress";
 import { Metric } from "../components/Metric";
 import { Macro } from "../components/Macro";
-import { CategoryIcon } from "../components/CategoryIcon";
+import { FoodImage } from "../components/FoodImage";
 import { useProfileStore } from "../store/useProfileStore";
 import { usePlanStore } from "../store/usePlanStore";
 import {
@@ -26,9 +26,7 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
   const todayItems = items.filter((item) => item.day === today);
   const todayTotals = totals(todayItems);
   const targets = useTargets();
-  const dayKcal = days.map((day) => totals(items.filter((item) => item.day === day.id)).kcal);
-  // Without a target, the week bars are compared with each other instead.
-  const barScale = targets?.kcal ?? Math.max(...dayKcal);
+  const hasFood = (day: string) => items.some((item) => item.day === day && findFood(item.foodId));
   const note = (grams: number | undefined) =>
     grams === undefined ? "no target yet" : `of ${grams} g target`;
   // Items whose food is unknown are left out, so the empty message can appear.
@@ -54,10 +52,10 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
                 {profile.goal} · {profile.activity}
               </p>
               <div className="goal-values">
-                <Metric value={format(targets.kcal)} label="kcal / day" />
-                <Metric value={`${targets.protein} g`} label="protein" />
-                <Metric value={`${targets.carbs} g`} label="carbs" />
-                <Metric value={`${targets.fat} g`} label="fat" />
+                <Metric value={format(targets.kcal)} label="kcal / day" tone="calories" />
+                <Metric value={`${targets.protein} g`} label="protein" tone="protein" />
+                <Metric value={`${targets.carbs} g`} label="carbs" tone="carbs" />
+                <Metric value={`${targets.fat} g`} label="fat" tone="fat" />
               </div>
               <button className="pill light" onClick={openSetup}>
                 Edit goals
@@ -93,18 +91,21 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
             <b>{countMeals(items)}</b>
             <span>meals planned</span>
           </div>
-          <div className="week-bars">
-            {days.map((day, i) => (
-              <i
-                key={day.id}
-                className={day.id === today ? "today" : ""}
-                style={{ height: 6 + percent(dayKcal[i], barScale) * 0.32 }}
-              />
-            ))}
-          </div>
           <div className="week-labels">
             {days.map((day) => (
-              <span key={day.id}>{day.id[0]}</span>
+              <span className={day.id === today ? "today" : ""} key={day.id}>
+                {day.id[0]}
+              </span>
+            ))}
+          </div>
+          <div className="week-bars">
+            {days.map((day) => (
+              <i
+                key={day.id}
+                className={hasFood(day.id) ? "planned-day" : ""}
+                role="img"
+                aria-label={`${day.name}: ${hasFood(day.id) ? "planned" : "nothing planned"}`}
+              />
             ))}
           </div>
           <small>A little intention goes a long way.</small>
@@ -114,33 +115,46 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
             <h2>Today, in balance</h2>
             <span>{days.find((day) => day.id === today)?.name.toUpperCase()}</span>
           </div>
-          <div className="nutrition-inner">
-            <div className="calorie-box">
-              <b>{format(todayTotals.kcal)}</b>
-              <span>kcal planned today</span>
-              <Progress value={percent(todayTotals.kcal, targets?.kcal)} />
+          {menu.length === 0 ? (
+            <div className="empty-prompt">
+              <p>Nothing on the menu yet.</p>
+              <button
+                className={`pill ${targets ? "orange-bg" : "dark"}`}
+                onClick={() => go("planner")}
+              >
+                Add your first meal →
+              </button>
             </div>
-            <Macro
-              name="Protein"
-              value={`${format(todayTotals.protein)} g`}
-              note={note(targets?.protein)}
-              progress={percent(todayTotals.protein, targets?.protein)}
-            />
-            <Macro
-              name="Carbs"
-              value={`${format(todayTotals.carbs)} g`}
-              note={note(targets?.carbs)}
-              progress={percent(todayTotals.carbs, targets?.carbs)}
-              color="orange"
-            />
-            <Macro
-              name="Fat"
-              value={`${format(todayTotals.fat)} g`}
-              note={note(targets?.fat)}
-              progress={percent(todayTotals.fat, targets?.fat)}
-              color="gold"
-            />
-          </div>
+          ) : (
+            <div className="nutrition-inner">
+              <div className="calorie-box">
+                <b>{format(todayTotals.kcal)}</b>
+                <span>kcal planned today</span>
+                <Progress value={percent(todayTotals.kcal, targets?.kcal)} />
+              </div>
+              <Macro
+                color="protein"
+                name="Protein"
+                value={`${format(todayTotals.protein)} g`}
+                note={note(targets?.protein)}
+                progress={percent(todayTotals.protein, targets?.protein)}
+              />
+              <Macro
+                name="Carbs"
+                value={`${format(todayTotals.carbs)} g`}
+                note={note(targets?.carbs)}
+                progress={percent(todayTotals.carbs, targets?.carbs)}
+                color="carbs"
+              />
+              <Macro
+                name="Fat"
+                value={`${format(todayTotals.fat)} g`}
+                note={note(targets?.fat)}
+                progress={percent(todayTotals.fat, targets?.fat)}
+                color="fat"
+              />
+            </div>
+          )}
         </article>
         <article className="card planner-cta">
           <h2>
@@ -165,11 +179,11 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
                 if (!food) return null;
                 return (
                   <article className="meal-card" key={item.id}>
-                    <CategoryIcon category={food.category} />
+                    <FoodImage food={food} size={72} />
                     <small className="block">{slot.label.toUpperCase()}</small>
                     <h3>{foodLabel(food, item.grams)}</h3>
                     <p>{item.grams} g</p>
-                    <p>{`${format(totals([item]).kcal)} kcal`}</p>
+                    <p className="tone-calories">{`${format(totals([item]).kcal)} kcal`}</p>
                   </article>
                 );
               })}
@@ -177,9 +191,6 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
           ) : (
             <div className="remaining">
               <p>No meals planned for today yet.</p>
-              <button className="pill dark mt-4" onClick={() => go("planner")}>
-                Open Weekly Planner&nbsp; →
-              </button>
             </div>
           )}
         </div>

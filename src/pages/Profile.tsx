@@ -108,7 +108,13 @@ export function Profile({ openSetup, onSaved }: { openSetup: () => void; onSaved
                     <small>WEEKLY</small>
                     {targetRows(targets).flatMap((row) =>
                       row.map((x, i) =>
-                        i ? <span key={`${row[0]} ${i}`}>{x}</span> : <b key={row[0]}>{x}</b>,
+                        i ? (
+                          <span key={`${row[0]} ${i}`}>{x}</span>
+                        ) : (
+                          <b className={`dot dot-${row[0].toLowerCase()}`} key={row[0]}>
+                            {x}
+                          </b>
+                        ),
                       ),
                     )}
                   </div>

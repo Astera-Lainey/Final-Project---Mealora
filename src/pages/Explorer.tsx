@@ -1,13 +1,18 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { Food, FoodCategory, Page } from "../types";
 import { foods } from "../data/foods";
 import { Header } from "../components/layout/Header";
-import { CategoryIcon, MealIcon } from "../components/CategoryIcon";
+import { FoodCard } from "../components/FoodCard";
+import { FoodImage } from "../components/FoodImage";
+import { MealIcon } from "../components/MealIcon";
+import { VariantPicker } from "../components/VariantPicker";
+import { GROUP_VARIANTS } from "../data/foodImages";
+import { displayName, groupFoods, groupSubtitle, type FoodGroup } from "../foodDisplay";
 import { useMealsStore } from "../store/useMealsStore";
 import { useFavouritesStore } from "../store/useFavouritesStore";
 import { findFood, format, totals } from "../nutrition";
 
-// The dataset has thousands of foods, so only the first matches are drawn.
+// The dataset has thousands of foods, so only the first cards are drawn.
 const GRID_LIMIT = 60;
 
 const categories: ("All foods" | FoodCategory)[] = [
@@ -27,19 +32,24 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
   const [selected, setSelected] = useState<string[]>([]); // food ids, in the order picked
   const [detail, setDetail] = useState<Food | null>(null);
   const [justSaved, setJustSaved] = useState(false);
+  const [openGroup, setOpenGroup] = useState<FoodGroup | null>(null); // its variants are shown
+  const closeGroup = useCallback(() => setOpenGroup(null), []);
   const meals = useMealsStore((s) => s.meals);
   const saveMeal = useMealsStore((s) => s.saveMeal);
   const deleteMeal = useMealsStore((s) => s.deleteMeal);
   const favouriteIds = useFavouritesStore((s) => s.foodIds);
   const toggleFavourite = useFavouritesStore((s) => s.toggleFavourite);
-  const shown = foods
-    .filter(
-      (food) =>
-        (filter === "All foods" || food.category === filter) &&
-        (!favouritesOnly || favouriteIds.includes(food.id)) &&
-        food.name.toLowerCase().includes(search.toLowerCase()),
-    )
-    .slice(0, GRID_LIMIT);
+  const matching = foods.filter(
+    (food) =>
+      (filter === "All foods" || food.category === filter) &&
+      (!favouritesOnly || favouriteIds.includes(food.id)) &&
+      food.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  // Searching and favourites are about exact foods, so variants are only grouped when browsing.
+  const grouping = GROUP_VARIANTS && !search.trim() && !favouritesOnly;
+  const shown: FoodGroup[] = (
+    grouping ? groupFoods(matching) : matching.map((food) => ({ key: food.id, foods: [food] }))
+  ).slice(0, GRID_LIMIT);
   const selectedFoods = selected.map(findFood).filter((food) => food !== undefined);
   const toggle = (id: string) => {
     setJustSaved(false);
@@ -107,30 +117,31 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
             </p>
           )}
           <div className="food-grid">
-            {shown.map((food) => {
-              const favourite = favouriteIds.includes(food.id);
+            {shown.map((group) => {
+              const food = group.foods[0];
+              if (group.foods.length > 1) {
+                // Favourites belong to exact foods, so the hearts are inside the picker.
+                return (
+                  <FoodCard
+                    key={group.key}
+                    food={food}
+                    subtitle={groupSubtitle(group)}
+                    fullName={group.foods.map((variant) => variant.name).join("\n")}
+                    selected={group.foods.some((variant) => selected.includes(variant.id))}
+                    aria-haspopup="dialog"
+                    onClick={() => setOpenGroup(group)}
+                  />
+                );
+              }
               return (
-                // The heart sits beside the card button, because a button can't contain another.
-                <div className="food-card" key={food.id}>
-                  <button
-                    className={`food-open ${selected.includes(food.id) ? "selected" : ""}`}
-                    onClick={() => clickFood(food)}
-                  >
-                    <div>
-                      <CategoryIcon category={food.category} />
-                    </div>
-                    <h3>{food.name}</h3>
-                    <p>{`${food.kcal} kcal / 100 g`}</p>
-                  </button>
-                  <button
-                    className="food-heart"
-                    aria-label={`Favourite ${food.name}`}
-                    aria-pressed={favourite}
-                    onClick={() => toggleFavourite(food.id)}
-                  >
-                    {favourite ? "♥" : "♡"}
-                  </button>
-                </div>
+                <FoodCard
+                  key={food.id}
+                  food={food}
+                  selected={selected.includes(food.id)}
+                  favourite={favouriteIds.includes(food.id)}
+                  onFavourite={() => toggleFavourite(food.id)}
+                  onClick={() => clickFood(food)}
+                />
               );
             })}
           </div>
@@ -138,21 +149,22 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
         {detail ? (
           <aside className="food-detail card">
             <p className="eyebrow pale">FOOD, A LITTLE CLOSER</p>
-            <CategoryIcon category={detail.category} />
-            <h2>{detail.name}</h2>
-            <p>{`${detail.category} · per 100 g`}</p>
+            <FoodImage food={detail} size={104} />
+            <h2 title={detail.name}>{displayName(detail.name).title}</h2>
+            {displayName(detail.name).title !== detail.name && <p>{detail.name}</p>}
+            <p>{`${detail.category} · per 100\u00a0g`}</p>
             <dl>
-              <dt>Energy</dt>
-              <dd>{format(detail.kcal)} kcal</dd>
-              <dt>Protein</dt>
-              <dd>{amount(detail.protein)} g</dd>
-              <dt>Carbs</dt>
-              <dd>{amount(detail.carbs)} g</dd>
-              <dt>Fat</dt>
-              <dd>{amount(detail.fat)} g</dd>
+              <dt className="dot dot-calories">Energy</dt>
+              <dd className="tone-calories">{format(detail.kcal)} kcal</dd>
+              <dt className="dot dot-protein">Protein</dt>
+              <dd className="tone-protein">{amount(detail.protein)} g</dd>
+              <dt className="dot dot-carbs">Carbs</dt>
+              <dd className="tone-carbs">{amount(detail.carbs)} g</dd>
+              <dt className="dot dot-fat">Fat</dt>
+              <dd className="tone-fat">{amount(detail.fat)} g</dd>
             </dl>
             <button
-              className="pill dark full"
+              className="pill orange-bg full"
               onClick={() => {
                 toggle(detail.id);
                 setDetail(null);
@@ -173,7 +185,7 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
             <div className="ingredient-stack">
               {selectedFoods.slice(0, 3).map((food, i) => (
                 <span style={{ marginLeft: i ? -20 : 0 }} key={food.id}>
-                  <CategoryIcon category={food.category} />
+                  <FoodImage food={food} size={64} />
                 </span>
               ))}
               {!selected.length && <span>+</span>}
@@ -184,7 +196,11 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
                 ? selectedFoods.map((food) => food.name).join(" · ")
                 : "Drag across the food cards to select ingredients, or click to take a closer look."}
             </p>
-            <button className="pill dark full" disabled={!selected.length} onClick={createMeal}>
+            <button
+              className="pill orange-bg full"
+              disabled={!selected.length}
+              onClick={createMeal}
+            >
               {justSaved ? "Meal saved ✓" : "Create Meal  →"}
             </button>
             <small>Selected ingredients will appear here.</small>
@@ -202,7 +218,10 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
               <MealIcon />
               <div className="min-w-0">
                 <h3>{meal.name}</h3>
-                <p>{`${format(nutrition.kcal)} kcal · ${format(nutrition.protein)} g protein`}</p>
+                <p>
+                  <span className="tone-calories">{format(nutrition.kcal)} kcal</span> ·{" "}
+                  <span className="tone-protein">{format(nutrition.protein)} g protein</span>
+                </p>
               </div>
               <div className="ml-auto flex shrink-0 gap-2">
                 <button
@@ -216,6 +235,19 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
           );
         })}
       </section>
+      {openGroup && (
+        <VariantPicker
+          group={openGroup}
+          selected={selected}
+          favourites={favouriteIds}
+          toggleFavourite={toggleFavourite}
+          close={closeGroup}
+          pick={(food) => {
+            closeGroup();
+            clickFood(food);
+          }}
+        />
+      )}
     </>
   );
 }

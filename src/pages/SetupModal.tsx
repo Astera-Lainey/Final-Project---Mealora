@@ -154,7 +154,7 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
                   const yours = bmi !== null && r.label === bmiCategory(bmi);
                   return (
                     <li
-                      className={`rounded-2xl px-2 py-3 text-lg ${yours ? "bg-[#173f2d] text-white" : "bg-[#f1f1e8] text-[#4f5e52]"}`}
+                      className={`rounded-2xl px-2 py-3 text-lg ${yours ? "bg-forest text-on-dark" : "bg-sidebar text-text"}`}
                       aria-current={yours || undefined}
                       key={r.name}
                     >
@@ -197,9 +197,17 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
                 <span />
                 <small>DAILY</small>
                 <small>WEEKLY</small>
-                {targetRows(targets).flatMap((row) =>
-                  row.map((x, i) => <span key={`${row[0]} ${i}`}>{x}</span>),
-                )}
+                {targetRows(targets).flatMap((row) => {
+                  const tone = row[0].toLowerCase();
+                  return row.map((x, i) => (
+                    <span
+                      className={`tone-${tone} ${i ? "" : `dot dot-${tone}`}`}
+                      key={`${row[0]} ${i}`}
+                    >
+                      {x}
+                    </span>
+                  ));
+                })}
               </div>
               <small>
                 Estimated from your details, activity level and goal (Mifflin-St Jeor equation). A

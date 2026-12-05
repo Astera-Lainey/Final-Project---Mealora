@@ -1,4 +1,4 @@
-import { Progress } from "./Progress";
+import { Progress, type Tone } from "./Progress";
 
 export function Macro({
   name,
@@ -11,14 +11,14 @@ export function Macro({
   value: string;
   note: string;
   progress: number;
-  color?: "orange" | "gold";
+  color: Tone;
 }) {
   return (
     <div className="macro">
-      <span>{name}</span>
-      <b>{value}</b>
+      <span className={`dot dot-${color}`}>{name}</span>
+      <b className={`tone-${color}`}>{value}</b>
       <small>{note}</small>
-      <Progress value={progress} color={color || "green"} />
+      <Progress value={progress} color={color} />
     </div>
   );
 }

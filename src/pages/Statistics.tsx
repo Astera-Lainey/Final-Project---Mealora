@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { Page } from "../types";
 import { Header } from "../components/layout/Header";
 import { usePlanStore } from "../store/usePlanStore";
 import { countMeals, days, format, slots, today, totals } from "../nutrition";
@@ -6,7 +7,7 @@ import { useTargets } from "../store/useTargets";
 
 const signed = (value: number) => `${value > 0 ? "+" : ""}${format(value)}`;
 
-export function Statistics() {
+export function Statistics({ go }: { go: (p: Page) => void }) {
   const [period, setPeriod] = useState<"Weekly" | "Daily">("Weekly");
   const [metric, setMetric] = useState<"Calories" | "Macros">("Calories");
   const items = usePlanStore((s) => s.items);
@@ -18,6 +19,8 @@ export function Statistics() {
   const weeklyTarget = targets && targets.kcal * days.length;
   const todayItems = items.filter((item) => item.day === today);
   const todayTotals = totals(todayItems);
+
+  const todayIsEmpty = todayTotals.kcal === 0 && todayItems.length === 0;
 
   const bars =
     period === "Weekly"
@@ -126,48 +129,87 @@ export function Statistics() {
                 ? "Your week, in calories"
                 : "Your day, in calories"}
           </h2>
-          <div className="chart-area">
-            {values.map((value, i) => (
-              <div key={bars[i].label}>
-                <span>{metric === "Calories" ? format(value) : `${format(value)} g`}</span>
-                <i
-                  className={i === 0 ? "orange" : ""}
-                  style={{ height: (value / tallest) * 180 }}
-                />
-                <small>{bars[i].label}</small>
+          {period === "Daily" && todayIsEmpty ? (
+            <div className="empty-prompt">
+              <p>Nothing on the menu yet. Today’s chart will grow with your first meal.</p>
+            </div>
+          ) : (
+            <>
+              <div className="chart-area">
+                {values.map((value, i) => (
+                  <div key={bars[i].label}>
+                    <span className={metric === "Calories" ? "tone-calories" : ""}>
+                      {metric === "Calories" ? format(value) : `${format(value)} g`}
+                    </span>
+                    {metric === "Calories" ? (
+                      <i style={{ height: (value / tallest) * 180 }} />
+                    ) : (
+                      <div className="stack">
+                        {(["fat", "carbs", "protein"] as const).map((macro) => (
+                          <i
+                            className={macro}
+                            style={{ height: (bars[i][macro] / tallest) * 180 }}
+                            key={macro}
+                          />
+                        ))}
+                      </div>
+                    )}
+                    <small>{bars[i].label}</small>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          <p>
-            {metric === "Macros"
-              ? "Protein, carbs and fat combined, in grams."
-              : "Based on the meals in your weekly planner."}
-          </p>
+              <p>
+                {metric === "Macros" ? (
+                  <>
+                    <span className="dot dot-protein tone-protein">Protein</span>{" "}
+                    <span className="dot dot-carbs tone-carbs ml-3">Carbs</span>{" "}
+                    <span className="dot dot-fat tone-fat ml-3">Fat</span>
+                    <span className="ml-3">in grams</span>
+                  </>
+                ) : (
+                  "Based on the meals in your weekly planner."
+                )}
+              </p>
+            </>
+          )}
         </article>
         <article className="card donut-card">
           <h2>The bigger picture</h2>
-          <div
-            className="donut"
-            style={{
-              background: energySum
-                ? `conic-gradient(#ef6847 0 ${carbs}%, #c5aa69 ${carbs}% ${carbs + fat}%, #173f2d ${carbs + fat}%)`
-                : "#d4dac6",
-            }}
-          >
-            <span>Balance</span>
-          </div>
-          <ul>
-            <li>
-              Protein <b>{protein}%</b>
-            </li>
-            <li>
-              Carbs <b>{carbs}%</b>
-            </li>
-            <li>
-              Fat <b>{fat}%</b>
-            </li>
-          </ul>
-          <small>Share of {days.find((day) => day.id === today)?.name}’s planned energy</small>
+          {todayIsEmpty ? (
+            <div className="empty-prompt">
+              <p>Nothing on the menu yet.</p>
+              <button className="pill orange-bg" onClick={() => go("planner")}>
+                Add your first meal →
+              </button>
+            </div>
+          ) : (
+            <>
+              <div
+                className="donut"
+                style={
+                  energySum
+                    ? {
+                        background: `conic-gradient(var(--color-carbs) 0 ${carbs}%, var(--color-fat) ${carbs}% ${carbs + fat}%, var(--color-protein) ${carbs + fat}%)`,
+                      }
+                    : undefined
+                }
+              >
+                <span>Balance</span>
+              </div>
+              <ul>
+                <li className="dot dot-protein">
+                  Protein <b className="tone-protein">{protein}%</b>
+                </li>
+                <li className="dot dot-carbs">
+                  Carbs <b className="tone-carbs">{carbs}%</b>
+                </li>
+                <li className="dot dot-fat">
+                  Fat <b className="tone-fat">{fat}%</b>
+                </li>
+              </ul>
+              <small>Share of {days.find((day) => day.id === today)?.name}’s planned energy</small>
+            </>
+          )}
         </article>
       </section>
       <section className="story-table card">
@@ -184,7 +226,9 @@ export function Statistics() {
         <div className="table-row">
           <b>Calories</b>
           {[...daily.map((d) => d.kcal), average].map((x, i) => (
-            <span key={i}>{format(x)} kcal</span>
+            <span className="tone-calories" key={i}>
+              {format(x)} kcal
+            </span>
           ))}
         </div>
         <div className="table-row">

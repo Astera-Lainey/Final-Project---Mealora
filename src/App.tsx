@@ -13,8 +13,13 @@ export default function App() {
   const [page, setPage] = useState<Page>("dashboard");
   const [setupOpen, setSetupOpen] = useState(false);
   const [toast, setToast] = useState("");
-  const go = (p: Page) => {
+  const [switched, setSwitched] = useState(false); // no page transition on first load
+  const showPage = (p: Page) => {
+    if (p !== page) setSwitched(true);
     setPage(p);
+  };
+  const go = (p: Page) => {
+    showPage(p);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const notify = (message: string) => {
@@ -26,16 +31,19 @@ export default function App() {
       <img className="app-bg" src="/assets/2c896.png" alt="" />
       <Sidebar page={page} onNavigate={go} />
       <main className="content">
-        {page === "dashboard" && <Dashboard go={go} openSetup={() => setSetupOpen(true)} />}
-        {page === "planner" && <Planner go={go} />}
-        {page === "explorer" && <Explorer go={go} />}
-        {page === "statistics" && <Statistics />}
-        {page === "profile" && (
-          <Profile
-            openSetup={() => setSetupOpen(true)}
-            onSaved={() => notify("Your changes have been saved.")}
-          />
-        )}
+        {/* The key gives each page a new element, which restarts the animations. */}
+        <div className={switched ? "page page-enter" : "page"} key={page}>
+          {page === "dashboard" && <Dashboard go={go} openSetup={() => setSetupOpen(true)} />}
+          {page === "planner" && <Planner go={go} />}
+          {page === "explorer" && <Explorer go={go} />}
+          {page === "statistics" && <Statistics go={go} />}
+          {page === "profile" && (
+            <Profile
+              openSetup={() => setSetupOpen(true)}
+              onSaved={() => notify("Your changes have been saved.")}
+            />
+          )}
+        </div>
         <footer className="data-credit">
           <Attribution />
         </footer>
@@ -45,7 +53,7 @@ export default function App() {
           close={() => setSetupOpen(false)}
           complete={() => {
             setSetupOpen(false);
-            setPage("dashboard");
+            showPage("dashboard");
             notify("Your daily balance is ready.");
           }}
         />

@@ -1,8 +1,8 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="19.7" height="19.7" viewBox="0 0 19.7 19.7" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Group">
-<path id="Vector" d="M2.85 0.85H5.85C6.95457 0.85 7.85 1.74543 7.85 2.85V5.85C7.85 6.95457 6.95457 7.85 5.85 7.85H2.85C1.74543 7.85 0.85 6.95457 0.85 5.85V2.85C0.85 1.74543 1.74543 0.85 2.85 0.85Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFDF8"/>
-<path id="Vector_2" d="M13.85 0.85H16.85C17.9546 0.85 18.85 1.74543 18.85 2.85V5.85C18.85 6.95457 17.9546 7.85 16.85 7.85H13.85C12.7454 7.85 11.85 6.95457 11.85 5.85V2.85C11.85 1.74543 12.7454 0.85 13.85 0.85Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFDF8"/>
-<path id="Vector_3" d="M2.85 11.85H5.85C6.95457 11.85 7.85 12.7454 7.85 13.85V16.85C7.85 17.9546 6.95457 18.85 5.85 18.85H2.85C1.74543 18.85 0.85 17.9546 0.85 16.85V13.85C0.85 12.7454 1.74543 11.85 2.85 11.85Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFDF8"/>
-<path id="Vector_4" d="M13.85 11.85H16.85C17.9546 11.85 18.85 12.7454 18.85 13.85V16.85C18.85 17.9546 17.9546 18.85 16.85 18.85H13.85C12.7454 18.85 11.85 17.9546 11.85 16.85V13.85C11.85 12.7454 12.7454 11.85 13.85 11.85Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFDF8"/>
+<path id="Vector" d="M2.85 0.85H5.85C6.95457 0.85 7.85 1.74543 7.85 2.85V5.85C7.85 6.95457 6.95457 7.85 5.85 7.85H2.85C1.74543 7.85 0.85 6.95457 0.85 5.85V2.85C0.85 1.74543 1.74543 0.85 2.85 0.85Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFFFF"/>
+<path id="Vector_2" d="M13.85 0.85H16.85C17.9546 0.85 18.85 1.74543 18.85 2.85V5.85C18.85 6.95457 17.9546 7.85 16.85 7.85H13.85C12.7454 7.85 11.85 6.95457 11.85 5.85V2.85C11.85 1.74543 12.7454 0.85 13.85 0.85Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFFFF"/>
+<path id="Vector_3" d="M2.85 11.85H5.85C6.95457 11.85 7.85 12.7454 7.85 13.85V16.85C7.85 17.9546 6.95457 18.85 5.85 18.85H2.85C1.74543 18.85 0.85 17.9546 0.85 16.85V13.85C0.85 12.7454 1.74543 11.85 2.85 11.85Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFFFF"/>
+<path id="Vector_4" d="M13.85 11.85H16.85C17.9546 11.85 18.85 12.7454 18.85 13.85V16.85C18.85 17.9546 17.9546 18.85 16.85 18.85H13.85C12.7454 18.85 11.85 17.9546 11.85 16.85V13.85C11.85 12.7454 12.7454 11.85 13.85 11.85Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFFFF"/>
 </g>
 </svg>

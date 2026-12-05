@@ -1,9 +1,11 @@
-import { useEffect, useState, type CSSProperties, type DragEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import type { Day, Page, Slot } from "../types";
 import { foods } from "../data/foods";
 import { Header } from "../components/layout/Header";
 import { Macro } from "../components/Macro";
-import { CategoryIcon, MealIcon } from "../components/CategoryIcon";
+import { FoodCard } from "../components/FoodCard";
+import { FoodImage } from "../components/FoodImage";
+import { MealIcon } from "../components/MealIcon";
 import { PortionEditor } from "./PortionEditor";
 import { usePlanStore } from "../store/usePlanStore";
 import { useMealsStore } from "../store/useMealsStore";
@@ -25,6 +27,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const [tab, setTab] = useState<"foods" | "meals">("foods");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [search, setSearch] = useState(""); // filters whichever tray tab is open
+  const [viewedDay, setViewedDay] = useState<Day>(today); // the day shown in the side panel
 
   // Each line picks one thing from a store; the page re-renders when that thing changes.
   const items = usePlanStore((s) => s.items);
@@ -46,9 +49,12 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     };
   }, [clear]);
 
-  const todayTotals = totals(items.filter((item) => item.day === today));
+  const dayTotals = totals(items.filter((item) => item.day === viewedDay));
+  const viewedName = days.find((d) => d.id === viewedDay)?.name.toUpperCase();
   const targets = useTargets();
-  const left = targets ? targets.kcal - todayTotals.kcal : 0;
+  const left = targets ? targets.kcal - dayTotals.kcal : 0;
+  const dayIsEmpty = !items.some((item) => item.day === viewedDay && findFood(item.foodId));
+  const searchBox = useRef<HTMLInputElement>(null);
   const editing = items.find((item) => item.id === editingId);
   const matches = ({ name }: { name: string }) =>
     name.toLowerCase().includes(search.trim().toLowerCase());
@@ -65,14 +71,21 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     }
     if (dragged.kind === "food") {
       const food = findFood(dragged.id);
-      if (food) addItem(day, slot, food.id, food.servingGrams);
+      if (!food) return;
+      addItem(day, slot, food.id, food.servingGrams);
     } else if (dragged.kind === "meal") {
       const meal = meals.find((m) => m.id === dragged.id);
-      if (meal) addItems(day, slot, meal.ingredients);
+      if (!meal) return;
+      addItems(day, slot, meal.ingredients);
     } else if (dragged.kind === "item") {
       const item = items.find((i) => i.id === dragged.id);
-      if (item) moveItem(item.id, day, slot);
+      // Dropping an item where it already is changes nothing.
+      if (!item || (item.day === day && item.slot === slot)) return;
+      moveItem(item.id, day, slot);
+    } else {
+      return; // some other kind of data
     }
+    setViewedDay(day); // only reached when something was added or moved
   };
 
   const cell = (day: Day, slot: Slot) => {
@@ -108,11 +121,11 @@ export function Planner({ go }: { go: (p: Page) => void }) {
                 }
               }}
             >
-              {here.length === 1 && slot !== "snack" && <CategoryIcon category={food.category} />}
+              {here.length === 1 && slot !== "snack" && <FoodImage food={food} size={40} />}
               <b>{foodLabel(food, item.grams)}</b>
               {/* Two lines, because a day column is too narrow for both values side by side. */}
               <small>{item.grams} g</small>
-              <small>{`${format(totals([item]).kcal)} kcal`}</small>
+              <small className="tone-calories">{`${format(totals([item]).kcal)} kcal`}</small>
             </button>
           );
         })}
@@ -149,7 +162,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             ↷ Redo
           </button>
           <button
-            className="save"
+            // One accent button per view: the empty day's prompt takes it over.
+            className={dayIsEmpty ? "" : "save"}
             onClick={() => {
               setSaved(true);
               setTimeout(() => setSaved(false), 2200);
@@ -164,9 +178,14 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           <div className="calendar-grid header-row">
             <span />
             {days.map((day) => (
-              <span className={day.id === today ? "active-day" : ""} key={day.id}>
+              <button
+                className={`${day.id === today ? "active-day" : ""} ${day.id === viewedDay ? "viewed-day" : ""}`}
+                aria-pressed={day.id === viewedDay}
+                onClick={() => setViewedDay(day.id)}
+                key={day.id}
+              >
                 {day.id.toUpperCase()}
-              </span>
+              </button>
             ))}
           </div>
           {slots.map((slot) => (
@@ -180,38 +199,59 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           ))}
         </div>
         <aside className="card day-summary">
-          <p className="eyebrow pale">{days.find((d) => d.id === today)?.name.toUpperCase()}</p>
+          <p className="eyebrow pale">
+            {viewedDay === today ? `TODAY · ${viewedName}` : viewedName}
+          </p>
           <h2>A nourishing day</h2>
-          <div
-            className="calorie-ring"
-            style={{ "--filled": `${percent(todayTotals.kcal, targets?.kcal)}%` } as CSSProperties}
-          >
-            <b>{format(todayTotals.kcal)}</b>
-            <span>{targets ? `of ${format(targets.kcal)} kcal` : "kcal planned"}</span>
-          </div>
-          {(
-            [
-              ["Protein", "protein", "green"],
-              ["Carbs", "carbs", "orange"],
-              ["Fat", "fat", "gold"],
-            ] as const
-          ).map(([label, key, color]) => (
-            <Macro
-              key={key}
-              name={label}
-              value={`${format(todayTotals[key])}${targets ? ` / ${targets[key]}` : ""} g`}
-              note=""
-              progress={percent(todayTotals[key], targets?.[key])}
-              color={color === "green" ? undefined : color}
-            />
-          ))}
-          <div className="remaining">
-            {!targets
-              ? "Complete your setup to see your daily target."
-              : left >= 0
-                ? `${format(left)} kcal left to nourish your day.`
-                : `${format(-left)} kcal over your daily target.`}
-          </div>
+          {dayIsEmpty ? (
+            <div className="empty-prompt">
+              <p>Nothing on the menu yet.</p>
+              <button
+                className="pill orange-bg"
+                onClick={() => {
+                  setTab("foods");
+                  searchBox.current?.focus();
+                }}
+              >
+                Add a meal →
+              </button>
+            </div>
+          ) : (
+            <>
+              <div
+                className="calorie-ring"
+                style={
+                  { "--filled": `${percent(dayTotals.kcal, targets?.kcal)}%` } as CSSProperties
+                }
+              >
+                <b>{format(dayTotals.kcal)}</b>
+                <span>{targets ? `of ${format(targets.kcal)} kcal` : "kcal planned"}</span>
+              </div>
+              {(
+                [
+                  ["Protein", "protein"],
+                  ["Carbs", "carbs"],
+                  ["Fat", "fat"],
+                ] as const
+              ).map(([label, key]) => (
+                <Macro
+                  key={key}
+                  name={label}
+                  value={`${format(dayTotals[key])}${targets ? ` / ${targets[key]}` : ""} g`}
+                  note=""
+                  progress={percent(dayTotals[key], targets?.[key])}
+                  color={key}
+                />
+              ))}
+              <div className="remaining">
+                {!targets
+                  ? "Complete your setup to see your daily target."
+                  : left >= 0
+                    ? `${format(left)} kcal left to nourish your day.`
+                    : `${format(-left)} kcal over your daily target.`}
+              </div>
+            </>
+          )}
         </aside>
       </section>
       <section className="food-tray card">
@@ -223,6 +263,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         </div>
         <div className="tray-actions">
           <input
+            ref={searchBox}
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -240,28 +281,25 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         <div className="tray-list">
           {tab === "foods" &&
             trayFoods.map((food) => (
-              <button
+              <FoodCard
+                key={food.id}
+                food={food}
                 draggable
                 onDragStart={startDrag({ kind: "food", id: food.id })}
-                key={food.id}
-              >
-                <CategoryIcon category={food.category} />
-                <b>{food.name}</b>
-                <small>{food.kcal} kcal</small>
-                <small>per 100 g</small>
-              </button>
+              />
             ))}
           {tab === "meals" &&
             trayMeals.map((meal) => {
               return (
                 <button
+                  className="tray-meal"
                   draggable
                   onDragStart={startDrag({ kind: "meal", id: meal.id })}
                   key={meal.id}
                 >
                   <MealIcon />
                   <b>{meal.name}</b>
-                  <small>{`${format(totals(meal.ingredients).kcal)} kcal`}</small>
+                  <small className="tone-calories">{`${format(totals(meal.ingredients).kcal)} kcal`}</small>
                 </button>
               );
             })}
