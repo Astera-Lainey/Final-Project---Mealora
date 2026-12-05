@@ -12,6 +12,7 @@ type PlanStore = {
   addItems: (day: Day, slot: Slot, ingredients: Ingredient[]) => void; // one undo step
   moveItem: (id: string, day: Day, slot: Slot) => void;
   removeItem: (id: string) => void;
+  removeItems: (ids: string[]) => void; // several at once = one undo step
   setPortion: (id: string, grams: number) => void;
   undo: () => void;
   redo: () => void;
@@ -85,6 +86,16 @@ export const usePlanStore = create<PlanStore>()(
             state.items.filter((item) => item.id !== id),
           ),
         ),
+
+        removeItems: (ids) => {
+        if (ids.length === 0) return; // nothing to remove: don't create an empty undo step
+        set((state) =>
+          withHistory(
+            state,
+            state.items.filter((item) => !ids.includes(item.id)),
+          ),
+        );
+      },
 
       setPortion: (id, grams) =>
         set((state) =>

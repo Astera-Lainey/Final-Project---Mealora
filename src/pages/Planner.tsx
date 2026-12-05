@@ -33,21 +33,51 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const items = usePlanStore((s) => s.items);
   const canUndo = usePlanStore((s) => s.past.length > 0);
   const canRedo = usePlanStore((s) => s.future.length > 0);
-  const { addItem, addItems, moveItem, removeItem, setPortion, undo, redo } =
+  const { addItem, addItems, moveItem, removeItem, removeItems, setPortion, undo, redo } =
     usePlanStore.getState(); // actions never change, so there is nothing to subscribe to
   const meals = useMealsStore((s) => s.meals);
   const selectedIds = useSelectionStore((s) => s.selectedIds);
   const { toggle, clear } = useSelectionStore.getState();
 
-  // Escape clears the selection, and so does leaving the page.
+  // Keyboard shortcuts for the planner.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && clear();
+    const onKey = (e: KeyboardEvent) => {
+      // Don't undo/redo when typing in a text field, or when the user is editing a contentEditable element.
+      const target = e.target as HTMLElement;
+      if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable) {
+        return;
+      }
+
+      const mod = e.ctrlKey || e.metaKey; // Ctrl on Windows, Cmd on Mac
+      const key = e.key.toLowerCase();    // Caps Lock turns "z" into "Z"
+
+      if (mod && key === "z") {
+        e.preventDefault(); // stop the browser's own undo
+        undo();
+        clear();
+      } else if (mod && key === "y") {
+        e.preventDefault(); // stop the browser's own redo / history shortcut
+        redo();
+        clear();
+      } else if (e.key === "Delete" || e.key === "Backspace") {
+        // Read the selection at the moment of the key press.
+        const ids = useSelectionStore.getState().selectedIds;
+        if (ids.length === 0) return;
+        e.preventDefault(); // Backspace can mean "go back" in some browsers
+        removeItems(ids);
+        clear();
+      } else if (e.key === "Escape") {
+        clear();
+      }
+    };
+
     window.addEventListener("keydown", onKey);
     return () => {
+      // Stop listening when the Planner is closed.
       window.removeEventListener("keydown", onKey);
       clear();
     };
-  }, [clear]);
+  }, [undo, redo, removeItems, clear]);
 
   const dayTotals = totals(items.filter((item) => item.day === viewedDay));
   const viewedName = days.find((d) => d.id === viewedDay)?.name.toUpperCase();
