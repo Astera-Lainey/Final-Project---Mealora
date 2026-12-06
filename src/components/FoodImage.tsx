@@ -1,12 +1,10 @@
 import type { Food } from "../types";
-import { dominantTone, largestMacro, macroSplit, pictureFor } from "../foodDisplay";
+import { dominantTone, pictureFor } from "../foodDisplay";
 
 // A food's picture on a light tint of its main macro. All sizes keep the same proportions.
 export function FoodImage({ food, size = 52 }: { food: Food; size?: number }) {
   const picture = pictureFor(food.name);
-  const shares = macroSplit(food);
-  // A food with no matching picture is tinted by its largest macro, even if under half.
-  const tone = !picture && shares ? largestMacro(shares) : dominantTone(food);
+  const tone = dominantTone(food);
   const inner = Math.round(size * 0.78);
   return (
     <span

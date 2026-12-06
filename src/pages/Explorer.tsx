@@ -6,6 +6,7 @@ import { FoodCard } from "../components/FoodCard";
 import { FoodImage } from "../components/FoodImage";
 import { MealIcon } from "../components/MealIcon";
 import { VariantPicker } from "../components/VariantPicker";
+import { ConfirmModal } from "../components/ConfirmModal";
 import { GROUP_VARIANTS } from "../data/foodImages";
 import { displayName, groupFoods, groupSubtitle, type FoodGroup } from "../foodDisplay";
 import { useMealsStore } from "../store/useMealsStore";
@@ -34,6 +35,8 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
   const [justSaved, setJustSaved] = useState(false);
   const [openGroup, setOpenGroup] = useState<FoodGroup | null>(null); // its variants are shown
   const closeGroup = useCallback(() => setOpenGroup(null), []);
+  const [mealToDelete, setMealToDelete] = useState<string | null>(null); // id awaiting confirmation
+  const cancelDelete = useCallback(() => setMealToDelete(null), []);
   const meals = useMealsStore((s) => s.meals);
   const saveMeal = useMealsStore((s) => s.saveMeal);
   const deleteMeal = useMealsStore((s) => s.deleteMeal);
@@ -224,17 +227,26 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
                 </p>
               </div>
               <div className="ml-auto flex shrink-0 gap-2">
-                <button
-                  onClick={() => window.confirm(`Delete "${meal.name}"?`) && deleteMeal(meal.id)}
-                >
-                  Delete
-                </button>
+                <button onClick={() => setMealToDelete(meal.id)}>Delete</button>
                 <button onClick={() => go("planner")}>Add to planner →</button>
               </div>
             </article>
           );
         })}
       </section>
+      {mealToDelete && (
+        <ConfirmModal
+          eyebrow="SAVED MEAL"
+          title="Delete this meal?"
+          message={meals.find((m) => m.id === mealToDelete)?.name ?? ""}
+          confirmLabel="Delete"
+          cancel={cancelDelete}
+          confirm={() => {
+            deleteMeal(mealToDelete);
+            setMealToDelete(null);
+          }}
+        />
+      )}
       {openGroup && (
         <VariantPicker
           group={openGroup}

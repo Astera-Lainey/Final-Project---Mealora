@@ -1,7 +1,8 @@
 import type { ButtonHTMLAttributes } from "react";
 import type { Food } from "../types";
-import { displayName, foodTag, macroKeys, macroLabel, macroSplit } from "../foodDisplay";
+import { displayName, foodTag } from "../foodDisplay";
 import { FoodImage } from "./FoodImage";
+import { MacroBar } from "./MacroBar";
 
 // The card used in the Food Explorer and in the Weekly Planner's food tray.
 export function FoodCard({
@@ -22,7 +23,6 @@ export function FoodCard({
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const name = displayName(food.name);
   const second = subtitle ?? name.subtitle;
-  const shares = macroSplit(food);
   const tag = foodTag(food);
   return (
     // The heart sits beside the card button, because a button can't contain another.
@@ -35,15 +35,7 @@ export function FoodCard({
           <span className="food-energy">
             <b>{Math.round(food.kcal)}</b> <small>{"kcal per 100\u00a0g"}</small>
           </span>
-          {shares && (
-            <span className="macro-bar" role="img" aria-label={macroLabel(shares)}>
-              {macroKeys
-                .filter((key) => shares[key] >= 0.01)
-                .map((key) => (
-                  <i className={key} style={{ flexGrow: shares[key] }} key={key} />
-                ))}
-            </span>
-          )}
+          <MacroBar food={food} />
           {tag && <span className={`food-tag tint-${tag.tone}`}>{tag.label}</span>}
         </span>
       </button>

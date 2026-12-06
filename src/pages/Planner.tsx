@@ -1,11 +1,21 @@
-import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
-import type { Day, Page, Slot } from "../types";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type DragEvent,
+  type MouseEvent,
+} from "react";
+import type { Day, Page, PlannedItem, Slot } from "../types";
 import { foods } from "../data/foods";
 import { Header } from "../components/layout/Header";
 import { Macro } from "../components/Macro";
 import { FoodCard } from "../components/FoodCard";
 import { FoodImage } from "../components/FoodImage";
 import { MealIcon } from "../components/MealIcon";
+import { MacroBar } from "../components/MacroBar";
+import { CellSummary } from "../components/CellSummary";
+import { dominantTone } from "../foodDisplay";
 import { PortionEditor } from "./PortionEditor";
 import { usePlanStore } from "../store/usePlanStore";
 import { useMealsStore } from "../store/useMealsStore";
@@ -15,6 +25,9 @@ import { useTargets } from "../store/useTargets";
 
 // The dataset has thousands of foods, so only the first matches are drawn.
 const TRAY_LIMIT = 30;
+
+// From this many items, a planner cell shows a compact summary instead of one card per item.
+const COMPACT_FROM = 3;
 
 // What is being dragged: a food or saved meal from the tray, or an item already planned.
 type Dragged = { kind: "food" | "meal" | "item"; id: string };
@@ -26,6 +39,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const [saved, setSaved] = useState(false);
   const [tab, setTab] = useState<"foods" | "meals">("foods");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [expandedCells, setExpandedCells] = useState<string[]>([]); // cells showing every row
   const [search, setSearch] = useState(""); // filters whichever tray tab is open
   const [viewedDay, setViewedDay] = useState<Day>(today); // the day shown in the side panel
 
@@ -118,48 +132,69 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     setViewedDay(day); // only reached when something was added or moved
   };
 
+  // What every planned item shares, however it is drawn: selecting, dragging and editing.
+  const itemProps = (item: PlannedItem, extraClass: string) => {
+    const isSelected = selectedIds.includes(item.id);
+    return {
+      className: `${extraClass} ${isSelected ? "selected" : ""}`,
+      "aria-pressed": isSelected,
+      draggable: true,
+      onDragStart: startDrag({ kind: "item", id: item.id }),
+      onClick: (e: MouseEvent<HTMLButtonElement>) => {
+        e.stopPropagation(); // don't let the click notify other components
+        if (e.ctrlKey || e.metaKey || e.shiftKey) {
+          toggle(item.id); // Ctrl, Cmd or Shift: add or remove from the selection
+        } else {
+          select([item.id], "replace"); // select only this one
+        }
+      },
+      onDoubleClick: () => setEditingId(item.id), // open the portion editor
+    };
+  };
+
+  const toggleExpanded = (cellKey: string) =>
+    setExpandedCells((keys) =>
+      keys.includes(cellKey) ? keys.filter((key) => key !== cellKey) : [...keys, cellKey],
+    );
+
   const cell = (day: Day, slot: Slot) => {
     // Items whose food is unknown are left out, so their cell still shows the "+".
     const here = items.filter(
       (item) => item.day === day && item.slot === slot && findFood(item.foodId),
     );
+    const cellKey = `${day}-${slot}`;
     return (
       <div
         className="cell"
         key={day}
-        data-cell={`${day}-${slot}`}
+        data-cell={cellKey}
         onDragOver={(e) => e.preventDefault()}
         onDrop={drop(day, slot)}
       >
         {here.length === 0 && <span className="empty">+</span>}
-        {here.map((item) => {
-          const food = findFood(item.foodId);
-          if (!food) return null;
-          return (
-            <button
-              className={`planned ${selectedIds.includes(item.id) ? "selected" : ""}`}
-              aria-pressed={selectedIds.includes(item.id)}
-              key={item.id}
-              draggable
-              onDragStart={startDrag({ kind: "item", id: item.id })}
-              onClick={(e) => {
-                e.stopPropagation(); // don't let the click notify other components
-                if (e.ctrlKey || e.metaKey || e.shiftKey) { //if Ctrl, or Cmd, or Shift was held while clicking…
-                  toggle(item.id);              // add or remove from the selection
-                } else {
-                  select([item.id], "replace"); // select only this one
-                }
-              }}
-              onDoubleClick={() => setEditingId(item.id)} // open the portion editor}
-            >
-              {here.length === 1 && slot !== "snack" && <FoodImage food={food} size={40} />}
-              <b>{foodLabel(food, item.grams)}</b>
-              {/* Two lines, because a day column is too narrow for both values side by side. */}
-              <small>{item.grams} g</small>
-              <small className="tone-calories">{`${format(totals([item]).kcal)} kcal`}</small>
-            </button>
-          );
-        })}
+        {here.length >= COMPACT_FROM ? (
+          <CellSummary
+            items={here}
+            expanded={expandedCells.includes(cellKey)}
+            onToggleExpanded={() => toggleExpanded(cellKey)}
+            itemProps={itemProps}
+          />
+        ) : (
+          here.map((item) => {
+            const food = findFood(item.foodId);
+            if (!food) return null;
+            return (
+              <button key={item.id} {...itemProps(item, `planned tint-${dominantTone(food)}`)}>
+                {here.length === 1 && slot !== "snack" && <FoodImage food={food} size={40} />}
+                <b>{foodLabel(food, item.grams)}</b>
+                {/* Two lines, because a day column is too narrow for both values side by side. */}
+                <small>{item.grams} g</small>
+                <small className="tone-calories">{`${format(totals([item]).kcal)} kcal`}</small>
+                <MacroBar food={food} />
+              </button>
+            );
+          })
+        )}
       </div>
     );
   };

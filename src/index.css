@@ -653,6 +653,7 @@
 .calendar {
   padding: 12px;
   overflow-x: auto;
+  align-self: start; /* don't stretch to the height of the day summary beside it */
 }
 .calendar-grid {
   display: grid;
@@ -2610,4 +2611,81 @@
     width: 100%;
     min-width: 0;
   }
+}
+
+/* Macro information on the planner cards */
+.planned .macro-bar {
+  margin-top: 4px;
+}
+
+/* Confirmation dialog: reuses the portion modal, but sized to its content */
+.portion-modal.confirm-modal {
+  min-height: 0;
+  width: min(460px, 100%);
+}
+.confirm-modal h2 {
+  font-size: 28px;
+}
+.confirm-message {
+  margin-top: 12px;
+  font-size: 19px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+.confirm-actions {
+  justify-content: flex-end;
+}
+
+/* Compact summary for a crowded planner cell */
+.cell-summary {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  background: var(--color-card);
+  min-width: 0;
+}
+.summary-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 18px;
+  color: var(--color-text);
+}
+.summary-header b {
+  font-size: 19px;
+}
+.summary-header small {
+  font-size: 16px;
+  color: var(--color-text-muted);
+}
+.summary-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  padding: 2px 4px;
+  text-align: left;
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--color-leaf);
+  cursor: grab;
+  overflow-wrap: anywhere;
+}
+.summary-row.selected {
+  outline: 2px solid var(--color-accent);
+}
+.summary-more {
+  justify-self: start;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-card-sage);
+  padding: 2px 10px;
+  font-size: 16px;
+  color: var(--color-leaf);
 }
