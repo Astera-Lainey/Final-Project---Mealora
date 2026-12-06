@@ -19,3 +19,20 @@ export function zoomAround(view: View, newZoom: number, px: number, py: number):
   const cy = (py - view.y) / view.zoom;
   return { zoom, x: px - cx * zoom, y: py - cy * zoom };
 }
+
+// ---- Rectangles, for rubber-band selection. All in SCREEN coordinates (clientX / clientY). ----
+
+export type Rect = { left: number; top: number; right: number; bottom: number };
+
+// A rectangle from two corners, whichever way the user dragged.
+export const rectFromPoints = (x1: number, y1: number, x2: number, y2: number): Rect => ({
+  left: Math.min(x1, x2),
+  top: Math.min(y1, y2),
+  right: Math.max(x1, x2),
+  bottom: Math.max(y1, y2),
+});
+
+// Two rectangles touch when they overlap on both axes. Because both are in screen coordinates
+// (from getBoundingClientRect), it does not matter how far the grid is zoomed or panned.
+export const rectsIntersect = (a: Rect, b: Rect) =>
+  a.left <= b.right && a.right >= b.left && a.top <= b.bottom && a.bottom >= b.top;

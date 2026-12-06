@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clamp, MAX_ZOOM, MIN_ZOOM, zoomAround } from "../src/planner/geometry.ts";
+import {
+  clamp,
+  MAX_ZOOM,
+  MIN_ZOOM,
+  rectFromPoints,
+  rectsIntersect,
+  zoomAround,
+} from "../src/planner/geometry.ts";
 
 test("clamp keeps a value inside its limits", () => {
   assert.equal(clamp(5, 0, 3), 3);
@@ -32,4 +39,16 @@ test("a cell found under the pointer stays the same cell at any zoom", () => {
   const screenLeft = view.x + 200 * view.zoom;
   const screenRight = view.x + 300 * view.zoom;
   assert.ok(screenLeft <= 250 && 250 <= screenRight);
+});
+
+test("rectFromPoints works in any drag direction", () => {
+  assert.deepEqual(rectFromPoints(10, 50, 4, 20), { left: 4, top: 20, right: 10, bottom: 50 });
+});
+
+test("rectsIntersect: overlapping, touching and separate rectangles", () => {
+  const box = { left: 0, top: 0, right: 10, bottom: 10 };
+  assert.ok(rectsIntersect(box, { left: 5, top: 5, right: 20, bottom: 20 })); // overlap
+  assert.ok(rectsIntersect(box, { left: 10, top: 0, right: 20, bottom: 10 })); // edges touch
+  assert.ok(!rectsIntersect(box, { left: 11, top: 0, right: 20, bottom: 10 })); // apart
+  assert.ok(!rectsIntersect(box, { left: 0, top: 11, right: 10, bottom: 20 }));
 });

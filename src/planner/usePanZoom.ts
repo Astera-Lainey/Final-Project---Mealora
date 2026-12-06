@@ -50,6 +50,7 @@ export function usePanZoom() {
         if (hovering.current) e.preventDefault(); // don't scroll the page while panning
         if (!e.repeat) setSpace(true);
       } else if (e.key === "Escape" && pan.current) {
+        e.preventDefault(); // tells the Planner's own Escape shortcut that this one was used up
         setView(pan.current.from); // back to where the gesture started
         pan.current = null;
         setPanning(false);
@@ -57,11 +58,11 @@ export function usePanZoom() {
     };
     const onKeyUp = (e: KeyboardEvent) => e.code === "Space" && setSpace(false);
     const onBlur = () => setSpace(false); // the key-up would never arrive
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true); // capture phase: runs before the Planner's
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", onBlur);
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
     };

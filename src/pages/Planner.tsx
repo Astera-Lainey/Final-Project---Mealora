@@ -23,6 +23,7 @@ import { useSelectionStore } from "../store/useSelectionStore";
 import { days, findFood, foodLabel, format, percent, slots, today, totals } from "../nutrition";
 import { useTargets } from "../store/useTargets";
 import { usePanZoom } from "../planner/usePanZoom";
+import { useSelectionGesture } from "../planner/useSelectionGesture";
 import { isTypingTarget } from "../planner/keys";
 
 // The dataset has thousands of foods, so only the first matches are drawn.
@@ -53,6 +54,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     usePlanStore.getState(); // actions never change, so there is nothing to subscribe to
   const meals = useMealsStore((s) => s.meals);
   const panZoom = usePanZoom(); // pan and zoom of the grid (transient view state, see the hook)
+  const rubberBand = useSelectionGesture(panZoom.viewportRef); // drag on empty space to select
   const selectedIds = useSelectionStore((s) => s.selectedIds);
   const {select, toggle, clear } = useSelectionStore.getState();
 
@@ -80,7 +82,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       } else if (e.key === "0" && !mod && !e.altKey) {
         panZoom.reset(); // "0" resets the zoom and the pan
       } else if (e.key === "Escape") {
-        clear();
+        // A gesture that was just cancelled by Escape has marked the event, and keeps the selection.
+        if (!e.defaultPrevented) clear();
       }
     };
 
@@ -135,7 +138,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const itemProps = (item: PlannedItem, extraClass: string) => {
     const isSelected = selectedIds.includes(item.id);
     return {
-      className: `${extraClass} ${isSelected ? "selected" : ""}`,
+      className: `${extraClass} ${isSelected ? "selected" : ""} ${rubberBand.previewIds.includes(item.id) ? "preview" : ""}`,
+      "data-item-id": item.id, // lets the rubber band find this item on screen
       "aria-pressed": isSelected,
       draggable: true,
       onDragStart: startDrag({ kind: "item", id: item.id }),
@@ -244,18 +248,20 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         </div>
       </section>
       <section className="planner-layout">
-        <div className="calendar card" onClick={() => clear()}>
-          {/* Clicking the calendar background clears the selection, but clicking a cell or item does not. */}
+        <div className="calendar card">
+          {/* Clicking empty space clears the selection: the rubber band treats a tiny drag as a click. */}
           {/* The viewport clips; the canvas inside it is moved and scaled by the pan and zoom. */}
           <div
             className={`calendar-viewport ${panZoom.panning ? "panning" : panZoom.spaceHeld ? "pan-ready" : ""}`}
             ref={panZoom.viewportRef}
             onPointerEnter={() => panZoom.setHovering(true)}
             onPointerLeave={() => panZoom.setHovering(false)}
-            onPointerDown={(e) => void panZoom.beginPan(e)}
-            onPointerMove={(e) => void panZoom.movePan(e)}
-            onPointerUp={(e) => void panZoom.endPan(e)}
-            onPointerCancel={(e) => void panZoom.cancelPan(e)}
+            // Each gesture answers "true" when the event was its own. Pan has priority (Space or the
+            // middle button); otherwise empty space starts the rubber band.
+            onPointerDown={(e) => panZoom.beginPan(e) || rubberBand.begin(e)}
+            onPointerMove={(e) => panZoom.movePan(e) || rubberBand.move(e)}
+            onPointerUp={(e) => panZoom.endPan(e) || rubberBand.end(e)}
+            onPointerCancel={(e) => panZoom.cancelPan(e) || rubberBand.cancel(e)}
             onClickCapture={(e) => panZoom.swallowClick() && e.stopPropagation()}
           >
           <div
@@ -287,6 +293,17 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             </div>
           ))}
           </div>
+          {rubberBand.band && (
+            <div
+              className="rubber-band"
+              style={{
+                left: rubberBand.band.left,
+                top: rubberBand.band.top,
+                width: rubberBand.band.right - rubberBand.band.left,
+                height: rubberBand.band.bottom - rubberBand.band.top,
+              }}
+            />
+          )}
           </div>
         </div>
         <aside className="card day-summary">
