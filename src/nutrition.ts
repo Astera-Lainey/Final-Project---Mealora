@@ -1,6 +1,15 @@
 // Calculations shared by the Planner, Dashboard, Statistics and Explorer.
-import { foods } from "./data/foods";
-import type { Day, Food, Ingredient, PlannedItem, Profile, Slot } from "./types";
+import { foodsById } from "./data/foods";
+import type {
+  Day,
+  Food,
+  Ingredient,
+  MealSlot,
+  NutritionTotals,
+  PlannedItem,
+  Profile,
+  Slot,
+} from "./types";
 
 export const days: { id: Day; name: string }[] = [
   { id: "Mon", name: "Monday" },
@@ -59,9 +68,136 @@ export function calculateTargets(profile: Profile): Targets | null {
   return { kcal, protein, carbs, fat };
 }
 
-// A Map finds a food by id directly, without searching thousands of foods each time.
-const foodsById = new Map(foods.map((food) => [food.id, food]));
 export const findFood = (id: string) => foodsById.get(id);
+
+export function calcItemNutrition(
+  item: PlannedItem,
+  index: Map<string, Food> = foodsById,
+): NutritionTotals {
+  const food = index.get(item.foodId);
+  if (!food) return { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+  const scale = item.grams / 100;
+  return {
+    kcal: food.kcal * scale,
+    protein: food.protein * scale,
+    carbs: food.carbs * scale,
+    fat: food.fat * scale,
+  };
+}
+
+function sumNutrition(entries: PlannedItem[], index: Map<string, Food>): NutritionTotals {
+  const sum: NutritionTotals = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+  for (const item of entries) {
+    const itemNutrition = calcItemNutrition(item, index);
+    sum.kcal += itemNutrition.kcal;
+    sum.protein += itemNutrition.protein;
+    sum.carbs += itemNutrition.carbs;
+    sum.fat += itemNutrition.fat;
+  }
+  return sum;
+}
+
+export function calcSlotNutrition(
+  items: PlannedItem[],
+  day: Day,
+  slot: MealSlot,
+  index: Map<string, Food> = foodsById,
+): NutritionTotals {
+  return sumNutrition(items.filter((item) => item.day === day && item.slot === slot), index);
+}
+
+export function calcDayNutrition(
+  items: PlannedItem[],
+  day: Day,
+  index: Map<string, Food> = foodsById,
+): NutritionTotals {
+  return sumNutrition(items.filter((item) => item.day === day), index);
+}
+
+export function calcWeekNutrition(
+  items: PlannedItem[],
+  index: Map<string, Food> = foodsById,
+): NutritionTotals {
+  return sumNutrition(items, index);
+}
+
+export type MacroShares = { protein: number; carbs: number; fat: number };
+
+export function calcMacroShares(nutrition: NutritionTotals): MacroShares {
+  const protein = nutrition.protein * 4;
+  const carbs = nutrition.carbs * 4;
+  const fat = nutrition.fat * 9;
+  const total = protein + carbs + fat;
+  if (total <= 0) return { protein: 0, carbs: 0, fat: 0 };
+  return {
+    protein: (protein / total) * 100,
+    carbs: (carbs / total) * 100,
+    fat: (fat / total) * 100,
+  };
+}
+
+export function getGoalStatus(
+  actual: number,
+  target: number,
+  tolerance = 0.1,
+): "under" | "on-track" | "exceeded" {
+  if (!(target > 0) || !Number.isFinite(actual) || !Number.isFinite(target)) return "under";
+  if (actual < target * (1 - tolerance)) return "under";
+  if (actual > target * (1 + tolerance)) return "exceeded";
+  return "on-track";
+}
+
+const slotCache = new WeakMap<PlannedItem[], Map<string, NutritionTotals>>();
+const dayCache = new WeakMap<PlannedItem[], Map<string, NutritionTotals>>();
+const weekCache = new WeakMap<PlannedItem[], NutritionTotals>();
+const itemCache = new WeakMap<PlannedItem, NutritionTotals>();
+
+export function selectItemNutrition(item: PlannedItem): NutritionTotals {
+  const cached = itemCache.get(item);
+  if (cached) return cached;
+  const result = calcItemNutrition(item);
+  itemCache.set(item, result);
+  return result;
+}
+
+export function selectSlotNutrition(
+  items: PlannedItem[],
+  day: Day,
+  slot: MealSlot,
+): NutritionTotals {
+  let cache = slotCache.get(items);
+  if (!cache) {
+    cache = new Map();
+    slotCache.set(items, cache);
+  }
+  const key = `${day}-${slot}`;
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const result = calcSlotNutrition(items, day, slot);
+  cache.set(key, result);
+  return result;
+}
+
+export function selectDayNutrition(items: PlannedItem[], day: Day): NutritionTotals {
+  let cache = dayCache.get(items);
+  if (!cache) {
+    cache = new Map();
+    dayCache.set(items, cache);
+  }
+  const cached = cache.get(day);
+  if (cached) return cached;
+  const result = calcDayNutrition(items, day);
+  cache.set(day, result);
+  return result;
+}
+
+export function selectWeekNutrition(items: PlannedItem[]): NutritionTotals {
+  const cached = weekCache.get(items);
+  if (cached) return cached;
+  const result = calcWeekNutrition(items);
+  weekCache.set(items, result);
+  return result;
+}
 
 // "Apple × 2" when the grams are exactly two or more servings, otherwise just "Apple".
 export function foodLabel(food: Food, grams: number) {

@@ -1,4 +1,4 @@
-import { days, totals } from "../nutrition";
+import { days, selectDayNutrition } from "../nutrition";
 import { usePlanStore } from "./usePlanStore";
 import { useTargets } from "./useTargets";
 import { weekInBalance } from "../balance";
@@ -8,6 +8,6 @@ import { weekInBalance } from "../balance";
 export function useWeekInBalance(): boolean {
   const items = usePlanStore((s) => s.items);
   const targets = useTargets();
-  const daily = days.map((day) => totals(items.filter((item) => item.day === day.id)).kcal);
+  const daily = days.map((day) => selectDayNutrition(items, day.id).kcal);
   return weekInBalance(daily, targets?.kcal);
 }

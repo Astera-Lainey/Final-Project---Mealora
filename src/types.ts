@@ -25,6 +25,8 @@ export type Profile = {
 
 export type Day = "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
 export type Slot = "breakfast" | "lunch" | "dinner" | "snack";
+export type MealSlot = Slot;
+export type NutritionTotals = { kcal: number; protein: number; carbs: number; fat: number };
 export type PlannedItem = { id: string; day: Day; slot: Slot; foodId: string; grams: number };
 export type Ingredient = { foodId: string; grams: number };
 export type SavedMeal = { id: string; name: string; ingredients: Ingredient[] };

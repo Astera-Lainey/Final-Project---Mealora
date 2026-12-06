@@ -8,7 +8,7 @@ import {
   type MouseEvent,
 } from "react";
 import type { Day, Page, PlannedItem, Slot } from "../types";
-import { foods } from "../data/foods";
+import { foods, searchFoods } from "../data/foods";
 import { Header } from "../components/layout/Header";
 import { Macro } from "../components/Macro";
 import { FoodCard } from "../components/FoodCard";
@@ -136,7 +136,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const editing = items.find((item) => item.id === editingId);
   const matches = ({ name }: { name: string }) =>
     name.toLowerCase().includes(search.trim().toLowerCase());
-  const trayFoods = foods.filter(matches).slice(0, TRAY_LIMIT);
+  const trayFoods = searchFoods(search).slice(0, TRAY_LIMIT);
   const trayMeals = meals.filter(matches);
 
   const drop = (day: Day, slot: Slot) => (e: DragEvent) => {

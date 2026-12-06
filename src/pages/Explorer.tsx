@@ -6,7 +6,7 @@ import { usePlanStore } from "../store/usePlanStore";
 import { useViewStore } from "../store/useViewStore";
 import { addedMealLabel } from "../planner/labels";
 import type { Food, FoodCategory, Page } from "../types";
-import { foods } from "../data/foods";
+import { searchFoods } from "../data/foods";
 import { Header } from "../components/layout/Header";
 import { FoodCard } from "../components/FoodCard";
 import { FoodImage } from "../components/FoodImage";
@@ -33,7 +33,7 @@ const categories: ("All foods" | FoodCategory)[] = [
 ];
 
 export function Explorer({ go }: { go: (p: Page) => void }) {
-  const [filter, setFilter] = useState("All foods");
+  const [filter, setFilter] = useState<"All foods" | FoodCategory>("All foods");
   const [search, setSearch] = useState("");
   const [favouritesOnly, setFavouritesOnly] = useState(false);
   // The meal being built. Grams stay as text while typing, so a cleared box stays empty.
@@ -58,11 +58,10 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
   const deleteMeal = useMealsStore((s) => s.deleteMeal);
   const favouriteIds = useFavouritesStore((s) => s.foodIds);
   const toggleFavourite = useFavouritesStore((s) => s.toggleFavourite);
-  const matching = foods.filter(
-    (food) =>
-      (filter === "All foods" || food.category === filter) &&
-      (!favouritesOnly || favouriteIds.includes(food.id)) &&
-      food.name.toLowerCase().includes(search.trim().toLowerCase()),
+  const category: FoodCategory | "all" =
+    filter === "All foods" ? "all" : filter;
+  const matching = searchFoods(search, category).filter(
+    (food) => !favouritesOnly || favouriteIds.includes(food.id),
   );
   // Searching and favourites are about exact foods, so variants are only grouped when browsing.
   const grouping = GROUP_VARIANTS && !search.trim() && !favouritesOnly;

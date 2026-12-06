@@ -2,7 +2,16 @@ import { useState } from "react";
 import type { Page } from "../types";
 import { Header } from "../components/layout/Header";
 import { usePlanStore } from "../store/usePlanStore";
-import { countMeals, days, format, slots, today, totals } from "../nutrition";
+import {
+  countMeals,
+  days,
+  format,
+  selectDayNutrition,
+  selectSlotNutrition,
+  selectWeekNutrition,
+  slots,
+  today,
+} from "../nutrition";
 import { useTargets } from "../store/useTargets";
 
 const signed = (value: number) => `${value > 0 ? "+" : ""}${format(value)}`;
@@ -12,13 +21,13 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
   const [metric, setMetric] = useState<"Calories" | "Macros">("Calories");
   const items = usePlanStore((s) => s.items);
 
-  const daily = days.map((day) => totals(items.filter((item) => item.day === day.id)));
-  const week = totals(items);
+  const daily = days.map((day) => selectDayNutrition(items, day.id));
+  const week = selectWeekNutrition(items);
   const average = week.kcal / days.length;
   const targets = useTargets();
   const weeklyTarget = targets && targets.kcal * days.length;
   const todayItems = items.filter((item) => item.day === today);
-  const todayTotals = totals(todayItems);
+  const todayTotals = selectDayNutrition(items, today);
 
   const todayIsEmpty = todayTotals.kcal === 0 && todayItems.length === 0;
 
@@ -28,7 +37,7 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
       : [
           ...slots.map((slot) => ({
             label: slot.label,
-            ...totals(todayItems.filter((item) => item.slot === slot.id)),
+            ...selectSlotNutrition(items, today, slot.id),
           })),
           { label: "Total", ...todayTotals },
         ];

@@ -17,6 +17,7 @@ import {
   slots,
   today,
   totals,
+  selectDayNutrition,
 } from "../nutrition";
 import { useTargets } from "../store/useTargets";
 
@@ -25,7 +26,7 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
   const items = usePlanStore((s) => s.items);
   const name = profile?.name.trim();
   const todayItems = items.filter((item) => item.day === today);
-  const todayTotals = totals(todayItems);
+  const todayTotals = selectDayNutrition(items, today);
   const targets = useTargets();
   const hasFood = (day: string) => items.some((item) => item.day === day && findFood(item.foodId));
   const note = (grams: number | undefined) =>
