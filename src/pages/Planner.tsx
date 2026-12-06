@@ -5,6 +5,7 @@ import {
   useState,
   type CSSProperties,
   type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import type { Day, FoodCategory, Page, PlannedItem, Slot } from "../types";
 import { foods, searchFoods } from "../data/foods";
@@ -34,12 +35,16 @@ import { nameOfFood, namesOf } from "../planner/describe";
 import { addedOneMoreLabel, portionLabel, removedLabel } from "../planner/labels";
 import { HistoryPanel } from "../components/HistoryPanel";
 import { BalanceBanner } from "../components/BalanceBanner";
+import { PlannerTiles } from "../components/PlannerTiles";
 
 // The dataset has thousands of foods, so only the first matches are drawn.
 const TRAY_LIMIT = 30;
 
 // From this many items, a planner cell shows a compact summary instead of one card per item.
 const COMPACT_FROM = 3;
+
+const isDetailTileTarget = (target: EventTarget | null) =>
+  target instanceof Element && target.closest(".detail-tile") !== null;
 
 export function Planner({ go }: { go: (p: Page) => void }) {
   const [saved, setSaved] = useState(false);
@@ -68,7 +73,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   }); // moves planned items with pointer events
   const paletteDrag = usePaletteDrag(); // drags foods/meals from the palette with pointer events
   const selectedIds = useSelectionStore((s) => s.selectedIds);
-  const {select, toggle, clear } = useSelectionStore.getState();
+  const hover = useSelectionStore((s) => s.hover);
+  const { select, toggle, clear, setHover } = useSelectionStore.getState();
 
   // Right-click menu and Ctrl+C / Ctrl+V.
   const menu = usePlannerMenu({ viewedDay, setEditingId, setViewedDay });
@@ -118,8 +124,9 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       // Stop listening when the Planner is closed.
       window.removeEventListener("keydown", onKey);
       clear();
+      setHover(null);
     };
-  }, [undo, redo, removeItems, clear, panZoom.reset, menu.copySelection, menu.paste]);
+  }, [undo, redo, removeItems, clear, setHover, panZoom.reset, menu.copySelection, menu.paste]);
 
   const dayTotals = totals(items.filter((item) => item.day === viewedDay));
   const viewedName = days.find((d) => d.id === viewedDay)?.name.toUpperCase();
@@ -139,11 +146,25 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   // What every planned item shares, however it is drawn: selecting, dragging and editing.
   const itemProps = (item: PlannedItem, extraClass: string) => {
     const isSelected = selectedIds.includes(item.id);
+    const isHovered =
+      hover?.itemId === item.id ||
+      hover?.foodId === item.foodId ||
+      hover?.foodIds?.includes(item.foodId) ||
+      hover?.day === item.day;
     return {
-      className: `${extraClass} ${isSelected ? "selected" : ""} ${rubberBand.previewIds.includes(item.id) ? "preview" : ""} ${itemDrag.draggedIds.includes(item.id) ? "dragging" : ""}`,
+      className: `${extraClass} ${isSelected ? "selected" : ""} ${isHovered ? "linked-hover" : ""} ${rubberBand.previewIds.includes(item.id) ? "preview" : ""} ${itemDrag.draggedIds.includes(item.id) ? "dragging" : ""}`,
       "data-item-id": item.id, // lets the rubber band find this item on screen
       "aria-pressed": isSelected,
       ...itemDrag.handlersFor(item), // our own pointer drag: pointerdown/move/up/cancel
+      onPointerEnter: () => setHover({ itemId: item.id, foodId: item.foodId, day: item.day }),
+      onPointerLeave: (event: ReactPointerEvent<HTMLElement>) => {
+        if (
+          useSelectionStore.getState().hover?.itemId === item.id &&
+          !isDetailTileTarget(event.relatedTarget)
+        ) {
+          setHover(null);
+        }
+      },
       onClick: (e: MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation(); // don't let the click notify other components
         if (itemDrag.consumeClick()) return; // this click only ended a drag
@@ -184,6 +205,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         }`}
         key={day}
         data-cell={cellKey}
+        data-hovered-day={hover?.day === day || undefined}
       >
         {here.length === 0 && <span className="empty">+</span>}
         {here.length >= COMPACT_FROM ? (
@@ -318,9 +340,18 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             <span />
             {days.map((day) => (
               <button
-                className={`${day.id === today ? "active-day" : ""} ${day.id === viewedDay ? "viewed-day" : ""}`}
+                className={`${day.id === today ? "active-day" : ""} ${day.id === viewedDay ? "viewed-day" : ""} ${hover?.day === day.id ? "linked-hover" : ""}`}
                 aria-pressed={day.id === viewedDay}
                 onClick={() => setViewedDay(day.id)}
+                onPointerEnter={() => setHover({ day: day.id })}
+                onPointerLeave={(event) => {
+                  if (
+                    useSelectionStore.getState().hover?.day === day.id &&
+                    !isDetailTileTarget(event.relatedTarget)
+                  ) {
+                    setHover(null);
+                  }
+                }}
                 key={day.id}
               >
                 {day.id.toUpperCase()}
@@ -411,6 +442,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           )}
         </aside>
       </section>
+      <PlannerTiles />
       {historyOpen && <HistoryPanel close={() => setHistoryOpen(false)} />}
       <section className="food-tray card">
         <div className="tray-title">
@@ -449,6 +481,20 @@ export function Planner({ go }: { go: (p: Page) => void }) {
               <FoodCard
                 key={food.id}
                 food={food}
+                selected={items.some((item) => item.foodId === food.id && selectedIds.includes(item.id))}
+                onClick={() => {
+                  const matchingIds = items.filter((item) => item.foodId === food.id).map((item) => item.id);
+                  select(matchingIds, "replace");
+                }}
+                onPointerEnter={() => setHover({ foodId: food.id })}
+                onPointerLeave={(event) => {
+                  if (
+                    useSelectionStore.getState().hover?.foodId === food.id &&
+                    !isDetailTileTarget(event.relatedTarget)
+                  ) {
+                    setHover(null);
+                  }
+                }}
                 onPointerDown={(event) =>
                   paletteDrag.begin(event, {
                     kind: "food",
@@ -469,6 +515,27 @@ export function Planner({ go }: { go: (p: Page) => void }) {
                 <button
                   className="tray-meal"
                   key={meal.id}
+                  onPointerEnter={() =>
+                    setHover({
+                      mealId: meal.id,
+                      foodIds: meal.ingredients.map((ingredient) => ingredient.foodId),
+                    })
+                  }
+                  onPointerLeave={(event) => {
+                    if (
+                      useSelectionStore.getState().hover?.mealId === meal.id &&
+                      !isDetailTileTarget(event.relatedTarget)
+                    ) {
+                      setHover(null);
+                    }
+                  }}
+                  onClick={() => {
+                    const mealFoods = new Set(meal.ingredients.map((ingredient) => ingredient.foodId));
+                    const matchingIds = items
+                      .filter((item) => mealFoods.has(item.foodId))
+                      .map((item) => item.id);
+                    select(matchingIds, "replace");
+                  }}
                   onPointerDown={(event) =>
                     paletteDrag.begin(event, {
                       kind: "meal",

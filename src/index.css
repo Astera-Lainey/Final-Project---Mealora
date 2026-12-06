@@ -804,6 +804,238 @@
   margin: -18px 0 0 auto;
   color: var(--color-text);
 }
+.planner-tiles {
+  margin: 16px auto 0;
+}
+.tile-container-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.tile-container-controls strong {
+  margin-right: auto;
+  color: var(--color-leaf);
+}
+.tile-container-controls button {
+  min-height: 36px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 18px;
+  background: var(--color-card);
+  padding: 0 14px;
+  color: var(--color-leaf);
+  cursor: pointer;
+}
+.planner-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.planner-tile {
+  min-width: 0;
+  padding: 18px;
+}
+.tile-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 10px;
+}
+.tile-heading h2 {
+  margin-top: 4px;
+  font-size: 24px;
+}
+.tile-heading > small {
+  color: var(--color-text-muted);
+  text-align: right;
+}
+.chart-tile-plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  height: 190px;
+  margin-top: 16px;
+  padding-top: 18px;
+}
+.chart-day {
+  z-index: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 4px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.chart-kcal {
+  font-size: 12px;
+  font-weight: 700;
+}
+.chart-day-track {
+  display: flex;
+  width: min(26px, 72%);
+  height: 112px;
+  align-items: end;
+  overflow: hidden;
+  border-radius: 8px 8px 3px 3px;
+  background: var(--color-track);
+}
+.chart-day-bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 7px 7px 2px 2px;
+  background: var(--color-calories);
+  transition: height 160ms ease;
+}
+.chart-day.over-goal .chart-day-bar {
+  background: var(--color-protein);
+}
+.chart-day > b {
+  font-size: 13px;
+}
+.chart-day > small {
+  max-width: 100%;
+  color: var(--color-text-muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+.chart-goal-line {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  left: 0;
+  border-top: 2px dashed var(--color-forest);
+  pointer-events: none;
+}
+.chart-goal-line span {
+  position: absolute;
+  top: -17px;
+  right: 0;
+  background: var(--color-card);
+  padding: 0 4px;
+  color: var(--color-forest);
+  font-size: 10px;
+}
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.chart-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-calories);
+}
+.chart-legend .legend-over {
+  background: var(--color-protein);
+}
+.chart-legend .legend-goal {
+  width: 14px;
+  height: 0;
+  border-top: 2px dashed var(--color-forest);
+  border-radius: 0;
+}
+.detail-items {
+  display: grid;
+  gap: 8px;
+  max-height: 255px;
+  margin-top: 14px;
+  overflow: auto;
+}
+.detail-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 10px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 10px;
+  background: var(--color-card-sage);
+  padding: 9px;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+.detail-item-title {
+  display: grid;
+  min-width: 0;
+}
+.detail-item-title b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detail-item-title small,
+.detail-item > small {
+  color: var(--color-text-muted);
+}
+.detail-item > small {
+  grid-column: 1 / -1;
+}
+.meal-detail {
+  margin-top: 14px;
+}
+.meal-detail-total {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+}
+.meal-detail-total b {
+  color: var(--color-calories-text);
+}
+.meal-detail ul {
+  display: grid;
+  gap: 5px;
+  max-height: 200px;
+  margin-top: 8px;
+  overflow: auto;
+}
+.meal-detail li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.meal-detail li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tile-empty {
+  margin-top: 20px;
+  border-radius: 12px;
+  background: var(--color-sidebar);
+  padding: 18px;
+  color: var(--color-text-muted);
+}
+.linked-hover {
+  outline: 2px solid var(--color-accent-text) !important;
+  outline-offset: 1px;
+}
+.linked-selected {
+  box-shadow: inset 0 0 0 2px var(--color-accent) !important;
+}
+.cell[data-hovered-day="true"] {
+  background: color-mix(in srgb, var(--color-accent) 9%, var(--color-card));
+}
+.header-row button.linked-hover {
+  outline-offset: -3px;
+}
 .remaining {
   background: var(--color-sidebar);
   border-radius: 16px;
@@ -2627,6 +2859,18 @@
   min-height: 0;
 }
 @media (max-width: 720px) {
+  .planner-tile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tile-container-controls {
+    flex-wrap: wrap;
+  }
+  .tile-container-controls strong {
+    flex-basis: 100%;
+  }
+  .chart-day > small {
+    font-size: 8px;
+  }
   .tray-list {
     grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
   }

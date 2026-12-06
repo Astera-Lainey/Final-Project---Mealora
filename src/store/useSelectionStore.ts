@@ -1,16 +1,28 @@
 import { create } from "zustand";
+import type { Day } from "../types";
+
+export type PlannerHover = {
+  itemId?: string;
+  mealId?: string;
+  foodId?: string;
+  foodIds?: string[];
+  day?: Day;
+};
 
 type SelectionStore = {
   selectedIds: string[];
+  hover: PlannerHover | null;
   select: (ids: string[], mode: "replace" | "add") => void;
   toggle: (id: string) => void;
   deselect: (ids: string[]) => void; // for items that were deleted
   keepOnly: (existingIds: string[]) => void; // drops selected ids that no longer exist
   clear: () => void;
+  setHover: (hover: PlannerHover | null) => void;
 };
 
 export const useSelectionStore = create<SelectionStore>()((set) => ({
   selectedIds: [],
+  hover: null,
 
   // A Set keeps each value only once, which removes duplicates.
   select: (ids, mode) =>
@@ -42,4 +54,19 @@ export const useSelectionStore = create<SelectionStore>()((set) => ({
     ),
 
   clear: () => set((state) => (state.selectedIds.length === 0 ? state : { selectedIds: [] })),
+
+  setHover: (hover) =>
+    set((state) => {
+      const current = state.hover;
+      if (
+        current?.itemId === hover?.itemId &&
+        current?.mealId === hover?.mealId &&
+        current?.foodId === hover?.foodId &&
+        current?.day === hover?.day &&
+        current?.foodIds?.join("|") === hover?.foodIds?.join("|")
+      ) {
+        return state;
+      }
+      return { hover };
+    }),
 }));
