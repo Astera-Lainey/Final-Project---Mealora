@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   clamp,
+  clampView,
   combineSelection,
   MAX_ZOOM,
   MIN_ZOOM,
@@ -105,4 +106,21 @@ test("combineSelection applies each modifier", () => {
   assert.deepEqual(combineSelection(previous, hits, "add"), ["a", "b", "c"]);
   assert.deepEqual(combineSelection(previous, hits, "subtract"), ["a"]);
   assert.deepEqual(combineSelection(previous, hits, "invert"), ["a", "c"]);
+});
+
+test("clampView lets a zoomed grid slide to every edge, and no further", () => {
+  // A 1000 x 400 box showing a 1000 x 400 grid at 200%: the grid is 2000 x 800.
+  const zoomed = { x: 0, y: 0, zoom: 2 };
+  assert.deepEqual(clampView({ ...zoomed, x: 50, y: 30 }, 1000, 400, 1000, 400), { zoom: 2, x: 0, y: 0 }); // no gap at the top-left
+  assert.deepEqual(clampView({ ...zoomed, x: -5000, y: -5000 }, 1000, 400, 1000, 400), {
+    zoom: 2,
+    x: -1000, // the right edge of the grid reaches the right edge of the box
+    y: -400,
+  });
+  assert.deepEqual(clampView({ ...zoomed, x: -300, y: -100 }, 1000, 400, 1000, 400), { zoom: 2, x: -300, y: -100 }); // inside: unchanged
+});
+
+test("clampView keeps a zoomed-out grid inside the box", () => {
+  const out = clampView({ x: -50, y: 900, zoom: 0.5 }, 1000, 400, 1000, 400);
+  assert.deepEqual(out, { zoom: 0.5, x: 0, y: 200 }); // 500 x 200 grid: room for 500 and 200
 });

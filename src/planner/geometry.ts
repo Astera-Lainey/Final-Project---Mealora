@@ -96,3 +96,19 @@ export function combineSelection(previous: string[], hits: string[], mode: Selec
     }
   }
 }
+
+// ---- Keeping the zoomed grid reachable ----
+
+// Keeps the pan inside what exists. `vw` x `vh` is the clipping box (the viewport), `cw` x `ch` the
+// grid at 100%. When the zoomed grid is bigger than the box, you can pan until its edges reach the
+// box's edges (so you can slide to every part, and never off into empty space). When it is smaller
+// (zoomed out), it stays fully inside the box.
+export function clampView(view: View, vw: number, vh: number, cw: number, ch: number): View {
+  const axis = (position: number, box: number, content: number) =>
+    content >= box ? clamp(position, box - content, 0) : clamp(position, 0, box - content);
+  return {
+    zoom: view.zoom,
+    x: axis(view.x, vw, cw * view.zoom),
+    y: axis(view.y, vh, ch * view.zoom),
+  };
+}

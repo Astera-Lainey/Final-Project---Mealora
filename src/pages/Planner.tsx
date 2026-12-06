@@ -1,5 +1,6 @@
 import {
   Fragment,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -34,6 +35,7 @@ import { isTypingTarget } from "../planner/keys";
 import { nameOfFood, namesOf } from "../planner/describe";
 import { addedOneMoreLabel, portionLabel, removedLabel } from "../planner/labels";
 import { HistoryPanel } from "../components/HistoryPanel";
+import { ContextMenu } from "../components/ContextMenu";
 import { BalanceBanner } from "../components/BalanceBanner";
 import { PlannerTiles } from "../components/PlannerTiles";
 
@@ -53,7 +55,10 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const [expandedCells, setExpandedCells] = useState<string[]>([]); // cells showing every row
   const [shortcutsOpen, setShortcutsOpen] = useState(false); // the "?" list
   const [historyOpen, setHistoryOpen] = useState(false); // the History panel
+  const [moreAt, setMoreAt] = useState<{ x: number; y: number } | null>(null); // the "⋯" menu
+  const closeMore = useCallback(() => setMoreAt(null), []);
   const [search, setSearch] = useState(""); // filters whichever tray tab is open
+  const searchBox = useRef<HTMLInputElement>(null);
   const viewedDay = useViewStore((s) => s.viewedDay); // the day shown in the side panel
   const { setViewedDay } = useViewStore.getState(); // (in a store, so other pages can set it)
 
@@ -133,7 +138,6 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const targets = useTargets();
   const left = targets ? targets.kcal - dayTotals.kcal : 0;
   const dayIsEmpty = !items.some((item) => item.day === viewedDay && findFood(item.foodId));
-  const searchBox = useRef<HTMLInputElement>(null);
   const editing = items.find((item) => item.id === editingId);
   const matches = ({ name }: { name: string }) =>
     name.toLowerCase().includes(search.trim().toLowerCase());
@@ -251,8 +255,30 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       />
       <section className="planner-toolbar">
         <h2>Your week</h2>
-        <div>
-          {/* View controls: they only change how the grid is drawn, never the plan. */}
+        <div className="toolbar-right">
+        {/* Undo and redo, as small icon buttons, just before the view bar. */}
+        <div className="toolbar-pill light">
+          <button disabled={!canUndo} onClick={undo} aria-label="Undo" title="Undo (Ctrl+Z)">
+            ↶
+          </button>
+          <button disabled={!canRedo} onClick={redo} aria-label="Redo" title="Redo (Ctrl+Y)">
+            ↷
+          </button>
+        </div>
+        {/* The view bar: selection tool, reset view, zoom. These only change how the grid is
+            drawn, never the plan. "More" holds the less used commands. */}
+        <div className="toolbar-pill dark" role="toolbar" aria-label="View">
+          <button
+            className="tool-button"
+            onClick={() => setTool(tool === "rectangle" ? "lasso" : "rectangle")}
+            aria-label={`Selection tool: ${tool}. Press to switch.`}
+            title={`${tool === "rectangle" ? "Rectangle" : "Lasso"} selection (R / L)`}
+          >
+            {tool === "rectangle" ? "▭" : "◯"}
+          </button>
+          <button onClick={panZoom.reset} aria-label="Reset view" title="Reset view (0)">
+            ⟲
+          </button>
           <button onClick={panZoom.zoomOut} disabled={!panZoom.canZoomOut} aria-label="Zoom out">
             −
           </button>
@@ -262,55 +288,40 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           <button onClick={panZoom.zoomIn} disabled={!panZoom.canZoomIn} aria-label="Zoom in">
             +
           </button>
-          <button onClick={panZoom.reset}>Reset view</button>
-          {/* How a drag on empty space selects. Keys: R and L. */}
-          <span className="tool-label">Select:</span>
           <button
-            className="tool-toggle"
-            aria-pressed={tool === "rectangle"}
-            onClick={() => setTool("rectangle")}
-            title="Rectangle selection (R)"
-          >
-            ▭ Rectangle
-          </button>
-          <button
-            className="tool-toggle"
-            aria-pressed={tool === "lasso"}
-            onClick={() => setTool("lasso")}
-            title="Lasso selection (L)"
-          >
-            ◯ Lasso
-          </button>
-          <button aria-pressed={historyOpen} onClick={() => setHistoryOpen((open) => !open)}>
-            History
-          </button>
-          <button onClick={() => setShortcutsOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
-            ?
-          </button>
-          <button
-            disabled={!canUndo}
-            onClick={undo}
-          >
-            ↶ Undo
-          </button>
-          <button
-            disabled={!canRedo}
-            onClick={redo}
-          >
-            ↷ Redo
-          </button>
-          <button
-            // One accent button per view: the empty day's prompt takes it over.
-            className={dayIsEmpty ? "" : "save"}
-            onClick={() => {
-              setSaved(true);
-              setTimeout(() => setSaved(false), 2200);
+            onClick={(e) => {
+              const box = e.currentTarget.getBoundingClientRect();
+              setMoreAt({ x: box.right, y: box.bottom + 6 });
             }}
+            aria-label="More"
+            aria-haspopup="menu"
+            title="More"
           >
-            Save Plan
+            ⋯
           </button>
         </div>
+        </div>
       </section>
+      {moreAt && (
+        <ContextMenu
+          x={moreAt.x}
+          y={moreAt.y}
+          close={closeMore}
+          items={[
+            {
+              label: "Save plan",
+              onSelect: () => {
+                setSaved(true);
+                setTimeout(() => setSaved(false), 2200);
+              },
+            },
+            { label: historyOpen ? "Hide history" : "Show history", onSelect: () => setHistoryOpen((open) => !open) },
+            { label: "Keyboard shortcuts (?)", onSelect: () => setShortcutsOpen(true) },
+            { label: `${tool === "rectangle" ? "✓ " : ""}Rectangle selection (R)`, onSelect: () => setTool("rectangle") },
+            { label: `${tool === "lasso" ? "✓ " : ""}Lasso selection (L)`, onSelect: () => setTool("lasso") },
+          ]}
+        />
+      )}
       <BalanceBanner />
       <section className="planner-layout">
         <div className="calendar card">
