@@ -2762,3 +2762,29 @@
   background: var(--color-forest);
   color: var(--color-on-dark);
 }
+
+/* Moving planned items with the pointer: the ghost, the target cell, and the faded originals. */
+.planned,
+.summary-row {
+  user-select: none;
+  touch-action: none; /* a finger drag moves the item instead of scrolling the page */
+}
+.planned.dragging,
+.summary-row.dragging {
+  opacity: 0.45;
+}
+.cell.drop-target {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.drag-ghost {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  border-radius: 999px;
+  background: var(--color-forest);
+  padding: 4px 14px;
+  color: var(--color-on-dark);
+  font-size: 18px;
+  box-shadow: var(--elevation-2);
+}

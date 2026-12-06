@@ -12,6 +12,8 @@ type PlanStore = {
   addItem: (day: Day, slot: Slot, foodId: string, grams: number) => void;
   addItems: (day: Day, slot: Slot, ingredients: Ingredient[]) => void; // one undo step
   moveItem: (id: string, day: Day, slot: Slot) => void;
+  moveItems: (ids: string[], day: Day, slot: Slot) => void; // a whole selection = one undo step
+  duplicateItems: (ids: string[], day: Day, slot: Slot) => void; // copies; one undo step
   removeItem: (id: string) => void;
   removeItems: (ids: string[]) => void; // several at once = one undo step
   setPortion: (id: string, grams: number) => void;
@@ -59,6 +61,32 @@ function mergeInto(
   return items.map((item) => (item === match ? { ...item, grams: sum } : item));
 }
 
+// Puts `moved` items into a slot, using the same merge rule as everything else:
+// a slot holds each food once, so a food that is already there gets the grams added.
+// Moving takes the items out of where they were (and keeps their ids); copying leaves the
+// originals alone and gives the copies new ids.
+function placeInSlot(
+  items: PlannedItem[],
+  moved: PlannedItem[],
+  day: Day,
+  slot: Slot,
+  copy: boolean,
+): PlannedItem[] {
+  const movedIds = new Set(moved.map((item) => item.id));
+  let result = copy ? items : items.filter((item) => !movedIds.has(item.id));
+  for (const item of moved) {
+    result = mergeInto(
+      result,
+      day,
+      slot,
+      item.foodId,
+      item.grams,
+      copy ? crypto.randomUUID() : item.id,
+    );
+  }
+  return result;
+}
+
 export const usePlanStore = create<PlanStore>()(
   persist(
     (set, get) => ({
@@ -81,20 +109,28 @@ export const usePlanStore = create<PlanStore>()(
           ),
         ),
 
-      moveItem: (id, day, slot) => {
+      moveItem: (id, day, slot) => get().moveItems([id], day, slot),
+
+      moveItems: (ids, day, slot) => {
         set((state) => {
-          const moved = state.items.find((item) => item.id === id);
-          // Moving an item to where it already is changes nothing, so it isn't an undo step.
-          if (!moved || (moved.day === day && moved.slot === slot)) return state;
-          const others = state.items.filter((item) => item !== moved);
-          // The item keeps its id (and so stays selected) unless it merges into another one.
-          return withHistory(
-            state,
-            mergeInto(others, day, slot, moved.foodId, moved.grams, moved.id),
+          // Items that already are in the target slot stay where they are.
+          const moved = state.items.filter(
+            (item) => ids.includes(item.id) && !(item.day === day && item.slot === slot),
           );
+          // Nothing to move means nothing changes, so it isn't an undo step.
+          if (moved.length === 0) return state;
+          // Items keep their ids (and so stay selected) unless they merge into another item.
+          return withHistory(state, placeInSlot(state.items, moved, day, slot, false));
         });
         pruneSelection(get().items); // a merged item's id is gone, so it can't stay selected
       },
+
+      duplicateItems: (ids, day, slot) =>
+        set((state) => {
+          const originals = state.items.filter((item) => ids.includes(item.id));
+          if (originals.length === 0) return state;
+          return withHistory(state, placeInSlot(state.items, originals, day, slot, true));
+        }),
 
       removeItem: (id) => get().removeItems([id]),
 

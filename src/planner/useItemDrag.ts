@@ -1,0 +1,150 @@
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import type { Day, PlannedItem, Slot } from "../types";
+import { usePlanStore } from "../store/usePlanStore.ts";
+import { useSelectionStore } from "../store/useSelectionStore.ts";
+
+const DRAG_DISTANCE = 4; // moving less than this (in px) is still a click
+
+const DAYS: Day[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const SLOTS: Slot[] = ["breakfast", "lunch", "dinner", "snack"];
+
+// The cell under a screen point, read from the data-cell="Mon-lunch" attribute of the cell.
+// elementFromPoint answers for what is DRAWN there, so it works at any zoom and pan.
+export function cellAt(x: number, y: number): { day: Day; slot: Slot; key: string } | null {
+  const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-cell]");
+  const [day, slot] = (el?.dataset.cell ?? "").split("-");
+  if (!DAYS.includes(day as Day) || !SLOTS.includes(slot as Slot)) return null;
+  return { day: day as Day, slot: slot as Slot, key: `${day}-${slot}` };
+}
+
+export type DragView = {
+  x: number; // pointer position, for the ghost
+  y: number;
+  count: number; // how many items are being dragged
+  copy: boolean; // Alt/Option held: drop makes copies
+  cellKey: string | null; // the cell under the pointer, highlighted as the target
+};
+
+// Moves planned items with our own pointer events (F2 single, F11 group).
+//
+// Where the state lives:
+//  - `gesture` (a ref): pointer id, start point, which items travel, whether the drag has begun.
+//  - `view` (local state): what the screen draws while dragging: the ghost and the target cell.
+// Where it commits: on pointerup, ONE call to moveItems or duplicateItems of the plan store, which
+// is one undo step. Escape, pointercancel, or dropping outside a cell change nothing.
+export function useItemDrag({
+  isPanKey,
+  onDropped,
+}: {
+  isPanKey: () => boolean; // Space held: the grid is being panned, not the item dragged
+  onDropped: (day: Day) => void;
+}) {
+  const [view, setView] = useState<DragView | null>(null);
+  const [draggedIds, setDraggedIds] = useState<string[]>([]);
+  const gesture = useRef<{
+    pointerId: number;
+    itemId: string;
+    startX: number;
+    startY: number;
+    active: boolean; // moved far enough to be a drag rather than a click
+    cancelled: boolean; // Escape was pressed: ignore the rest of the gesture
+    ids: string[];
+  } | null>(null);
+  const justDragged = useRef(false); // the click that follows a drag must not select anything
+
+  const finish = (wasDrag: boolean) => {
+    gesture.current = null;
+    setView(null);
+    setDraggedIds([]);
+    if (wasDrag) {
+      justDragged.current = true;
+      setTimeout(() => (justDragged.current = false), 0); // the click fires right after pointerup
+    }
+  };
+
+  // Escape cancels (capture phase + preventDefault, like the other gestures).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const g = gesture.current;
+      if (e.key !== "Escape" || !g || !g.active || g.cancelled) return;
+      e.preventDefault();
+      g.cancelled = true; // the pointerup that follows will end the gesture quietly
+      setView(null);
+      setDraggedIds([]);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, []);
+
+  const onPointerDown = (e: PointerEvent<HTMLElement>, item: PlannedItem) => {
+    if (e.button !== 0 || isPanKey()) return; // left button only; Space+drag is a pan
+    e.currentTarget.setPointerCapture(e.pointerId); // keep receiving events outside the item
+    // Dragging a selected item takes the whole selection; an unselected one travels alone.
+    const selected = useSelectionStore.getState().selectedIds;
+    const ids = selected.includes(item.id) ? selected : [item.id];
+    gesture.current = {
+      pointerId: e.pointerId,
+      itemId: item.id,
+      startX: e.clientX,
+      startY: e.clientY,
+      active: false,
+      cancelled: false,
+      ids,
+    };
+  };
+
+  const onPointerMove = (e: PointerEvent<HTMLElement>) => {
+    const g = gesture.current;
+    if (!g || g.pointerId !== e.pointerId || g.cancelled) return;
+    if (!g.active) {
+      if (Math.hypot(e.clientX - g.startX, e.clientY - g.startY) < DRAG_DISTANCE) return;
+      g.active = true;
+      setDraggedIds(g.ids);
+    }
+    setView({
+      x: e.clientX,
+      y: e.clientY,
+      count: g.ids.length,
+      copy: e.altKey,
+      cellKey: cellAt(e.clientX, e.clientY)?.key ?? null,
+    });
+  };
+
+  const onPointerUp = (e: PointerEvent<HTMLElement>) => {
+    const g = gesture.current;
+    if (!g || g.pointerId !== e.pointerId) return;
+    const target = g.active && !g.cancelled ? cellAt(e.clientX, e.clientY) : null;
+    if (target) {
+      const plan = usePlanStore.getState();
+      // COMMIT: one store action = one undo step. Alt/Option at the drop copies instead of moving.
+      if (e.altKey) plan.duplicateItems(g.ids, target.day, target.slot);
+      else plan.moveItems(g.ids, target.day, target.slot);
+      onDropped(target.day);
+    }
+    finish(g.active); // outside every cell, or cancelled: nothing was changed
+  };
+
+  const onPointerCancel = (e: PointerEvent<HTMLElement>) => {
+    const g = gesture.current;
+    if (!g || g.pointerId !== e.pointerId) return;
+    finish(false);
+  };
+
+  return {
+    view,
+    draggedIds,
+    // Spread these onto each planned item (see itemProps in the Planner).
+    handlersFor: (item: PlannedItem) => ({
+      onPointerDown: (e: PointerEvent<HTMLElement>) => onPointerDown(e, item),
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel,
+    }),
+    // Called by the item's onClick: true once for the click that ends a drag.
+    consumeClick: () => {
+      const was = justDragged.current;
+      justDragged.current = false;
+      return was;
+    },
+  };
+}

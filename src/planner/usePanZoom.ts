@@ -137,5 +137,6 @@ export function usePanZoom() {
     cancelPan,
     swallowClick,
     setHovering: (value: boolean) => (hovering.current = value),
+    isSpaceHeld: () => spaceRef.current, // lets item drags stay out of the way of Space+drag
   };
 }

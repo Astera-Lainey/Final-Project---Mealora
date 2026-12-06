@@ -124,3 +124,70 @@ test("redo deselects items that the redone version doesn't have", () => {
   plan().redo(); // b is gone again
   assert.deepEqual(selected(), [a]);
 });
+
+// ---- moveItems / duplicateItems (Task 8) ----
+
+test("moveItems moves a whole group in ONE undo step and keeps the ids", () => {
+  const [a, b, c] = fill();
+  const steps = plan().past.length;
+  plan().moveItems([a, b], "Fri", "dinner");
+  assert.equal(plan().past.length, steps + 1);
+  const at = (id: string) => plan().items.find((item) => item.id === id)!;
+  assert.deepEqual([at(a).day, at(a).slot], ["Fri", "dinner"]);
+  assert.deepEqual([at(b).day, at(b).slot], ["Fri", "dinner"]);
+  assert.deepEqual([at(c).day, at(c).slot], ["Tue", "dinner"]); // untouched
+  plan().undo();
+  assert.deepEqual([at(a).day, at(a).slot], ["Mon", "breakfast"]); // one undo puts both back
+  assert.deepEqual([at(b).day, at(b).slot], ["Mon", "lunch"]);
+});
+
+test("moveItems into the slot where everything already is adds no undo step", () => {
+  const [a] = fill();
+  const steps = plan().past.length;
+  plan().moveItems([a], "Mon", "breakfast");
+  plan().moveItems([], "Wed", "snack");
+  plan().moveItems(["nothing"], "Wed", "snack");
+  assert.equal(plan().past.length, steps);
+});
+
+test("moveItems merges the same food in the same slot", () => {
+  plan().addItem("Mon", "lunch", "rice", 100);
+  plan().addItem("Tue", "lunch", "rice", 50);
+  plan().addItem("Wed", "lunch", "rice", 25);
+  const [a, b, c] = plan().items.map((item) => item.id);
+  plan().moveItems([b, c], "Mon", "lunch"); // all three rice items end up together
+  assert.equal(plan().items.length, 1);
+  assert.equal(plan().items[0].grams, 175);
+  assert.equal(plan().items[0].id, a);
+});
+
+test("duplicateItems copies a group with new ids, leaves the originals, one undo step", () => {
+  const [a, b] = fill();
+  const steps = plan().past.length;
+  plan().duplicateItems([a, b], "Sat", "snack");
+  assert.equal(plan().past.length, steps + 1);
+  assert.equal(plan().items.length, 5);
+  const copies = plan().items.filter((item) => item.day === "Sat");
+  assert.equal(copies.length, 2);
+  assert.ok(copies.every((copy) => copy.id !== a && copy.id !== b)); // new ids
+  assert.deepEqual(
+    plan().items.filter((item) => [a, b].includes(item.id)).map((item) => item.day),
+    ["Mon", "Mon"], // the originals stayed
+  );
+  plan().undo();
+  assert.equal(plan().items.length, 3);
+});
+
+test("duplicateItems merges a copy into the same food already in that slot", () => {
+  const [a] = fill();
+  plan().duplicateItems([a], "Mon", "breakfast"); // copy lands on its original: 50 g + 50 g
+  assert.equal(plan().items.find((item) => item.id === a)!.grams, 100);
+  assert.equal(plan().items.length, 3);
+});
+
+test("duplicateItems with unknown ids adds no undo step", () => {
+  fill();
+  const steps = plan().past.length;
+  plan().duplicateItems(["nothing"], "Mon", "lunch");
+  assert.equal(plan().past.length, steps);
+});

@@ -24,6 +24,7 @@ import { days, findFood, foodLabel, format, percent, slots, today, totals } from
 import { useTargets } from "../store/useTargets";
 import { usePanZoom } from "../planner/usePanZoom";
 import { useSelectionGesture, type SelectTool } from "../planner/useSelectionGesture";
+import { useItemDrag } from "../planner/useItemDrag";
 import { isTypingTarget } from "../planner/keys";
 
 // The dataset has thousands of foods, so only the first matches are drawn.
@@ -32,8 +33,9 @@ const TRAY_LIMIT = 30;
 // From this many items, a planner cell shows a compact summary instead of one card per item.
 const COMPACT_FROM = 3;
 
-// What is being dragged: a food or saved meal from the tray, or an item already planned.
-type Dragged = { kind: "food" | "meal" | "item"; id: string };
+// What is being dragged from the tray (HTML5 drag and drop): a food or a saved meal.
+// Items already in the grid are moved with our own pointer events instead (see useItemDrag).
+type Dragged = { kind: "food" | "meal"; id: string };
 
 const startDrag = (dragged: Dragged) => (e: DragEvent) =>
   e.dataTransfer.setData("text/plain", JSON.stringify(dragged));
@@ -50,12 +52,16 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const items = usePlanStore((s) => s.items);
   const canUndo = usePlanStore((s) => s.past.length > 0);
   const canRedo = usePlanStore((s) => s.future.length > 0);
-  const { addItem, addItems, moveItem, removeItem, removeItems, setPortion, undo, redo } =
+  const { addItem, addItems, removeItem, removeItems, setPortion, undo, redo } =
     usePlanStore.getState(); // actions never change, so there is nothing to subscribe to
   const meals = useMealsStore((s) => s.meals);
   const panZoom = usePanZoom(); // pan and zoom of the grid (transient view state, see the hook)
   const [tool, setTool] = useState<SelectTool>("rectangle"); // how a drag on empty space selects
   const rubberBand = useSelectionGesture(panZoom.viewportRef, tool); // rectangle or lasso
+  const itemDrag = useItemDrag({
+    isPanKey: panZoom.isSpaceHeld,
+    onDropped: (day) => setViewedDay(day), // show the day that just received the items
+  }); // moves planned items with pointer events
   const selectedIds = useSelectionStore((s) => s.selectedIds);
   const {select, toggle, clear } = useSelectionStore.getState();
 
@@ -128,11 +134,6 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       const meal = meals.find((m) => m.id === dragged.id);
       if (!meal) return;
       addItems(day, slot, meal.ingredients);
-    } else if (dragged.kind === "item") {
-      const item = items.find((i) => i.id === dragged.id);
-      // Dropping an item where it already is changes nothing.
-      if (!item || (item.day === day && item.slot === slot)) return;
-      moveItem(item.id, day, slot);
     } else {
       return; // some other kind of data
     }
@@ -143,13 +144,13 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const itemProps = (item: PlannedItem, extraClass: string) => {
     const isSelected = selectedIds.includes(item.id);
     return {
-      className: `${extraClass} ${isSelected ? "selected" : ""} ${rubberBand.previewIds.includes(item.id) ? "preview" : ""}`,
+      className: `${extraClass} ${isSelected ? "selected" : ""} ${rubberBand.previewIds.includes(item.id) ? "preview" : ""} ${itemDrag.draggedIds.includes(item.id) ? "dragging" : ""}`,
       "data-item-id": item.id, // lets the rubber band find this item on screen
       "aria-pressed": isSelected,
-      draggable: true,
-      onDragStart: startDrag({ kind: "item", id: item.id }),
+      ...itemDrag.handlersFor(item), // our own pointer drag: pointerdown/move/up/cancel
       onClick: (e: MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation(); // don't let the click notify other components
+        if (itemDrag.consumeClick()) return; // this click only ended a drag
         if (e.ctrlKey || e.metaKey || e.shiftKey) {
           toggle(item.id); // Ctrl, Cmd or Shift: add or remove from the selection
         } else {
@@ -173,7 +174,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     const cellKey = `${day}-${slot}`;
     return (
       <div
-        className="cell"
+        className={`cell ${itemDrag.view?.cellKey === cellKey ? "drop-target" : ""}`}
         key={day}
         data-cell={cellKey}
         onDragOver={(e) => e.preventDefault()}
@@ -451,6 +452,13 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           <p className="remaining">No saved meals yet. Create one in the Food Explorer.</p>
         )}
       </section>
+      {itemDrag.view && (
+        // The ghost follows the pointer. pointer-events: none lets elementFromPoint see the cell below.
+        <div className="drag-ghost" style={{ left: itemDrag.view.x + 14, top: itemDrag.view.y + 14 }}>
+          {itemDrag.view.count === 1 ? "1 item" : `${itemDrag.view.count} items`}
+          {itemDrag.view.copy && " · copy"}
+        </div>
+      )}
       {saved && <div className="toast">Your plan is saved. A lovely week is taking shape.</div>}
       {editing && (
         <PortionEditor
