@@ -33,6 +33,7 @@ import { isTypingTarget } from "../planner/keys";
 import { nameOfFood, namesOf } from "../planner/describe";
 import { addedLabel, addedMealLabel, addedOneMoreLabel, portionLabel, removedLabel } from "../planner/labels";
 import { HistoryPanel } from "../components/HistoryPanel";
+import { BalanceBanner } from "../components/BalanceBanner";
 
 // The dataset has thousands of foods, so only the first matches are drawn.
 const TRAY_LIMIT = 30;
@@ -311,6 +312,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           </button>
         </div>
       </section>
+      <BalanceBanner />
       <section className="planner-layout">
         <div className="calendar card">
           {/* Clicking empty space clears the selection: the rubber band treats a tiny drag as a click. */}

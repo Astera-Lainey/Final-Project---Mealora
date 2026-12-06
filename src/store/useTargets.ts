@@ -1,8 +1,10 @@
 import { calculateTargets } from "../nutrition";
 import { useProfileStore } from "./useProfileStore";
 
-// Targets are worked out from the profile when needed rather than stored, so they can't go stale.
+// The goals to use everywhere: the user's own (customTargets) if they set them, otherwise the ones
+// calculated from the profile. Nothing is copied into a second place, so they can't go stale.
 export function useTargets() {
   const profile = useProfileStore((s) => s.profile);
-  return profile && calculateTargets(profile);
+  const custom = useProfileStore((s) => s.customTargets);
+  return custom ?? (profile && calculateTargets(profile));
 }

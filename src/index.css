@@ -3062,3 +3062,82 @@
   background: var(--color-accent);
   color: var(--color-on-dark);
 }
+
+/* Balanced-week banner and its confetti */
+.balance-banner {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  margin: 0 auto 16px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--color-card-sage);
+  padding: 14px 22px;
+  color: var(--color-forest);
+  font-size: 19px;
+}
+.balance-banner b {
+  font-size: 24px;
+}
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.confetti i {
+  display: none; /* no motion, no confetti, unless the person allows motion (below) */
+  position: absolute;
+  top: -10px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+}
+.confetti .accent {
+  background: var(--color-accent);
+}
+.confetti .carbs {
+  background: var(--color-carbs);
+}
+.confetti .protein {
+  background: var(--color-protein);
+}
+.confetti .fat {
+  background: var(--color-fat);
+}
+.confetti .leaf {
+  background: var(--color-leaf);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .confetti i {
+    display: block;
+    animation: confetti-fall 1.8s ease-out forwards;
+    opacity: 0;
+  }
+}
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(120px) rotate(540deg);
+  }
+}
+
+/* Goal editor on the Profile page */
+.goal-editor {
+  margin-top: 18px;
+  border-top: 1px solid var(--color-card-border);
+  padding-top: 14px;
+}
+.goal-editor h3 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.goal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}

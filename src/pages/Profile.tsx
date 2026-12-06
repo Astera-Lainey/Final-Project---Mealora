@@ -3,7 +3,7 @@ import type { Profile as UserProfile } from "../types";
 import { Header } from "../components/layout/Header";
 import { Field } from "../components/Field";
 import { NumberInput } from "../components/NumberInput";
-import { bmiCategory, checkBasics, genders, limits, NAME_LIMIT } from "../validation";
+import { bmiCategory, checkBasics, checkTargets, genders, goalLimits, limits, NAME_LIMIT } from "../validation";
 import { useProfileStore } from "../store/useProfileStore";
 import { useTargets } from "../store/useTargets";
 import { targetRows } from "../nutrition";
@@ -12,6 +12,35 @@ export function Profile({ openSetup, onSaved }: { openSetup: () => void; onSaved
   const profile = useProfileStore((s) => s.profile);
   const targets = useTargets(); // from the saved profile, so it changes after saving
   const setProfile = useProfileStore((s) => s.setProfile);
+  const customTargets = useProfileStore((s) => s.customTargets);
+  const setCustomTargets = useProfileStore((s) => s.setCustomTargets);
+  const resetCustomTargets = useProfileStore((s) => s.resetCustomTargets);
+  // The goal boxes show the goals in use until the user types; then this holds what they typed.
+  const [goalDraft, setGoalDraft] = useState<Record<keyof typeof goalLimits, string> | null>(null);
+  const [goalsAttempted, setGoalsAttempted] = useState(false);
+  const goalText = goalDraft ?? {
+    kcal: String(targets?.kcal ?? ""),
+    protein: String(targets?.protein ?? ""),
+    carbs: String(targets?.carbs ?? ""),
+    fat: String(targets?.fat ?? ""),
+  };
+  const goalCheck = checkTargets(goalText);
+  const saveGoals = () => {
+    if (!goalCheck.targets) {
+      setGoalsAttempted(true); // show the message, save nothing
+      return;
+    }
+    setCustomTargets(goalCheck.targets);
+    setGoalDraft(null);
+    setGoalsAttempted(false);
+    onSaved();
+  };
+  const resetGoals = () => {
+    resetCustomTargets();
+    setGoalDraft(null);
+    setGoalsAttempted(false);
+    onSaved();
+  };
   // Numbers stay as text while editing, so a cleared box stays empty instead of becoming 0.
   const [about, setAbout] = useState(
     () =>
@@ -119,8 +148,45 @@ export function Profile({ openSetup, onSaved }: { openSetup: () => void; onSaved
                     )}
                   </div>
                   <small>
-                    Estimated from your saved profile. A starting point, not a strict rule.
+                    {customTargets
+                      ? "These are your own goals."
+                      : "Estimated from your saved profile. A starting point, not a strict rule."}
                   </small>
+                  {/* Your own goals replace the estimate everywhere (planner, dashboard, statistics). */}
+                  <div className="goal-editor">
+                    <h3>Set your own goals</h3>
+                    <div className="fields two">
+                      {(
+                        [
+                          ["kcal", "Calories (kcal)"],
+                          ["protein", "Protein (g)"],
+                          ["carbs", "Carbs (g)"],
+                          ["fat", "Fat (g)"],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <Field label={label} key={key}>
+                          <NumberInput
+                            {...goalLimits[key]}
+                            value={goalText[key]}
+                            onChange={(value) => setGoalDraft({ ...goalText, [key]: value })}
+                          />
+                        </Field>
+                      ))}
+                    </div>
+                    {goalsAttempted && goalCheck.error && (
+                      <span className="error mt-2 block" role="alert">
+                        {goalCheck.error}
+                      </span>
+                    )}
+                    <div className="goal-actions">
+                      <button className="pill orange-bg" onClick={saveGoals}>
+                        Save goals
+                      </button>
+                      <button className="pill" onClick={resetGoals} disabled={!customTargets}>
+                        Reset to recommended
+                      </button>
+                    </div>
+                  </div>
                 </>
               ) : (
                 <div className="mt-6">Save your profile to see your daily balance.</div>

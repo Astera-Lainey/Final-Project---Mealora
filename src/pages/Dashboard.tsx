@@ -4,6 +4,7 @@ import { Progress } from "../components/Progress";
 import { Metric } from "../components/Metric";
 import { Macro } from "../components/Macro";
 import { FoodImage } from "../components/FoodImage";
+import { BalanceBanner } from "../components/BalanceBanner";
 import { useProfileStore } from "../store/useProfileStore";
 import { usePlanStore } from "../store/usePlanStore";
 import {
@@ -42,6 +43,7 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
         title={name ? `Good morning, ${name}` : "Good morning"}
         subtitle="Let’s make room for a nourishing day."
       />
+      <BalanceBanner />
       <section className="dashboard-grid">
         <article className="card goals-card">
           {profile && targets ? (

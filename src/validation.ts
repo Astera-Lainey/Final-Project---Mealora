@@ -53,3 +53,30 @@ export function checkBasics(values: {
         : null,
   };
 }
+
+// Limits for goals the user types in themselves on the Profile page (daily amounts).
+export const goalLimits = {
+  kcal: { min: 800, max: 6000 },
+  protein: { min: 0, max: 500 }, // grams
+  carbs: { min: 0, max: 1000 },
+  fat: { min: 0, max: 500 },
+};
+
+// The text typed into the four goal boxes -> numbers, or an error message.
+export function checkTargets(values: Record<keyof typeof goalLimits, string>) {
+  const keys = Object.keys(goalLimits) as (keyof typeof goalLimits)[];
+  const valid = keys.every((key) => isBetween(values[key], goalLimits[key]));
+  return {
+    error: valid
+      ? ""
+      : `Please enter calories of ${range(goalLimits.kcal)}, protein of ${range(goalLimits.protein)} g, carbs of ${range(goalLimits.carbs)} g and fat of ${range(goalLimits.fat)} g.`,
+    targets: valid
+      ? {
+          kcal: Math.round(Number(values.kcal)),
+          protein: Math.round(Number(values.protein)),
+          carbs: Math.round(Number(values.carbs)),
+          fat: Math.round(Number(values.fat)),
+        }
+      : null,
+  };
+}
