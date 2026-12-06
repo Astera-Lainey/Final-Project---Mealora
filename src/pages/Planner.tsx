@@ -518,7 +518,9 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       {saved && <div className="toast">Your plan is saved. A lovely week is taking shape.</div>}
       {editing && (
         <PortionEditor
+          key={editing.id}
           item={editing}
+          items={items}
           close={() => setEditingId(null)}
           apply={(grams) => {
             if (grams !== editing.grams) {
