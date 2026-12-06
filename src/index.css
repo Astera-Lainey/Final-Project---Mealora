@@ -2734,3 +2734,31 @@
   outline: 2px dashed var(--color-accent);
   outline-offset: 0;
 }
+
+/* Lasso path, drawn over the viewport. */
+.lasso {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lasso polyline {
+  fill: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* Selection tool toggle in the planner toolbar. */
+.tool-label {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+  font-size: 20px;
+}
+.planner-toolbar button[aria-pressed="true"] {
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+}

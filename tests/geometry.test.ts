@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   clamp,
+  combineSelection,
   MAX_ZOOM,
   MIN_ZOOM,
+  modeFromEvent,
+  pointInPolygon,
+  rectCenter,
   rectFromPoints,
   rectsIntersect,
   zoomAround,
@@ -51,4 +55,54 @@ test("rectsIntersect: overlapping, touching and separate rectangles", () => {
   assert.ok(rectsIntersect(box, { left: 10, top: 0, right: 20, bottom: 10 })); // edges touch
   assert.ok(!rectsIntersect(box, { left: 11, top: 0, right: 20, bottom: 10 })); // apart
   assert.ok(!rectsIntersect(box, { left: 0, top: 11, right: 10, bottom: 20 }));
+});
+
+test("pointInPolygon: inside, outside, and a concave shape", () => {
+  const square = [
+    { x: 0, y: 0 },
+    { x: 10, y: 0 },
+    { x: 10, y: 10 },
+    { x: 0, y: 10 },
+  ];
+  assert.ok(pointInPolygon({ x: 5, y: 5 }, square));
+  assert.ok(!pointInPolygon({ x: 15, y: 5 }, square));
+  assert.ok(!pointInPolygon({ x: 5, y: -1 }, square));
+  // An "L" shape: the notch at the top right is outside.
+  const ell = [
+    { x: 0, y: 0 },
+    { x: 4, y: 0 },
+    { x: 4, y: 6 },
+    { x: 10, y: 6 },
+    { x: 10, y: 10 },
+    { x: 0, y: 10 },
+  ];
+  assert.ok(pointInPolygon({ x: 2, y: 2 }, ell));
+  assert.ok(pointInPolygon({ x: 8, y: 8 }, ell));
+  assert.ok(!pointInPolygon({ x: 8, y: 2 }, ell));
+});
+
+test("pointInPolygon needs at least 3 corners", () => {
+  assert.ok(!pointInPolygon({ x: 0, y: 0 }, [{ x: 0, y: 0 }, { x: 5, y: 5 }]));
+});
+
+test("rectCenter is the middle of the rectangle", () => {
+  assert.deepEqual(rectCenter({ left: 0, top: 10, right: 10, bottom: 30 }), { x: 5, y: 20 });
+});
+
+test("modeFromEvent: Ctrl/Cmd invert, Alt subtract, Shift add, none replace", () => {
+  const none = { shiftKey: false, altKey: false, ctrlKey: false, metaKey: false };
+  assert.equal(modeFromEvent(none), "replace");
+  assert.equal(modeFromEvent({ ...none, shiftKey: true }), "add");
+  assert.equal(modeFromEvent({ ...none, altKey: true }), "subtract");
+  assert.equal(modeFromEvent({ ...none, ctrlKey: true }), "invert");
+  assert.equal(modeFromEvent({ ...none, metaKey: true }), "invert");
+});
+
+test("combineSelection applies each modifier", () => {
+  const previous = ["a", "b"];
+  const hits = ["b", "c"];
+  assert.deepEqual(combineSelection(previous, hits, "replace"), ["b", "c"]);
+  assert.deepEqual(combineSelection(previous, hits, "add"), ["a", "b", "c"]);
+  assert.deepEqual(combineSelection(previous, hits, "subtract"), ["a"]);
+  assert.deepEqual(combineSelection(previous, hits, "invert"), ["a", "c"]);
 });

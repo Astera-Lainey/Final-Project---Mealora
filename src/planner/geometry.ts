@@ -36,3 +36,63 @@ export const rectFromPoints = (x1: number, y1: number, x2: number, y2: number): 
 // (from getBoundingClientRect), it does not matter how far the grid is zoomed or panned.
 export const rectsIntersect = (a: Rect, b: Rect) =>
   a.left <= b.right && a.right >= b.left && a.top <= b.bottom && a.bottom >= b.top;
+
+// ---- Lasso: a free-hand polygon. ----
+
+export type Point = { x: number; y: number };
+
+export const rectCenter = (rect: Rect): Point => ({
+  x: (rect.left + rect.right) / 2,
+  y: (rect.top + rect.bottom) / 2,
+});
+
+// Ray casting: draw a line from the point to the right and count how many polygon edges it crosses.
+// An odd number of crossings means the point is inside. A polygon needs at least 3 corners.
+export function pointInPolygon(point: Point, polygon: Point[]): boolean {
+  if (polygon.length < 3) return false;
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const a = polygon[i];
+    const b = polygon[j];
+    // Does the edge a-b cross the horizontal line at point.y, to the right of the point?
+    const crosses =
+      a.y > point.y !== b.y > point.y &&
+      point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x;
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}
+
+// ---- Selection modifiers, shared by the rectangle and the lasso. ----
+
+export type SelectionMode = "replace" | "add" | "subtract" | "invert";
+
+// No modifier = replace, Shift = add, Alt = subtract, Ctrl/Cmd = invert.
+export function modeFromEvent(e: {
+  shiftKey: boolean;
+  altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+}): SelectionMode {
+  if (e.ctrlKey || e.metaKey) return "invert";
+  if (e.altKey) return "subtract";
+  if (e.shiftKey) return "add";
+  return "replace";
+}
+
+// What the selection becomes, given the selection from before the gesture and the ids it touched.
+export function combineSelection(previous: string[], hits: string[], mode: SelectionMode): string[] {
+  switch (mode) {
+    case "replace":
+      return [...new Set(hits)];
+    case "add":
+      return [...new Set([...previous, ...hits])];
+    case "subtract":
+      return previous.filter((id) => !hits.includes(id));
+    case "invert": {
+      // Touched items that were selected leave; touched items that weren't selected join.
+      const touched = new Set(hits);
+      return [...previous.filter((id) => !touched.has(id)), ...[...touched].filter((id) => !previous.includes(id))];
+    }
+  }
+}

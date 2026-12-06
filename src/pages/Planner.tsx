@@ -23,7 +23,7 @@ import { useSelectionStore } from "../store/useSelectionStore";
 import { days, findFood, foodLabel, format, percent, slots, today, totals } from "../nutrition";
 import { useTargets } from "../store/useTargets";
 import { usePanZoom } from "../planner/usePanZoom";
-import { useSelectionGesture } from "../planner/useSelectionGesture";
+import { useSelectionGesture, type SelectTool } from "../planner/useSelectionGesture";
 import { isTypingTarget } from "../planner/keys";
 
 // The dataset has thousands of foods, so only the first matches are drawn.
@@ -54,7 +54,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     usePlanStore.getState(); // actions never change, so there is nothing to subscribe to
   const meals = useMealsStore((s) => s.meals);
   const panZoom = usePanZoom(); // pan and zoom of the grid (transient view state, see the hook)
-  const rubberBand = useSelectionGesture(panZoom.viewportRef); // drag on empty space to select
+  const [tool, setTool] = useState<SelectTool>("rectangle"); // how a drag on empty space selects
+  const rubberBand = useSelectionGesture(panZoom.viewportRef, tool); // rectangle or lasso
   const selectedIds = useSelectionStore((s) => s.selectedIds);
   const {select, toggle, clear } = useSelectionStore.getState();
 
@@ -79,6 +80,10 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         if (ids.length === 0) return;
         e.preventDefault(); // Backspace can mean "go back" in some browsers
         removeItems(ids); // the store also deselects them
+      } else if (!mod && !e.altKey && key === "r") {
+        setTool("rectangle"); // R: rectangle selection
+      } else if (!mod && !e.altKey && key === "l") {
+        setTool("lasso"); // L: lasso selection
       } else if (e.key === "0" && !mod && !e.altKey) {
         panZoom.reset(); // "0" resets the zoom and the pan
       } else if (e.key === "Escape") {
@@ -223,6 +228,24 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             +
           </button>
           <button onClick={panZoom.reset}>Reset view</button>
+          {/* How a drag on empty space selects. Keys: R and L. */}
+          <span className="tool-label">Select:</span>
+          <button
+            className="tool-toggle"
+            aria-pressed={tool === "rectangle"}
+            onClick={() => setTool("rectangle")}
+            title="Rectangle selection (R)"
+          >
+            ▭ Rectangle
+          </button>
+          <button
+            className="tool-toggle"
+            aria-pressed={tool === "lasso"}
+            onClick={() => setTool("lasso")}
+            title="Lasso selection (L)"
+          >
+            ◯ Lasso
+          </button>
           <button
             disabled={!canUndo}
             onClick={undo}
@@ -293,6 +316,11 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             </div>
           ))}
           </div>
+          {rubberBand.lassoPath.length > 1 && (
+            <svg className="lasso" aria-hidden="true">
+              <polyline points={rubberBand.lassoPath.map((p) => `${p.x},${p.y}`).join(" ")} />
+            </svg>
+          )}
           {rubberBand.band && (
             <div
               className="rubber-band"
@@ -366,7 +394,10 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         <div className="tray-title">
           <h2>A little of what you love</h2>
           <p>
-            Drag foods or saved meals into your week. Click to select, Ctrl+click to select several, double-click to edit.          </p>
+            Drag foods or saved meals into your week. Click an item to select it, double-click to edit.
+            Drag on empty space to select several with a rectangle (R) or a lasso (L): hold Shift to
+            add, Alt to remove, Ctrl to invert. Space+drag pans, Ctrl+wheel zooms.
+          </p>
         </div>
         <div className="tray-actions">
           <input

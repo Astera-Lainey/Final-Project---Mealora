@@ -1,25 +1,47 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { rectFromPoints, rectsIntersect, type Rect } from "./geometry.ts";
+import {
+  combineSelection,
+  modeFromEvent,
+  pointInPolygon,
+  rectCenter,
+  rectFromPoints,
+  rectsIntersect,
+  type Point,
+  type Rect,
+} from "./geometry.ts";
 import { useSelectionStore } from "../store/useSelectionStore.ts";
 
 const CLICK_DISTANCE = 4; // a drag shorter than this (in px) counts as a plain click
 
-// Rubber-band selection (F4): drag on empty space to draw a rectangle and select what it touches.
+export type SelectTool = "rectangle" | "lasso";
+
+// Rubber-band (F4) and lasso (F5) selection, with the Shift / Alt / Ctrl modifiers (F6).
+// Drag on empty space: a rectangle, or a free-hand path, selects the items it touches.
 //
 // Where the state lives:
 //  - `gesture` (a ref): the in-progress data that nobody needs to draw: pointer id, start point,
-//    the selection from before the gesture, whether it moved far enough.
-//  - `band` and `previewIds` (local state): what the screen must show WHILE dragging, so the
-//    rectangle and the "preview" outlines re-render. Nothing is written to a store until pointerup.
+//    the lasso's points, the selection from before the gesture, whether it moved far enough.
+//  - `band`, `lassoPath` and `previewIds` (local state): what the screen must show WHILE dragging,
+//    so the rectangle / path and the "preview" outlines re-render. Nothing is written to a store
+//    until pointerup.
 // Where it commits: on pointerup, once, with useSelectionStore.select(...). Escape or pointercancel
 // throw the gesture away, and because the store was never touched, the old selection is kept.
-export function useSelectionGesture(viewportRef: React.RefObject<HTMLElement | null>) {
-  const [band, setBand] = useState<Rect | null>(null); // relative to the viewport, for drawing
+export function useSelectionGesture(
+  viewportRef: React.RefObject<HTMLElement | null>,
+  tool: SelectTool,
+) {
+  const [band, setBand] = useState<Rect | null>(null); // rectangle, relative to the viewport
+  const [lassoPath, setLassoPath] = useState<Point[]>([]); // path, relative to the viewport
   const [previewIds, setPreviewIds] = useState<string[]>([]);
+  const toolRef = useRef(tool); // the tool chosen when the gesture starts is the one it keeps
+  toolRef.current = tool;
   const gesture = useRef<{
     pointerId: number;
+    tool: SelectTool;
     startX: number;
     startY: number;
+    path: Point[]; // lasso points in SCREEN coordinates
+    previous: string[]; // the selection from before the gesture
     moved: boolean;
     hits: string[];
   } | null>(null);
@@ -27,6 +49,7 @@ export function useSelectionGesture(viewportRef: React.RefObject<HTMLElement | n
   const reset = () => {
     gesture.current = null;
     setBand(null);
+    setLassoPath([]);
     setPreviewIds([]);
   };
 
@@ -42,11 +65,18 @@ export function useSelectionGesture(viewportRef: React.RefObject<HTMLElement | n
     return () => window.removeEventListener("keydown", onKey, true);
   }, []);
 
-  // The ids of the items (cards or summary rows) that the screen rectangle touches.
-  const itemsTouching = (rect: Rect): string[] => {
+  // The ids of the items (cards or summary rows) that the gesture touches.
+  // Everything is in screen coordinates (getBoundingClientRect), so any zoom or pan works.
+  const itemsTouching = (g: NonNullable<typeof gesture.current>, x: number, y: number): string[] => {
     const hits: string[] = [];
+    const rect = rectFromPoints(g.startX, g.startY, x, y);
     viewportRef.current?.querySelectorAll<HTMLElement>("[data-item-id]").forEach((el) => {
-      if (rectsIntersect(rect, el.getBoundingClientRect())) hits.push(el.dataset.itemId!);
+      const box = el.getBoundingClientRect();
+      const touched =
+        g.tool === "rectangle"
+          ? rectsIntersect(rect, box) // the rectangle only has to touch the item
+          : pointInPolygon(rectCenter(box), g.path); // the lasso must contain the item's centre
+      if (touched) hits.push(el.dataset.itemId!);
     });
     return hits;
   };
@@ -56,7 +86,16 @@ export function useSelectionGesture(viewportRef: React.RefObject<HTMLElement | n
     // Only EMPTY space starts it: buttons (items, day names, "+N more") keep their own behaviour.
     if ((e.target as HTMLElement).closest("button, [data-item-id]")) return false;
     e.currentTarget.setPointerCapture(e.pointerId);
-    gesture.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, hits: [] };
+    gesture.current = {
+      pointerId: e.pointerId,
+      tool: toolRef.current,
+      startX: e.clientX,
+      startY: e.clientY,
+      path: [{ x: e.clientX, y: e.clientY }],
+      previous: useSelectionStore.getState().selectedIds,
+      moved: false,
+      hits: [],
+    };
     return true;
   };
 
@@ -65,16 +104,21 @@ export function useSelectionGesture(viewportRef: React.RefObject<HTMLElement | n
     if (!g || g.pointerId !== e.pointerId) return false;
     if (!g.moved && Math.hypot(e.clientX - g.startX, e.clientY - g.startY) < CLICK_DISTANCE) return true;
     g.moved = true;
-    const screen = rectFromPoints(g.startX, g.startY, e.clientX, e.clientY);
-    g.hits = itemsTouching(screen);
+    g.path.push({ x: e.clientX, y: e.clientY });
+    g.hits = itemsTouching(g, e.clientX, e.clientY);
     setPreviewIds(g.hits); // LIVE preview
     const box = viewportRef.current!.getBoundingClientRect();
-    setBand({
-      left: screen.left - box.left,
-      top: screen.top - box.top,
-      right: screen.right - box.left,
-      bottom: screen.bottom - box.top,
-    });
+    if (g.tool === "rectangle") {
+      const screen = rectFromPoints(g.startX, g.startY, e.clientX, e.clientY);
+      setBand({
+        left: screen.left - box.left,
+        top: screen.top - box.top,
+        right: screen.right - box.left,
+        bottom: screen.bottom - box.top,
+      });
+    } else {
+      setLassoPath(g.path.map((p) => ({ x: p.x - box.left, y: p.y - box.top })));
+    }
     return true;
   };
 
@@ -82,8 +126,13 @@ export function useSelectionGesture(viewportRef: React.RefObject<HTMLElement | n
     const g = gesture.current;
     if (!g || g.pointerId !== e.pointerId) return false;
     const { select, clear } = useSelectionStore.getState();
-    if (g.moved) select(g.hits, "replace"); // COMMIT the selection
-    else clear(); // a tiny drag is a click on empty space
+    const mode = modeFromEvent(e); // the modifiers held at the moment of release
+    if (g.moved) {
+      // COMMIT: replace, add, subtract or invert, applied to the selection from before the gesture.
+      select(combineSelection(g.previous, g.hits, mode), "replace");
+    } else if (mode === "replace") {
+      clear(); // a tiny drag is a click on empty space
+    }
     reset();
     return true;
   };
@@ -95,5 +144,5 @@ export function useSelectionGesture(viewportRef: React.RefObject<HTMLElement | n
     return true;
   };
 
-  return { band, previewIds, begin, move, end, cancel, isActive: () => gesture.current !== null };
+  return { band, lassoPath, previewIds, begin, move, end, cancel, isActive: () => gesture.current !== null };
 }
