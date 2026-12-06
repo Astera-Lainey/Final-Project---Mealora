@@ -4,10 +4,9 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type DragEvent,
   type MouseEvent,
 } from "react";
-import type { Day, Page, PlannedItem, Slot } from "../types";
+import type { Day, FoodCategory, Page, PlannedItem, Slot } from "../types";
 import { foods, searchFoods } from "../data/foods";
 import { Header } from "../components/layout/Header";
 import { Macro } from "../components/Macro";
@@ -27,11 +26,12 @@ import { useTargets } from "../store/useTargets";
 import { usePanZoom } from "../planner/usePanZoom";
 import { useSelectionGesture, type SelectTool } from "../planner/useSelectionGesture";
 import { useItemDrag } from "../planner/useItemDrag";
+import { usePaletteDrag } from "../planner/usePaletteDrag";
 import { usePlannerMenu } from "../planner/usePlannerMenu";
 import { ShortcutDialog } from "../components/ShortcutDialog";
 import { isTypingTarget } from "../planner/keys";
 import { nameOfFood, namesOf } from "../planner/describe";
-import { addedLabel, addedMealLabel, addedOneMoreLabel, portionLabel, removedLabel } from "../planner/labels";
+import { addedOneMoreLabel, portionLabel, removedLabel } from "../planner/labels";
 import { HistoryPanel } from "../components/HistoryPanel";
 import { BalanceBanner } from "../components/BalanceBanner";
 
@@ -41,16 +41,9 @@ const TRAY_LIMIT = 30;
 // From this many items, a planner cell shows a compact summary instead of one card per item.
 const COMPACT_FROM = 3;
 
-// What is being dragged from the tray (HTML5 drag and drop): a food or a saved meal.
-// Items already in the grid are moved with our own pointer events instead (see useItemDrag).
-type Dragged = { kind: "food" | "meal"; id: string };
-
-const startDrag = (dragged: Dragged) => (e: DragEvent) =>
-  e.dataTransfer.setData("text/plain", JSON.stringify(dragged));
-
 export function Planner({ go }: { go: (p: Page) => void }) {
   const [saved, setSaved] = useState(false);
-  const [tab, setTab] = useState<"foods" | "meals">("foods");
+  const [tab, setTab] = useState<"All foods" | FoodCategory | "Saved meals">("All foods");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [expandedCells, setExpandedCells] = useState<string[]>([]); // cells showing every row
   const [shortcutsOpen, setShortcutsOpen] = useState(false); // the "?" list
@@ -63,7 +56,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const items = usePlanStore((s) => s.items);
   const canUndo = usePlanStore((s) => s.past.length > 0);
   const canRedo = usePlanStore((s) => s.future.length > 0);
-  const { addItem, addItems, removeItem, removeItems, setPortion, undo, redo } =
+  const { addItem, removeItem, removeItems, setPortion, undo, redo } =
     usePlanStore.getState(); // actions never change, so there is nothing to subscribe to
   const meals = useMealsStore((s) => s.meals);
   const panZoom = usePanZoom(); // pan and zoom of the grid (transient view state, see the hook)
@@ -73,6 +66,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     isPanKey: panZoom.isSpaceHeld,
     onDropped: (day) => setViewedDay(day), // show the day that just received the items
   }); // moves planned items with pointer events
+  const paletteDrag = usePaletteDrag(); // drags foods/meals from the palette with pointer events
   const selectedIds = useSelectionStore((s) => s.selectedIds);
   const {select, toggle, clear } = useSelectionStore.getState();
 
@@ -136,30 +130,11 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const editing = items.find((item) => item.id === editingId);
   const matches = ({ name }: { name: string }) =>
     name.toLowerCase().includes(search.trim().toLowerCase());
-  const trayFoods = searchFoods(search).slice(0, TRAY_LIMIT);
-  const trayMeals = meals.filter(matches);
-
-  const drop = (day: Day, slot: Slot) => (e: DragEvent) => {
-    e.preventDefault();
-    let dragged: Dragged;
-    try {
-      dragged = JSON.parse(e.dataTransfer.getData("text/plain"));
-    } catch {
-      return; // something else was dropped, such as text from another window
-    }
-    if (dragged.kind === "food") {
-      const food = findFood(dragged.id);
-      if (!food) return;
-      addItem(day, slot, food.id, food.servingGrams, addedLabel(nameOfFood(food.id), day, slot));
-    } else if (dragged.kind === "meal") {
-      const meal = meals.find((m) => m.id === dragged.id);
-      if (!meal) return;
-      addItems(day, slot, meal.ingredients, addedMealLabel(meal.name, day, slot));
-    } else {
-      return; // some other kind of data
-    }
-    setViewedDay(day); // only reached when something was added or moved
-  };
+  const category: FoodCategory | "all" =
+    tab === "All foods" || tab === "Saved meals" ? "all" : tab;
+  const trayFoods =
+    tab === "Saved meals" ? [] : searchFoods(search, category).slice(0, TRAY_LIMIT);
+  const trayMeals = tab === "Saved meals" ? meals.filter(matches) : [];
 
   // What every planned item shares, however it is drawn: selecting, dragging and editing.
   const itemProps = (item: PlannedItem, extraClass: string) => {
@@ -202,11 +177,13 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     }
     return (
       <div
-        className={`cell ${itemDrag.view?.cellKey === cellKey ? "drop-target" : ""}`}
+        className={`cell ${
+          itemDrag.view?.cellKey === cellKey || paletteDrag.view?.cellKey === cellKey
+            ? "drop-target"
+            : ""
+        }`}
         key={day}
         data-cell={cellKey}
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={drop(day, slot)}
       >
         {here.length === 0 && <span className="empty">+</span>}
         {here.length >= COMPACT_FROM ? (
@@ -389,7 +366,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
               <button
                 className="pill orange-bg"
                 onClick={() => {
-                  setTab("foods");
+                  setTab("All foods");
                   searchBox.current?.focus();
                 }}
               >
@@ -450,35 +427,59 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={tab === "foods" ? "⌕ Search foods" : "⌕ Search saved meals"}
-            aria-label={tab === "foods" ? "Search foods" : "Search saved meals"}
+            placeholder={tab === "Saved meals" ? "⌕ Search saved meals" : "⌕ Search foods"}
+            aria-label={tab === "Saved meals" ? "Search saved meals" : "Search foods"}
           />
-          <button className={tab === "foods" ? "active" : ""} onClick={() => setTab("foods")}>
-            All foods
-          </button>
-          <button className={tab === "meals" ? "active" : ""} onClick={() => setTab("meals")}>
-            Saved meals
-          </button>
+          {(["All foods", "Fruits", "Vegetables", "Proteins", "Carbs", "Dairy", "Fats", "Saved meals"] as const).map(
+            (categoryTab) => (
+              <button
+                key={categoryTab}
+                className={tab === categoryTab ? "active" : ""}
+                onClick={() => setTab(categoryTab)}
+              >
+                {categoryTab}
+              </button>
+            ),
+          )}
           <button onClick={() => go("explorer")}>View all foods →</button>
         </div>
         <div className="tray-list">
-          {tab === "foods" &&
+          {tab !== "Saved meals" &&
             trayFoods.map((food) => (
               <FoodCard
                 key={food.id}
                 food={food}
-                draggable
-                onDragStart={startDrag({ kind: "food", id: food.id })}
+                onPointerDown={(event) =>
+                  paletteDrag.begin(event, {
+                    kind: "food",
+                    id: food.id,
+                    name: food.name,
+                    detail: `${format(food.kcal)} kcal / 100 g`,
+                  })
+                }
+                onPointerMove={paletteDrag.move}
+                onPointerUp={paletteDrag.end}
+                onPointerCancel={paletteDrag.cancelPointer}
               />
             ))}
-          {tab === "meals" &&
+          {tab === "Saved meals" &&
             trayMeals.map((meal) => {
+              const mealNutrition = totals(meal.ingredients);
               return (
                 <button
                   className="tray-meal"
-                  draggable
-                  onDragStart={startDrag({ kind: "meal", id: meal.id })}
                   key={meal.id}
+                  onPointerDown={(event) =>
+                    paletteDrag.begin(event, {
+                      kind: "meal",
+                      id: meal.id,
+                      name: meal.name,
+                      detail: `${format(mealNutrition.kcal)} kcal`,
+                    })
+                  }
+                  onPointerMove={paletteDrag.move}
+                  onPointerUp={paletteDrag.end}
+                  onPointerCancel={paletteDrag.cancelPointer}
                 >
                   <MealIcon />
                   <b>{meal.name}</b>
@@ -487,12 +488,12 @@ export function Planner({ go }: { go: (p: Page) => void }) {
               );
             })}
         </div>
-        {tab === "foods" && foods.length === 0 && <p className="remaining">No foods loaded yet.</p>}
-        {(tab === "foods" ? foods : meals).length > 0 &&
-          (tab === "foods" ? trayFoods : trayMeals).length === 0 && (
+        {tab !== "Saved meals" && foods.length === 0 && <p className="remaining">No foods loaded yet.</p>}
+        {(tab !== "Saved meals" ? foods : meals).length > 0 &&
+          (tab !== "Saved meals" ? trayFoods : trayMeals).length === 0 && (
             <p className="remaining">Nothing matches your search.</p>
           )}
-        {tab === "meals" && meals.length === 0 && (
+        {tab === "Saved meals" && meals.length === 0 && (
           <p className="remaining">No saved meals yet. Create one in the Food Explorer.</p>
         )}
       </section>
@@ -503,6 +504,15 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         <div className="drag-ghost" style={{ left: itemDrag.view.x + 14, top: itemDrag.view.y + 14 }}>
           {itemDrag.view.count === 1 ? "1 item" : `${itemDrag.view.count} items`}
           {itemDrag.view.copy && " · copy"}
+        </div>
+      )}
+      {paletteDrag.view && (
+        <div
+          className={`palette-drag-ghost ${paletteDrag.view.valid ? "valid" : "invalid"}`}
+          style={{ left: paletteDrag.view.x + 14, top: paletteDrag.view.y + 14 }}
+        >
+          <b>{paletteDrag.view.name}</b>
+          <small>{paletteDrag.view.valid ? paletteDrag.view.detail : "Invalid zone — drop in a slot"}</small>
         </div>
       )}
       {saved && <div className="toast">Your plan is saved. A lovely week is taking shape.</div>}

@@ -2788,6 +2788,39 @@
   font-size: 18px;
   box-shadow: var(--elevation-2);
 }
+.palette-drag-ghost {
+  position: fixed;
+  z-index: 61;
+  pointer-events: none;
+  min-width: 150px;
+  max-width: 220px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--color-card);
+  padding: 8px 10px;
+  color: var(--color-text);
+  box-shadow: var(--elevation-2);
+  display: grid;
+  gap: 2px;
+}
+.palette-drag-ghost.valid {
+  border-color: var(--color-accent);
+}
+.palette-drag-ghost.invalid {
+  border-color: #c45d54;
+  background: #fff4f2;
+}
+.palette-drag-ghost b,
+.palette-drag-ghost small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tray-list .food-card,
+.tray-meal {
+  touch-action: none;
+  user-select: none;
+}
 
 /* The insertion line: where dragged items will land inside a cell. */
 .insert-line {
