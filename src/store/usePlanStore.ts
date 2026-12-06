@@ -5,24 +5,42 @@ import { useSelectionStore } from "./useSelectionStore.ts";
 
 const HISTORY_LIMIT = 50;
 
+// One point in the history: the items at that point, and what the user did to get there
+// ("Added Banana to Mon lunch"). Shown in the History panel.
+export type HistoryEntry = { label: string; items: PlannedItem[] };
+
+// Every action that changes the plan ends with an optional `label` for its history entry.
+// Callers describe what the user did; without one, a general label is used.
 type PlanStore = {
   items: PlannedItem[];
-  past: PlannedItem[][]; // earlier versions of items, oldest first
-  future: PlannedItem[][]; // undone versions, the next one to redo is last
-  addItem: (day: Day, slot: Slot, foodId: string, grams: number) => void;
-  addItems: (day: Day, slot: Slot, ingredients: Ingredient[]) => void; // one undo step
-  moveItem: (id: string, day: Day, slot: Slot) => void;
+  label: string; // what produced the current items
+  past: HistoryEntry[]; // earlier points, oldest first
+  future: HistoryEntry[]; // undone points, the next one to redo is last
+  addItem: (day: Day, slot: Slot, foodId: string, grams: number, label?: string) => void;
+  addItems: (day: Day, slot: Slot, ingredients: Ingredient[], label?: string) => void; // one undo step
+  moveItem: (id: string, day: Day, slot: Slot, label?: string) => void;
   // A whole selection = one undo step. `index` (optional) is where in the slot the items go,
   // counted among the slot's other items; without it they go to the end.
-  moveItems: (ids: string[], day: Day, slot: Slot, index?: number) => void;
+  moveItems: (ids: string[], day: Day, slot: Slot, index?: number, label?: string) => void;
   // "same" keeps every copy in the slot its original is in (used by "Duplicate to <day>").
-  duplicateItems: (ids: string[], day: Day, slot: Slot | "same", index?: number) => void; // copies
-  removeItem: (id: string) => void;
-  removeItems: (ids: string[]) => void; // several at once = one undo step
-  setPortion: (id: string, grams: number) => void;
+  duplicateItems: (
+    ids: string[],
+    day: Day,
+    slot: Slot | "same",
+    index?: number,
+    label?: string,
+  ) => void;
+  removeItem: (id: string, label?: string) => void;
+  removeItems: (ids: string[], label?: string) => void; // several at once = one undo step
+  setPortion: (id: string, grams: number, label?: string) => void;
   undo: () => void;
   redo: () => void;
+  // Goes to ANY point of the history (0 = the oldest) as ONE step. The points after it can still be
+  // redone, and the points before it can still be undone: nothing is thrown away.
+  jumpTo: (index: number) => void;
 };
+
+const START = "Start"; // the label of the first point of the history
 
 const sameItems = (a: PlannedItem[], b: PlannedItem[]) =>
   a.length === b.length && a.every((item, i) => item === b[i]);
@@ -30,12 +48,13 @@ const sameItems = (a: PlannedItem[], b: PlannedItem[]) =>
 // Used by every change: remember the current items for undo, and forget the redo versions.
 // If the new items are the very same ones, nothing changed, so there is no undo step.
 // (Returning the old state from set() makes Zustand skip the update and tell no one.)
-const withHistory = (state: PlanStore, newItems: PlannedItem[]) =>
+const withHistory = (state: PlanStore, newItems: PlannedItem[], label: string) =>
   sameItems(state.items, newItems)
     ? state
     : {
         items: newItems,
-        past: [...state.past, state.items].slice(-HISTORY_LIMIT),
+        label,
+        past: [...state.past, { label: state.label, items: state.items }].slice(-HISTORY_LIMIT),
         future: [],
       };
 
@@ -123,14 +142,17 @@ export const usePlanStore = create<PlanStore>()(
   persist(
     (set, get) => ({
       items: [],
+      label: START,
       past: [],
       future: [],
 
-      addItem: (day, slot, foodId, grams) =>
-        set((state) => withHistory(state, mergeInto(state.items, day, slot, foodId, grams))),
+      addItem: (day, slot, foodId, grams, label = "Added an item") =>
+        set((state) =>
+          withHistory(state, mergeInto(state.items, day, slot, foodId, grams), label),
+        ),
 
       // Each ingredient is merged into the result of the one before, then saved all at once.
-      addItems: (day, slot, ingredients) =>
+      addItems: (day, slot, ingredients, label = "Added items") =>
         set((state) =>
           withHistory(
             state,
@@ -138,12 +160,13 @@ export const usePlanStore = create<PlanStore>()(
               (items, { foodId, grams }) => mergeInto(items, day, slot, foodId, grams),
               state.items,
             ),
+            label,
           ),
         ),
 
-      moveItem: (id, day, slot) => get().moveItems([id], day, slot),
+      moveItem: (id, day, slot, label) => get().moveItems([id], day, slot, undefined, label),
 
-      moveItems: (ids, day, slot, index) => {
+      moveItems: (ids, day, slot, index, label = "Moved items") => {
         set((state) => {
           // Without an index, items that already are in the target slot stay where they are.
           // With one, they take part: that is how items are reordered inside their slot.
@@ -157,12 +180,12 @@ export const usePlanStore = create<PlanStore>()(
           // Items keep their ids (and so stay selected) unless they merge into another item.
           const result = placeInSlot(state.items, moved, day, slot, false, index);
           // A reorder that puts everything back where it was is not a change either.
-          return sameLayout(state.items, result) ? state : withHistory(state, result);
+          return sameLayout(state.items, result) ? state : withHistory(state, result, label);
         });
         pruneSelection(get().items); // a merged item's id is gone, so it can't stay selected
       },
 
-      duplicateItems: (ids, day, slot, index) =>
+      duplicateItems: (ids, day, slot, index, label = "Duplicated items") =>
         set((state) => {
           const originals = state.items.filter((item) => ids.includes(item.id));
           if (originals.length === 0) return state;
@@ -176,54 +199,73 @@ export const usePlanStore = create<PlanStore>()(
           for (const [target, group] of groups) {
             result = placeInSlot(result, group, day, target, true, index);
           }
-          return withHistory(state, result);
+          return withHistory(state, result, label);
         }),
 
-      removeItem: (id) => get().removeItems([id]),
+      removeItem: (id, label) => get().removeItems([id], label),
 
-      removeItems: (ids) => {
+      removeItems: (ids, label = "Removed items") => {
         if (ids.length === 0) return; // nothing to remove: don't create an empty undo step
         set((state) =>
           withHistory(
             state,
             state.items.filter((item) => !ids.includes(item.id)),
+            label,
           ),
         );
         useSelectionStore.getState().deselect(ids); // removed items can't stay selected
       },
 
-      setPortion: (id, grams) =>
+      setPortion: (id, grams, label = "Changed a portion") =>
         set((state) => {
           const item = state.items.find((other) => other.id === id);
           if (!item || item.grams === grams) return state; // nothing would change
           return withHistory(
             state,
             state.items.map((other) => (other === item ? { ...item, grams } : other)),
+            label,
           );
         }),
 
       undo: () => {
-        const { items, past, future } = get();
+        const { items, label, past, future } = get();
         if (past.length === 0) return;
         const previous = past[past.length - 1];
         set({
-          items: previous,
+          items: previous.items,
+          label: previous.label,
           past: past.slice(0, -1),
-          future: [...future, items],
+          future: [...future, { label, items }], // the point we leave can be redone
         });
-        pruneSelection(previous); // items that exist only in the undone version are gone
+        pruneSelection(previous.items); // items that exist only in the undone version are gone
       },
 
       redo: () => {
-        const { items, past, future } = get();
+        const { items, label, past, future } = get();
         if (future.length === 0) return;
         const next = future[future.length - 1];
         set({
-          items: next,
-          past: [...past, items].slice(-HISTORY_LIMIT),
+          items: next.items,
+          label: next.label,
+          past: [...past, { label, items }].slice(-HISTORY_LIMIT),
           future: future.slice(0, -1),
         });
-        pruneSelection(next);
+        pruneSelection(next.items);
+      },
+
+      jumpTo: (index) => {
+        const { items, label, past, future } = get();
+        // The whole history in time order: the past, now, then the future (stored newest first).
+        const timeline: HistoryEntry[] = [...past, { label, items }, ...[...future].reverse()];
+        if (index === past.length || index < 0 || index >= timeline.length) return; // nowhere to go
+        const target = timeline[index];
+        set({
+          items: target.items,
+          label: target.label,
+          past: timeline.slice(0, index),
+          future: timeline.slice(index + 1).reverse(), // the next one to redo stays last
+        });
+        pruneSelection(target.items);
       },
     }),
     {

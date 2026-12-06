@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Day, PlannedItem, Slot } from "../types";
 import { usePlanStore } from "../store/usePlanStore.ts";
 import { useSelectionStore } from "../store/useSelectionStore.ts";
+import { namesOf } from "./describe";
+import { duplicatedLabel, movedLabel } from "./labels.ts";
 
 const DRAG_DISTANCE = 4; // moving less than this (in px) is still a click
 
@@ -142,8 +144,12 @@ export function useItemDrag({
       const plan = usePlanStore.getState();
       // COMMIT: one store action = one undo step. Alt/Option at the drop copies instead of moving.
       const index = insertionIndex(target, e.clientY, g.ids); // where the insertion line was
-      if (e.altKey) plan.duplicateItems(g.ids, target.day, target.slot, index);
-      else plan.moveItems(g.ids, target.day, target.slot, index);
+      const names = namesOf(g.ids); // for the history label
+      if (e.altKey) {
+        plan.duplicateItems(g.ids, target.day, target.slot, index, duplicatedLabel(names, target.day, target.slot));
+      } else {
+        plan.moveItems(g.ids, target.day, target.slot, index, movedLabel(names, target.day, target.slot));
+      }
       onDropped(target.day);
     }
     finish(g.active); // outside every cell, or cancelled: nothing was changed

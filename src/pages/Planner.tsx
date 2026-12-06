@@ -29,6 +29,9 @@ import { useItemDrag } from "../planner/useItemDrag";
 import { usePlannerMenu } from "../planner/usePlannerMenu";
 import { ShortcutDialog } from "../components/ShortcutDialog";
 import { isTypingTarget } from "../planner/keys";
+import { nameOfFood, namesOf } from "../planner/describe";
+import { addedLabel, addedMealLabel, addedOneMoreLabel, portionLabel, removedLabel } from "../planner/labels";
+import { HistoryPanel } from "../components/HistoryPanel";
 
 // The dataset has thousands of foods, so only the first matches are drawn.
 const TRAY_LIMIT = 30;
@@ -49,6 +52,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [expandedCells, setExpandedCells] = useState<string[]>([]); // cells showing every row
   const [shortcutsOpen, setShortcutsOpen] = useState(false); // the "?" list
+  const [historyOpen, setHistoryOpen] = useState(false); // the History panel
   const [search, setSearch] = useState(""); // filters whichever tray tab is open
   const [viewedDay, setViewedDay] = useState<Day>(today); // the day shown in the side panel
 
@@ -99,7 +103,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         const ids = useSelectionStore.getState().selectedIds;
         if (ids.length === 0) return;
         e.preventDefault(); // Backspace can mean "go back" in some browsers
-        removeItems(ids); // the store also deselects them
+        removeItems(ids, removedLabel(namesOf(ids))); // the store also deselects them
       } else if (!mod && !e.altKey && key === "r") {
         setTool("rectangle"); // R: rectangle selection
       } else if (!mod && !e.altKey && key === "l") {
@@ -143,11 +147,11 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     if (dragged.kind === "food") {
       const food = findFood(dragged.id);
       if (!food) return;
-      addItem(day, slot, food.id, food.servingGrams);
+      addItem(day, slot, food.id, food.servingGrams, addedLabel(nameOfFood(food.id), day, slot));
     } else if (dragged.kind === "meal") {
       const meal = meals.find((m) => m.id === dragged.id);
       if (!meal) return;
-      addItems(day, slot, meal.ingredients);
+      addItems(day, slot, meal.ingredients, addedMealLabel(meal.name, day, slot));
     } else {
       return; // some other kind of data
     }
@@ -274,6 +278,9 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             title="Lasso selection (L)"
           >
             ◯ Lasso
+          </button>
+          <button aria-pressed={historyOpen} onClick={() => setHistoryOpen((open) => !open)}>
+            History
           </button>
           <button onClick={() => setShortcutsOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
             ?
@@ -423,6 +430,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           )}
         </aside>
       </section>
+      {historyOpen && <HistoryPanel close={() => setHistoryOpen(false)} />}
       <section className="food-tray card">
         <div className="tray-title">
           <h2>A little of what you love</h2>
@@ -499,15 +507,23 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           item={editing}
           close={() => setEditingId(null)}
           apply={(grams) => {
-            if (grams !== editing.grams) setPortion(editing.id, grams);
+            if (grams !== editing.grams) {
+              setPortion(editing.id, grams, portionLabel(nameOfFood(editing.foodId), editing.grams, grams));
+            }
             setEditingId(null);
           }}
           addOneMore={(servingGrams) => {
-            addItem(editing.day, editing.slot, editing.foodId, servingGrams);
+            addItem(
+              editing.day,
+              editing.slot,
+              editing.foodId,
+              servingGrams,
+              addedOneMoreLabel(nameOfFood(editing.foodId), editing.day, editing.slot),
+            );
             setEditingId(null);
           }}
           remove={() => {
-            removeItem(editing.id);
+            removeItem(editing.id, removedLabel([nameOfFood(editing.foodId)]));
             setEditingId(null);
           }}
         />

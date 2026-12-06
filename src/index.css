@@ -2885,3 +2885,62 @@
 .shortcut-modal dd {
   color: var(--color-text);
 }
+
+/* History panel */
+.history-panel {
+  margin-top: 16px;
+  padding: 16px 20px;
+}
+.history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.history-heading h2 {
+  font-size: 26px;
+}
+.history-heading button {
+  width: 40px;
+  height: 36px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--color-sidebar);
+  color: var(--color-leaf);
+}
+.history-panel ol {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+  list-style: none;
+}
+.history-panel li button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  padding: 6px 12px;
+  text-align: left;
+  color: var(--color-leaf);
+  font-size: 18px;
+}
+.history-panel li button:hover {
+  background: var(--color-card-sage);
+}
+/* The current point is filled; undone points are quieter, because redo can bring them back. */
+.history-panel li button.current {
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+}
+.history-panel li button.undone {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+.history-panel li small {
+  font-size: 15px;
+}

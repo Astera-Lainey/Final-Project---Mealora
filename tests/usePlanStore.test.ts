@@ -20,7 +20,7 @@ const plan = () => usePlanStore.getState();
 const selected = () => useSelectionStore.getState().selectedIds;
 
 beforeEach(() => {
-  usePlanStore.setState({ items: [], past: [], future: [] });
+  usePlanStore.setState({ items: [], label: "Start", past: [], future: [] });
   useSelectionStore.setState({ selectedIds: [] });
 });
 
@@ -272,4 +272,78 @@ test("duplicateItems with \"same\" keeps each copy in its own slot, in ONE undo 
   assert.equal(plan().past.length, steps + 1);
   assert.deepEqual(slotOrder("Thu", "breakfast"), ["oats"]);
   assert.deepEqual(slotOrder("Thu", "lunch"), ["rice"]);
+});
+
+// ---- History labels and jumpTo (Task 11) ----
+
+const labelsOldestFirst = () => [...plan().past.map((e) => e.label), plan().label];
+
+test("every action stores the label it was given", () => {
+  plan().addItem("Mon", "lunch", "rice", 100, "Added Rice to Mon lunch");
+  const id = plan().items[0].id;
+  plan().setPortion(id, 150, "Portion of Rice: 100 g → 150 g");
+  plan().moveItems([id], "Tue", "dinner", undefined, "Moved Rice to Tue dinner");
+  plan().duplicateItems([id], "Wed", "same", undefined, "Duplicated Rice to Wed");
+  plan().removeItem(id, "Removed Rice");
+  assert.deepEqual(labelsOldestFirst(), [
+    "Start",
+    "Added Rice to Mon lunch",
+    "Portion of Rice: 100 g → 150 g",
+    "Moved Rice to Tue dinner",
+    "Duplicated Rice to Wed",
+    "Removed Rice",
+  ]);
+});
+
+test("an action without a label gets a general one", () => {
+  plan().addItem("Mon", "lunch", "rice", 100);
+  assert.equal(plan().label, "Added an item");
+});
+
+test("undo and redo move the label with the items", () => {
+  plan().addItem("Mon", "lunch", "rice", 100, "A");
+  plan().addItem("Mon", "lunch", "fish", 100, "B");
+  plan().undo();
+  assert.equal(plan().label, "A");
+  plan().redo();
+  assert.equal(plan().label, "B");
+});
+
+test("jumpTo goes to any point in ONE step, and redo still works afterwards", () => {
+  plan().addItem("Mon", "lunch", "a", 10, "one");
+  plan().addItem("Mon", "lunch", "b", 10, "two");
+  plan().addItem("Mon", "lunch", "c", 10, "three");
+  // The history is now: Start, one, two, three (index 3 is the current point).
+  plan().jumpTo(1);
+  assert.equal(plan().label, "one");
+  assert.deepEqual(slotOrder("Mon", "lunch"), ["a"]);
+  assert.equal(plan().past.length, 1);
+  assert.equal(plan().future.length, 2);
+  plan().redo(); // the next point after "one" is "two"
+  assert.equal(plan().label, "two");
+  plan().jumpTo(3); // forward, to "three"
+  assert.equal(plan().label, "three");
+  plan().jumpTo(0); // all the way back to the start
+  assert.deepEqual(plan().items, []);
+  plan().undo(); // nothing before the start
+  assert.equal(plan().label, "Start");
+});
+
+test("jumpTo the current point, or outside the history, does nothing", () => {
+  plan().addItem("Mon", "lunch", "a", 10, "one");
+  const before = plan();
+  plan().jumpTo(1); // the current point
+  plan().jumpTo(-1);
+  plan().jumpTo(99);
+  assert.equal(plan().past.length, before.past.length);
+  assert.equal(plan().label, "one");
+});
+
+test("jumpTo drops selected ids that are not in the new point", () => {
+  plan().addItem("Mon", "lunch", "a", 10, "one");
+  plan().addItem("Mon", "lunch", "b", 10, "two");
+  const [a, b] = plan().items.map((item) => item.id);
+  useSelectionStore.getState().select([a, b], "replace");
+  plan().jumpTo(1);
+  assert.deepEqual(selected(), [a]);
 });

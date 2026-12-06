@@ -5,6 +5,14 @@ import { usePlanStore } from "../store/usePlanStore";
 import { useSelectionStore } from "../store/useSelectionStore";
 import { days, findFood } from "../nutrition";
 import { cellAt, parseCellKey } from "./useItemDrag";
+import { namesOf, nameOfFood } from "./describe";
+import {
+  addedOneMoreLabel,
+  clearedLabel,
+  duplicatedLabel,
+  pastedLabel,
+  removedLabel,
+} from "./labels";
 
 type Copied = { foodId: string; grams: number; slot: Slot };
 
@@ -60,9 +68,12 @@ export function usePlannerMenu({
       if (copied.length === 0) return false;
       const under = pointer.current && cellAt(pointer.current.x, pointer.current.y);
       const target = cell ?? under ?? { day: viewed.current, slot: copied[0].slot };
-      usePlanStore
-        .getState()
-        .addItems(target.day, target.slot, copied.map(({ foodId, grams }) => ({ foodId, grams })));
+      usePlanStore.getState().addItems(
+        target.day,
+        target.slot,
+        copied.map(({ foodId, grams }) => ({ foodId, grams })),
+        pastedLabel(copied.map((c) => nameOfFood(c.foodId)), target.day, target.slot),
+      );
       setViewedDay(target.day);
       return true;
     },
@@ -92,19 +103,30 @@ export function usePlannerMenu({
           { label: "Edit portion", onSelect: () => setEditingId(itemId) },
           {
             label: "Add one more", // one more serving of the clicked item
-            onSelect: () => plan.addItem(planned.day, planned.slot, planned.foodId, food.servingGrams),
+            onSelect: () =>
+              plan.addItem(
+                planned.day,
+                planned.slot,
+                planned.foodId,
+                food.servingGrams,
+                addedOneMoreLabel(nameOfFood(planned.foodId), planned.day, planned.slot),
+              ),
           },
           {
             label: "Duplicate to…",
             submenu: days.map((day) => ({
               label: day.name,
               onSelect: () => {
-                plan.duplicateItems(ids, day.id, "same"); // each copy keeps its own slot
+                // Each copy keeps its own slot.
+                plan.duplicateItems(ids, day.id, "same", undefined, duplicatedLabel(namesOf(ids), day.id, "same"));
                 setViewedDay(day.id);
               },
             })),
           },
-          { label: many ? `Delete ${ids.length} items` : "Delete", onSelect: () => plan.removeItems(ids) },
+          {
+            label: many ? `Delete ${ids.length} items` : "Delete",
+            onSelect: () => plan.removeItems(ids, removedLabel(namesOf(ids))),
+          },
         ],
       });
     } else if (cell) {
@@ -117,7 +139,11 @@ export function usePlannerMenu({
           {
             label: "Clear cell",
             disabled: inCell.length === 0,
-            onSelect: () => plan.removeItems(inCell.map((item) => item.id)),
+            onSelect: () =>
+              plan.removeItems(
+                inCell.map((item) => item.id),
+                clearedLabel(cell.day, cell.slot),
+              ),
           },
         ],
       });
