@@ -67,19 +67,16 @@ export function Planner({ go }: { go: (p: Page) => void }) {
 
       if (mod && key === "z") {
         e.preventDefault(); // stop the browser's own undo
-        undo();
-        clear();
+        undo(); // the store drops selected ids that the undo removed
       } else if (mod && key === "y") {
         e.preventDefault(); // stop the browser's own redo / history shortcut
         redo();
-        clear();
       } else if (e.key === "Delete" || e.key === "Backspace") {
         // Read the selection at the moment of the key press.
         const ids = useSelectionStore.getState().selectedIds;
         if (ids.length === 0) return;
         e.preventDefault(); // Backspace can mean "go back" in some browsers
-        removeItems(ids);
-        clear();
+        removeItems(ids); // the store also deselects them
       } else if (e.key === "Escape") {
         clear();
       }
@@ -211,19 +208,13 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         <div>
           <button
             disabled={!canUndo}
-            onClick={() => {
-              undo();
-              clear();
-            }}
+            onClick={undo}
           >
             ↶ Undo
           </button>
           <button
             disabled={!canRedo}
-            onClick={() => {
-              redo();
-              clear();
-            }}
+            onClick={redo}
           >
             ↷ Redo
           </button>

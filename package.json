@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "format": "oxfmt",
     "build:foods": "node scripts/build-foods.mjs",
-    "test": "node --experimental-strip-types --test tests/foodDisplay.test.ts"
+    "test": "node --experimental-strip-types --test tests/foodDisplay.test.ts tests/usePlanStore.test.ts"
   },
   "dependencies": {
     "react": "^19.0.0",
