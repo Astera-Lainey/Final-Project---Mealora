@@ -1,4 +1,10 @@
 import { useCallback, useState } from "react";
+import { NumberInput } from "../components/NumberInput";
+import { MacroBar } from "../components/MacroBar";
+import { MealPlacementDialog } from "../components/MealPlacementDialog";
+import { usePlanStore } from "../store/usePlanStore";
+import { useViewStore } from "../store/useViewStore";
+import { addedMealLabel } from "../planner/labels";
 import type { Food, FoodCategory, Page } from "../types";
 import { foods } from "../data/foods";
 import { Header } from "../components/layout/Header";
@@ -30,7 +36,15 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
   const [filter, setFilter] = useState("All foods");
   const [search, setSearch] = useState("");
   const [favouritesOnly, setFavouritesOnly] = useState(false);
-  const [selected, setSelected] = useState<string[]>([]); // food ids, in the order picked
+  // The meal being built. Grams stay as text while typing, so a cleared box stays empty.
+  type DraftIngredient = { foodId: string; grams: string };
+  const [draft, setDraft] = useState<DraftIngredient[]>([]);
+  const [mealName, setMealName] = useState("");
+  const [editingMealId, setEditingMealId] = useState<string | null>(null); // null = a new meal
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameText, setRenameText] = useState("");
+  const [placingMealId, setPlacingMealId] = useState<string | null>(null); // "Add to planner"
+  const selected = draft.map((ingredient) => ingredient.foodId); // food ids, in the order picked
   const [detail, setDetail] = useState<Food | null>(null);
   const [justSaved, setJustSaved] = useState(false);
   const [openGroup, setOpenGroup] = useState<FoodGroup | null>(null); // its variants are shown
@@ -39,6 +53,8 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
   const cancelDelete = useCallback(() => setMealToDelete(null), []);
   const meals = useMealsStore((s) => s.meals);
   const saveMeal = useMealsStore((s) => s.saveMeal);
+  const updateMeal = useMealsStore((s) => s.updateMeal);
+  const duplicateMeal = useMealsStore((s) => s.duplicateMeal);
   const deleteMeal = useMealsStore((s) => s.deleteMeal);
   const favouriteIds = useFavouritesStore((s) => s.foodIds);
   const toggleFavourite = useFavouritesStore((s) => s.toggleFavourite);
@@ -53,28 +69,59 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
   const shown: FoodGroup[] = (
     grouping ? groupFoods(matching) : matching.map((food) => ({ key: food.id, foods: [food] }))
   ).slice(0, GRID_LIMIT);
-  const selectedFoods = selected.map(findFood).filter((food) => food !== undefined);
+  // The ingredients with their foods, and their live totals (grams that aren't a number count as 0).
+  const rows = draft.flatMap((ingredient) => {
+    const food = findFood(ingredient.foodId);
+    return food ? [{ ...ingredient, food }] : [];
+  });
+  const draftTotals = totals(rows.map((r) => ({ foodId: r.foodId, grams: Number(r.grams) || 0 })));
+  const draftValid = mealName.trim() !== "" && rows.length > 0 && rows.every((r) => Number(r.grams) > 0);
+  // Adds a food to the meal (one serving to start with), or removes it if it already is in.
   const toggle = (id: string) => {
     setJustSaved(false);
-    setSelected((x) => (x.includes(id) ? x.filter((other) => other !== id) : [...x, id]));
+    setDraft((list) =>
+      list.some((i) => i.foodId === id)
+        ? list.filter((i) => i.foodId !== id)
+        : [...list, { foodId: id, grams: String(findFood(id)?.servingGrams ?? 100) }],
+    );
+  };
+  const setGrams = (foodId: string, grams: string) =>
+    setDraft((list) => list.map((i) => (i.foodId === foodId ? { ...i, grams } : i)));
+  const clearDraft = () => {
+    setDraft([]);
+    setMealName("");
+    setEditingMealId(null);
   };
   // With nothing selected, a click shows the food's details. After that, clicks select foods.
   const clickFood = (food: Food) => {
-    if (selected.length === 0) {
+    if (draft.length === 0) {
       setDetail(detail?.id === food.id ? null : food); // a second click closes the details
     } else {
       setDetail(null);
       toggle(food.id);
     }
   };
-  // The new meal uses one serving of each selected food, and is named after them.
-  const createMeal = () => {
-    saveMeal(
-      selectedFoods.map((food) => food.name).join(" + "),
-      selectedFoods.map((food) => ({ foodId: food.id, grams: food.servingGrams })),
-    );
-    setSelected([]);
+  // Saves the meal being built: a new one, or the changes to the meal being edited.
+  const saveDraft = () => {
+    if (!draftValid) return;
+    const ingredients = rows.map((r) => ({ foodId: r.foodId, grams: Number(r.grams) }));
+    if (editingMealId) updateMeal(editingMealId, { name: mealName.trim(), ingredients });
+    else saveMeal(mealName.trim(), ingredients);
+    clearDraft();
     setJustSaved(true);
+  };
+  // "Edit": the creator opens again with the meal's name and ingredients.
+  const startEdit = (meal: { id: string; name: string; ingredients: { foodId: string; grams: number }[] }) => {
+    setDraft(meal.ingredients.map((i) => ({ foodId: i.foodId, grams: String(i.grams) })));
+    setMealName(meal.name);
+    setEditingMealId(meal.id);
+    setDetail(null); // the creator shares its place with the food details
+    setJustSaved(false);
+    setTimeout(() => document.getElementById("meal-creator")?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
+  };
+  const finishRename = () => {
+    if (renamingId && renameText.trim()) updateMeal(renamingId, { name: renameText.trim() });
+    setRenamingId(null);
   };
   // Values are per 100 g, shown with at most one decimal.
   const amount = (value: number) => Math.round(value * 10) / 10;
@@ -177,36 +224,75 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
             </button>
           </aside>
         ) : (
-          <aside className="creator card">
+          <aside className="creator card" id="meal-creator">
             <p className="eyebrow pale">YOUR CREATIVE CORNER</p>
-            <h2>A meal, made by you.</h2>
-            <p>
-              {selected.length
-                ? `${selected.length} lovely ingredient${selected.length > 1 ? "s" : ""}, ready to become a meal.`
-                : "A handful of ingredients. Something entirely your own."}
-            </p>
-            <div className="ingredient-stack">
-              {selectedFoods.slice(0, 3).map((food, i) => (
-                <span style={{ marginLeft: i ? -20 : 0 }} key={food.id}>
-                  <FoodImage food={food} size={64} />
-                </span>
-              ))}
-              {!selected.length && <span>+</span>}
-            </div>
-            <h3>{selected.length ? "That looks delicious." : "Start with a little inspiration"}</h3>
-            <p>
-              {selected.length
-                ? selectedFoods.map((food) => food.name).join(" · ")
-                : "Drag across the food cards to select ingredients, or click to take a closer look."}
-            </p>
-            <button
-              className="pill orange-bg full"
-              disabled={!selected.length}
-              onClick={createMeal}
-            >
-              {justSaved ? "Meal saved ✓" : "Create Meal  →"}
+            <h2>{editingMealId ? "Edit your meal." : "A meal, made by you."}</h2>
+            <label className="meal-name">
+              <span>Meal name (required)</span>
+              <input
+                value={mealName}
+                maxLength={60}
+                required
+                aria-required="true"
+                placeholder="e.g. Chicken and rice bowl"
+                onChange={(e) => {
+                  setMealName(e.target.value);
+                  setJustSaved(false);
+                }}
+              />
+            </label>
+            {rows.length === 0 ? (
+              <>
+                <div className="ingredient-stack">
+                  <span>+</span>
+                </div>
+                <h3>Start with a little inspiration</h3>
+                <p>Drag across the food cards to select ingredients, or click to take a closer look.</p>
+              </>
+            ) : (
+              <>
+                <ul className="meal-ingredients">
+                  {rows.map(({ food, foodId, grams }) => {
+                    const title = displayName(food.name).title;
+                    return (
+                      <li key={foodId}>
+                        <FoodImage food={food} size={36} />
+                        <span className="meal-ingredient-name" title={food.name}>
+                          {title}
+                        </span>
+                        <span className="meal-grams" aria-label={`Grams of ${title}`}>
+                          <NumberInput value={grams} min={1} max={5000} onChange={(v) => setGrams(foodId, v)} />
+                          g
+                        </span>
+                        <button aria-label={`Remove ${title}`} onClick={() => toggle(foodId)}>
+                          ×
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="meal-totals">
+                  <b className="tone-calories">{format(draftTotals.kcal)} kcal</b>
+                  <span>
+                    <span className="tone-protein">P {format(draftTotals.protein)} g</span> ·{" "}
+                    <span className="tone-carbs">C {format(draftTotals.carbs)} g</span> ·{" "}
+                    <span className="tone-fat">F {format(draftTotals.fat)} g</span>
+                  </span>
+                  <MacroBar food={draftTotals} />
+                </div>
+              </>
+            )}
+            <button className="pill orange-bg full" disabled={!draftValid} onClick={saveDraft}>
+              {justSaved ? "Meal saved ✓" : editingMealId ? "Save changes  →" : "Create Meal  →"}
             </button>
-            <small>Selected ingredients will appear here.</small>
+            {editingMealId && (
+              <button className="pill full cancel-edit" onClick={clearDraft}>
+                Cancel editing
+              </button>
+            )}
+            <small>
+              {draftValid ? "Ready to save." : "Name your meal and add at least one ingredient with its grams."}
+            </small>
           </aside>
         )}
       </section>
@@ -220,15 +306,41 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
             <article key={meal.id}>
               <MealIcon />
               <div className="min-w-0">
-                <h3>{meal.name}</h3>
+                {renamingId === meal.id ? (
+                  <input
+                    className="rename-input"
+                    value={renameText}
+                    maxLength={60}
+                    autoFocus
+                    aria-label="Meal name"
+                    onChange={(e) => setRenameText(e.target.value)}
+                    onBlur={finishRename}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") finishRename();
+                      if (e.key === "Escape") setRenamingId(null); // keep the old name
+                    }}
+                  />
+                ) : (
+                  <h3>{meal.name}</h3>
+                )}
                 <p>
                   <span className="tone-calories">{format(nutrition.kcal)} kcal</span> ·{" "}
                   <span className="tone-protein">{format(nutrition.protein)} g protein</span>
                 </p>
               </div>
-              <div className="ml-auto flex shrink-0 gap-2">
+              <div className="meal-actions">
+                <button
+                  onClick={() => {
+                    setRenamingId(meal.id);
+                    setRenameText(meal.name);
+                  }}
+                >
+                  Rename
+                </button>
+                <button onClick={() => startEdit(meal)}>Edit</button>
+                <button onClick={() => duplicateMeal(meal.id)}>Duplicate</button>
                 <button onClick={() => setMealToDelete(meal.id)}>Delete</button>
-                <button onClick={() => go("planner")}>Add to planner →</button>
+                <button onClick={() => setPlacingMealId(meal.id)}>Add to planner →</button>
               </div>
             </article>
           );
@@ -247,6 +359,26 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
           }}
         />
       )}
+      {placingMealId && (() => {
+        const meal = meals.find((m) => m.id === placingMealId);
+        if (!meal) return null;
+        return (
+          <MealPlacementDialog
+            mealName={meal.name}
+            initialDay={useViewStore.getState().viewedDay}
+            cancel={() => setPlacingMealId(null)}
+            confirm={(day, slot) => {
+              // A meal in the planner is COPIED: its ingredients become ordinary planned items.
+              // Editing or deleting the saved meal later therefore does not change plans already made.
+              // One addItems call = one undo step.
+              usePlanStore.getState().addItems(day, slot, meal.ingredients, addedMealLabel(meal.name, day, slot));
+              useViewStore.getState().setViewedDay(day); // the planner opens on that day
+              setPlacingMealId(null);
+              go("planner");
+            }}
+          />
+        );
+      })()}
       {openGroup && (
         <VariantPicker
           group={openGroup}

@@ -20,6 +20,7 @@ import { dominantTone } from "../foodDisplay";
 import { PortionEditor } from "./PortionEditor";
 import { usePlanStore } from "../store/usePlanStore";
 import { useMealsStore } from "../store/useMealsStore";
+import { useViewStore } from "../store/useViewStore";
 import { useSelectionStore } from "../store/useSelectionStore";
 import { days, findFood, foodLabel, format, percent, slots, today, totals } from "../nutrition";
 import { useTargets } from "../store/useTargets";
@@ -54,7 +55,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const [shortcutsOpen, setShortcutsOpen] = useState(false); // the "?" list
   const [historyOpen, setHistoryOpen] = useState(false); // the History panel
   const [search, setSearch] = useState(""); // filters whichever tray tab is open
-  const [viewedDay, setViewedDay] = useState<Day>(today); // the day shown in the side panel
+  const viewedDay = useViewStore((s) => s.viewedDay); // the day shown in the side panel
+  const { setViewedDay } = useViewStore.getState(); // (in a store, so other pages can set it)
 
   // Each line picks one thing from a store; the page re-renders when that thing changes.
   const items = usePlanStore((s) => s.items);
