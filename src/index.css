@@ -2803,3 +2803,85 @@
     animation: grow-across 0.18s ease backwards;
   }
 }
+
+/* Context menu */
+.context-root {
+  position: fixed;
+  z-index: 70;
+}
+.context-menu {
+  position: relative;
+  min-width: 210px;
+  padding: 6px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 14px;
+  background: var(--color-card);
+  box-shadow: var(--elevation-3);
+}
+.menu-row {
+  position: relative;
+}
+.context-menu button[role="menuitem"] {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  padding: 8px 12px;
+  text-align: left;
+  color: var(--color-leaf);
+  font-size: 18px;
+}
+.context-menu button[role="menuitem"]:hover:not(:disabled),
+.context-menu button[role="menuitem"]:focus-visible {
+  background: var(--color-card-sage);
+}
+.context-menu button[role="menuitem"]:disabled {
+  opacity: 0.45;
+}
+.context-submenu {
+  position: absolute;
+  top: -7px;
+  left: calc(100% + 4px);
+}
+.context-submenu.flip {
+  left: auto;
+  right: calc(100% + 4px);
+}
+
+/* The "?" shortcut list */
+.portion-modal.shortcut-modal {
+  min-height: 0;
+  width: min(680px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+}
+.shortcut-modal section {
+  margin-top: 18px;
+}
+.shortcut-modal h3 {
+  font-size: 20px;
+}
+.shortcut-modal dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-card-border);
+  font-size: 17px;
+}
+.shortcut-modal kbd {
+  display: inline-block;
+  border-radius: 8px;
+  background: var(--color-sidebar);
+  padding: 2px 8px;
+  color: var(--color-leaf);
+  font: inherit;
+  font-weight: 700;
+}
+.shortcut-modal dd {
+  color: var(--color-text);
+}

@@ -26,6 +26,8 @@ import { useTargets } from "../store/useTargets";
 import { usePanZoom } from "../planner/usePanZoom";
 import { useSelectionGesture, type SelectTool } from "../planner/useSelectionGesture";
 import { useItemDrag } from "../planner/useItemDrag";
+import { usePlannerMenu } from "../planner/usePlannerMenu";
+import { ShortcutDialog } from "../components/ShortcutDialog";
 import { isTypingTarget } from "../planner/keys";
 
 // The dataset has thousands of foods, so only the first matches are drawn.
@@ -46,6 +48,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const [tab, setTab] = useState<"foods" | "meals">("foods");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [expandedCells, setExpandedCells] = useState<string[]>([]); // cells showing every row
+  const [shortcutsOpen, setShortcutsOpen] = useState(false); // the "?" list
   const [search, setSearch] = useState(""); // filters whichever tray tab is open
   const [viewedDay, setViewedDay] = useState<Day>(today); // the day shown in the side panel
 
@@ -66,6 +69,9 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const selectedIds = useSelectionStore((s) => s.selectedIds);
   const {select, toggle, clear } = useSelectionStore.getState();
 
+  // Right-click menu and Ctrl+C / Ctrl+V.
+  const menu = usePlannerMenu({ viewedDay, setEditingId, setViewedDay });
+
   // Keyboard shortcuts for the planner.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -77,7 +83,14 @@ export function Planner({ go }: { go: (p: Page) => void }) {
 
       if (mod && key === "z") {
         e.preventDefault(); // stop the browser's own undo
-        undo(); // the store drops selected ids that the undo removed
+        if (e.shiftKey) redo(); // Ctrl+Shift+Z is redo too
+        else undo(); // the store drops selected ids that the undo removed
+      } else if (mod && key === "c") {
+        if (menu.copySelection()) e.preventDefault(); // nothing selected: leave normal copying alone
+      } else if (mod && key === "v") {
+        if (menu.paste()) e.preventDefault();
+      } else if (e.key === "?") {
+        setShortcutsOpen(true); // "?" lists every shortcut
       } else if (mod && key === "y") {
         e.preventDefault(); // stop the browser's own redo / history shortcut
         redo();
@@ -105,7 +118,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       window.removeEventListener("keydown", onKey);
       clear();
     };
-  }, [undo, redo, removeItems, clear, panZoom.reset]);
+  }, [undo, redo, removeItems, clear, panZoom.reset, menu.copySelection, menu.paste]);
 
   const dayTotals = totals(items.filter((item) => item.day === viewedDay));
   const viewedName = days.find((d) => d.id === viewedDay)?.name.toUpperCase();
@@ -262,6 +275,9 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           >
             ◯ Lasso
           </button>
+          <button onClick={() => setShortcutsOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+            ?
+          </button>
           <button
             disabled={!canUndo}
             onClick={undo}
@@ -301,6 +317,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             onPointerMove={(e) => panZoom.movePan(e) || rubberBand.move(e)}
             onPointerUp={(e) => panZoom.endPan(e) || rubberBand.end(e)}
             onPointerCancel={(e) => panZoom.cancelPan(e) || rubberBand.cancel(e)}
+            onContextMenu={menu.onContextMenu}
             onClickCapture={(e) => panZoom.swallowClick() && e.stopPropagation()}
           >
           <div
@@ -412,7 +429,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           <p>
             Drag foods or saved meals into your week. Click an item to select it, double-click to edit.
             Drag on empty space to select several with a rectangle (R) or a lasso (L): hold Shift to
-            add, Alt to remove, Ctrl to invert. Space+drag pans, Ctrl+wheel zooms.
+            add, Alt to remove, Ctrl to invert. Space+drag pans, Ctrl+wheel zooms. Right-click for more, and press ? for every shortcut.
           </p>
         </div>
         <div className="tray-actions">
@@ -467,6 +484,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           <p className="remaining">No saved meals yet. Create one in the Food Explorer.</p>
         )}
       </section>
+      {menu.element}
+      {shortcutsOpen && <ShortcutDialog close={() => setShortcutsOpen(false)} />}
       {itemDrag.view && (
         // The ghost follows the pointer. pointer-events: none lets elementFromPoint see the cell below.
         <div className="drag-ghost" style={{ left: itemDrag.view.x + 14, top: itemDrag.view.y + 14 }}>

@@ -15,7 +15,8 @@ type PlanStore = {
   // A whole selection = one undo step. `index` (optional) is where in the slot the items go,
   // counted among the slot's other items; without it they go to the end.
   moveItems: (ids: string[], day: Day, slot: Slot, index?: number) => void;
-  duplicateItems: (ids: string[], day: Day, slot: Slot, index?: number) => void; // copies
+  // "same" keeps every copy in the slot its original is in (used by "Duplicate to <day>").
+  duplicateItems: (ids: string[], day: Day, slot: Slot | "same", index?: number) => void; // copies
   removeItem: (id: string) => void;
   removeItems: (ids: string[]) => void; // several at once = one undo step
   setPortion: (id: string, grams: number) => void;
@@ -165,7 +166,17 @@ export const usePlanStore = create<PlanStore>()(
         set((state) => {
           const originals = state.items.filter((item) => ids.includes(item.id));
           if (originals.length === 0) return state;
-          return withHistory(state, placeInSlot(state.items, originals, day, slot, true, index));
+          // One group per target slot, all applied inside this one update = one undo step.
+          const groups = new Map<Slot, PlannedItem[]>();
+          for (const item of originals) {
+            const target = slot === "same" ? item.slot : slot;
+            groups.set(target, [...(groups.get(target) ?? []), item]);
+          }
+          let result = state.items;
+          for (const [target, group] of groups) {
+            result = placeInSlot(result, group, day, target, true, index);
+          }
+          return withHistory(state, result);
         }),
 
       removeItem: (id) => get().removeItems([id]),

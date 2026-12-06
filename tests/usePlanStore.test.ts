@@ -264,3 +264,12 @@ test("an index into an empty slot just places the item there", () => {
   plan().moveItems([x], "Thu", "breakfast", 0);
   assert.deepEqual(slotOrder("Thu", "breakfast"), ["x"]);
 });
+
+test("duplicateItems with \"same\" keeps each copy in its own slot, in ONE undo step", () => {
+  const [a, b] = fill(); // a: Mon breakfast, b: Mon lunch
+  const steps = plan().past.length;
+  plan().duplicateItems([a, b], "Thu", "same");
+  assert.equal(plan().past.length, steps + 1);
+  assert.deepEqual(slotOrder("Thu", "breakfast"), ["oats"]);
+  assert.deepEqual(slotOrder("Thu", "lunch"), ["rice"]);
+});

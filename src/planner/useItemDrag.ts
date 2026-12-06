@@ -8,13 +8,17 @@ const DRAG_DISTANCE = 4; // moving less than this (in px) is still a click
 const DAYS: Day[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const SLOTS: Slot[] = ["breakfast", "lunch", "dinner", "snack"];
 
-// The cell under a screen point, read from the data-cell="Mon-lunch" attribute of the cell.
-// elementFromPoint answers for what is DRAWN there, so it works at any zoom and pan.
-export function cellAt(x: number, y: number): { day: Day; slot: Slot; key: string } | null {
-  const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-cell]");
-  const [day, slot] = (el?.dataset.cell ?? "").split("-");
+// "Mon-lunch" (the data-cell attribute of a cell) -> its day and slot.
+export function parseCellKey(key: string | undefined): { day: Day; slot: Slot; key: string } | null {
+  const [day, slot] = (key ?? "").split("-");
   if (!DAYS.includes(day as Day) || !SLOTS.includes(slot as Slot)) return null;
   return { day: day as Day, slot: slot as Slot, key: `${day}-${slot}` };
+}
+
+// The cell under a screen point. elementFromPoint answers for what is DRAWN there, so it works at
+// any zoom and pan.
+export function cellAt(x: number, y: number) {
+  return parseCellKey(document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-cell]")?.dataset.cell);
 }
 
 // Where in a cell the dragged items would be inserted: the number of the cell's OTHER items that
