@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useRef,
   useState,
@@ -172,6 +173,13 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       (item) => item.day === day && item.slot === slot && findFood(item.foodId),
     );
     const cellKey = `${day}-${slot}`;
+    // While items are dragged over this cell: the id of the item the insertion line goes before,
+    // or "end". The dragged items themselves don't count, because they are leaving their place.
+    let insertBefore: string | null = null;
+    if (itemDrag.view?.cellKey === cellKey && itemDrag.view.index !== null) {
+      const others = here.filter((item) => !itemDrag.draggedIds.includes(item.id));
+      insertBefore = itemDrag.view.index < others.length ? others[itemDrag.view.index].id : "end";
+    }
     return (
       <div
         className={`cell ${itemDrag.view?.cellKey === cellKey ? "drop-target" : ""}`}
@@ -187,22 +195,29 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             expanded={expandedCells.includes(cellKey)}
             onToggleExpanded={() => toggleExpanded(cellKey)}
             itemProps={itemProps}
+            insertBefore={insertBefore}
           />
         ) : (
-          here.map((item) => {
-            const food = findFood(item.foodId);
-            if (!food) return null;
-            return (
-              <button key={item.id} {...itemProps(item, `planned tint-${dominantTone(food)}`)}>
-                {here.length === 1 && slot !== "snack" && <FoodImage food={food} size={40} />}
-                <b>{foodLabel(food, item.grams)}</b>
-                {/* Two lines, because a day column is too narrow for both values side by side. */}
-                <small>{item.grams} g</small>
-                <small className="tone-calories">{`${format(totals([item]).kcal)} kcal`}</small>
-                <MacroBar food={food} />
-              </button>
-            );
-          })
+          <>
+            {here.map((item) => {
+              const food = findFood(item.foodId);
+              if (!food) return null;
+              return (
+                <Fragment key={item.id}>
+                  {insertBefore === item.id && <div className="insert-line" />}
+                  <button {...itemProps(item, `planned tint-${dominantTone(food)}`)}>
+                    {here.length === 1 && slot !== "snack" && <FoodImage food={food} size={40} />}
+                    <b>{foodLabel(food, item.grams)}</b>
+                    {/* Two lines, because a day column is too narrow for both values side by side. */}
+                    <small>{item.grams} g</small>
+                    <small className="tone-calories">{`${format(totals([item]).kcal)} kcal`}</small>
+                    <MacroBar food={food} />
+                  </button>
+                </Fragment>
+              );
+            })}
+            {insertBefore === "end" && <div className="insert-line" />}
+          </>
         )}
       </div>
     );

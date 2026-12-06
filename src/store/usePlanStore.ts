@@ -12,8 +12,10 @@ type PlanStore = {
   addItem: (day: Day, slot: Slot, foodId: string, grams: number) => void;
   addItems: (day: Day, slot: Slot, ingredients: Ingredient[]) => void; // one undo step
   moveItem: (id: string, day: Day, slot: Slot) => void;
-  moveItems: (ids: string[], day: Day, slot: Slot) => void; // a whole selection = one undo step
-  duplicateItems: (ids: string[], day: Day, slot: Slot) => void; // copies; one undo step
+  // A whole selection = one undo step. `index` (optional) is where in the slot the items go,
+  // counted among the slot's other items; without it they go to the end.
+  moveItems: (ids: string[], day: Day, slot: Slot, index?: number) => void;
+  duplicateItems: (ids: string[], day: Day, slot: Slot, index?: number) => void; // copies
   removeItem: (id: string) => void;
   removeItems: (ids: string[]) => void; // several at once = one undo step
   setPortion: (id: string, grams: number) => void;
@@ -43,7 +45,8 @@ const pruneSelection = (items: PlannedItem[]) =>
   useSelectionStore.getState().keepOnly(items.map((item) => item.id));
 
 // Puts food in a slot. A slot holds each food only once, so adding it again adds to its grams.
-// newId is used only when a new item is needed.
+// newId is used only when a new item is needed, and `at` is where that new item goes in the array
+// (the end by default). The order of items in the array is their order inside a slot.
 function mergeInto(
   items: PlannedItem[],
   day: Day,
@@ -51,11 +54,12 @@ function mergeInto(
   foodId: string,
   grams: number,
   newId: string = crypto.randomUUID(),
+  at: number = items.length,
 ): PlannedItem[] {
   const match = items.find(
     (item) => item.day === day && item.slot === slot && item.foodId === foodId,
   );
-  if (!match) return [...items, { id: newId, day, slot, foodId, grams }];
+  if (!match) return [...items.slice(0, at), { id: newId, day, slot, foodId, grams }, ...items.slice(at)];
   // Rounded, so that adding decimals never shows something like 85.05000000000001 g.
   const sum = Math.round((match.grams + grams) * 1e6) / 1e6;
   return items.map((item) => (item === match ? { ...item, grams: sum } : item));
@@ -65,16 +69,28 @@ function mergeInto(
 // a slot holds each food once, so a food that is already there gets the grams added.
 // Moving takes the items out of where they were (and keeps their ids); copying leaves the
 // originals alone and gives the copies new ids.
+// `index` says where among the slot's other items the new ones go (undefined = the end).
 function placeInSlot(
   items: PlannedItem[],
   moved: PlannedItem[],
   day: Day,
   slot: Slot,
   copy: boolean,
+  index?: number,
 ): PlannedItem[] {
   const movedIds = new Set(moved.map((item) => item.id));
   let result = copy ? items : items.filter((item) => !movedIds.has(item.id));
+  // Turn "the index-th item of the slot" into a position in the whole array.
+  const inSlot = result.filter((item) => item.day === day && item.slot === slot);
+  let position = result.length;
+  if (index !== undefined && inSlot.length > 0) {
+    position =
+      index < inSlot.length
+        ? result.indexOf(inSlot[Math.max(0, index)]) // just before that item
+        : result.indexOf(inSlot[inSlot.length - 1]) + 1; // just after the slot's last item
+  }
   for (const item of moved) {
+    const before = result.length;
     result = mergeInto(
       result,
       day,
@@ -82,10 +98,25 @@ function placeInSlot(
       item.foodId,
       item.grams,
       copy ? crypto.randomUUID() : item.id,
+      position,
     );
+    if (result.length > before) position++; // the next new item goes right after this one
   }
   return result;
 }
+
+// What the user can see: for every slot, its items in order with their values.
+// Items of different slots can swap places in the array without anyone noticing, so only the
+// order INSIDE each slot counts. Used to see that a reorder did nothing.
+const layout = (items: PlannedItem[]) => {
+  const slots = new Map<string, string[]>();
+  for (const { id, day, slot, foodId, grams } of items) {
+    const key = `${day}-${slot}`;
+    slots.set(key, [...(slots.get(key) ?? []), `${id}|${foodId}|${grams}`]);
+  }
+  return JSON.stringify([...slots].sort(([a], [b]) => a.localeCompare(b)));
+};
+const sameLayout = (a: PlannedItem[], b: PlannedItem[]) => layout(a) === layout(b);
 
 export const usePlanStore = create<PlanStore>()(
   persist(
@@ -111,25 +142,30 @@ export const usePlanStore = create<PlanStore>()(
 
       moveItem: (id, day, slot) => get().moveItems([id], day, slot),
 
-      moveItems: (ids, day, slot) => {
+      moveItems: (ids, day, slot, index) => {
         set((state) => {
-          // Items that already are in the target slot stay where they are.
+          // Without an index, items that already are in the target slot stay where they are.
+          // With one, they take part: that is how items are reordered inside their slot.
           const moved = state.items.filter(
-            (item) => ids.includes(item.id) && !(item.day === day && item.slot === slot),
+            (item) =>
+              ids.includes(item.id) &&
+              (index !== undefined || !(item.day === day && item.slot === slot)),
           );
           // Nothing to move means nothing changes, so it isn't an undo step.
           if (moved.length === 0) return state;
           // Items keep their ids (and so stay selected) unless they merge into another item.
-          return withHistory(state, placeInSlot(state.items, moved, day, slot, false));
+          const result = placeInSlot(state.items, moved, day, slot, false, index);
+          // A reorder that puts everything back where it was is not a change either.
+          return sameLayout(state.items, result) ? state : withHistory(state, result);
         });
         pruneSelection(get().items); // a merged item's id is gone, so it can't stay selected
       },
 
-      duplicateItems: (ids, day, slot) =>
+      duplicateItems: (ids, day, slot, index) =>
         set((state) => {
           const originals = state.items.filter((item) => ids.includes(item.id));
           if (originals.length === 0) return state;
-          return withHistory(state, placeInSlot(state.items, originals, day, slot, true));
+          return withHistory(state, placeInSlot(state.items, originals, day, slot, true, index));
         }),
 
       removeItem: (id) => get().removeItems([id]),

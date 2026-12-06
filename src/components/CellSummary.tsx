@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import { Fragment, type ButtonHTMLAttributes } from "react";
 import type { PlannedItem } from "../types";
 import { displayName } from "../foodDisplay";
 import { findFood, format, totals } from "../nutrition";
@@ -13,11 +13,15 @@ export function CellSummary({
   expanded,
   onToggleExpanded,
   itemProps,
+  insertBefore = null,
 }: {
   items: PlannedItem[];
   expanded: boolean;
   onToggleExpanded: () => void;
   itemProps: (item: PlannedItem, extraClass: string) => ButtonHTMLAttributes<HTMLButtonElement>;
+  // While items are dragged over this cell: the id of the row the insertion line goes before,
+  // or "end" (also used when that row is hidden behind "+N more").
+  insertBefore?: string | null;
 }) {
   // Items whose food isn't found are skipped.
   const rows = items.flatMap((item) => {
@@ -36,11 +40,17 @@ export function CellSummary({
       </div>
       <MacroBar food={totals(items)} />
       {shown.map(({ item, food }) => (
-        <button key={item.id} {...itemProps(item, "summary-row")}>
-          <FoodImage food={food} size={28} />
-          {displayName(food.name).title}
-        </button>
+        <Fragment key={item.id}>
+          {insertBefore === item.id && <div className="insert-line" />}
+          <button {...itemProps(item, "summary-row")}>
+            <FoodImage food={food} size={28} />
+            {displayName(food.name).title}
+          </button>
+        </Fragment>
       ))}
+      {insertBefore !== null && !shown.some(({ item }) => item.id === insertBefore) && (
+        <div className="insert-line" />
+      )}
       {rows.length > PREVIEW && (
         <button
           className="summary-more"

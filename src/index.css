@@ -2788,3 +2788,18 @@
   font-size: 18px;
   box-shadow: var(--elevation-2);
 }
+
+/* The insertion line: where dragged items will land inside a cell. */
+.insert-line {
+  height: 3px;
+  margin-block: -1px;
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+/* It grows across when it appears, but only for people who haven't asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .insert-line {
+    transform-origin: left;
+    animation: grow-across 0.18s ease backwards;
+  }
+}

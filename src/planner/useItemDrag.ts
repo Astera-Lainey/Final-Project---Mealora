@@ -17,12 +17,30 @@ export function cellAt(x: number, y: number): { day: Day; slot: Slot; key: strin
   return { day: day as Day, slot: slot as Slot, key: `${day}-${slot}` };
 }
 
+// Where in a cell the dragged items would be inserted: the number of the cell's OTHER items that
+// sit above the pointer. The dragged items themselves are left out of the count, and so are items
+// a compact summary hides: if the pointer is below every visible row, the drop goes to the end.
+export function insertionIndex(cell: { day: Day; slot: Slot; key: string }, y: number, ids: string[]) {
+  const drawn = [
+    ...document.querySelectorAll<HTMLElement>(`[data-cell="${cell.key}"] [data-item-id]`),
+  ].filter((el) => !ids.includes(el.dataset.itemId!));
+  const above = drawn.filter((el) => {
+    const box = el.getBoundingClientRect();
+    return box.top + box.height / 2 < y;
+  }).length;
+  const total = usePlanStore
+    .getState()
+    .items.filter((i) => i.day === cell.day && i.slot === cell.slot && !ids.includes(i.id)).length;
+  return above === drawn.length ? total : above;
+}
+
 export type DragView = {
   x: number; // pointer position, for the ghost
   y: number;
   count: number; // how many items are being dragged
   copy: boolean; // Alt/Option held: drop makes copies
   cellKey: string | null; // the cell under the pointer, highlighted as the target
+  index: number | null; // where in that cell the items would land (the insertion line)
 };
 
 // Moves planned items with our own pointer events (F2 single, F11 group).
@@ -101,12 +119,14 @@ export function useItemDrag({
       g.active = true;
       setDraggedIds(g.ids);
     }
+    const cell = cellAt(e.clientX, e.clientY);
     setView({
       x: e.clientX,
       y: e.clientY,
       count: g.ids.length,
       copy: e.altKey,
-      cellKey: cellAt(e.clientX, e.clientY)?.key ?? null,
+      cellKey: cell?.key ?? null,
+      index: cell ? insertionIndex(cell, e.clientY, g.ids) : null,
     });
   };
 
@@ -117,8 +137,9 @@ export function useItemDrag({
     if (target) {
       const plan = usePlanStore.getState();
       // COMMIT: one store action = one undo step. Alt/Option at the drop copies instead of moving.
-      if (e.altKey) plan.duplicateItems(g.ids, target.day, target.slot);
-      else plan.moveItems(g.ids, target.day, target.slot);
+      const index = insertionIndex(target, e.clientY, g.ids); // where the insertion line was
+      if (e.altKey) plan.duplicateItems(g.ids, target.day, target.slot, index);
+      else plan.moveItems(g.ids, target.day, target.slot, index);
       onDropped(target.day);
     }
     finish(g.active); // outside every cell, or cancelled: nothing was changed

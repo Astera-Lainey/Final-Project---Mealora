@@ -191,3 +191,76 @@ test("duplicateItems with unknown ids adds no undo step", () => {
   plan().duplicateItems(["nothing"], "Mon", "lunch");
   assert.equal(plan().past.length, steps);
 });
+
+// ---- Reordering with an index (Task 9) ----
+
+// The foods of one slot, in order.
+const slotOrder = (day: string, slot: string) =>
+  plan()
+    .items.filter((item) => item.day === day && item.slot === slot)
+    .map((item) => item.foodId);
+
+function fillLunch() {
+  plan().addItem("Mon", "lunch", "x", 10);
+  plan().addItem("Tue", "dinner", "other", 10); // another slot in between, to prove it is skipped
+  plan().addItem("Mon", "lunch", "y", 10);
+  plan().addItem("Mon", "lunch", "z", 10);
+  return plan().items.filter((item) => item.slot === "lunch").map((item) => item.id);
+}
+
+test("moveItems with an index reorders inside a slot, in one undo step", () => {
+  const [, , z] = fillLunch();
+  const steps = plan().past.length;
+  plan().moveItems([z], "Mon", "lunch", 0); // z to the front
+  assert.deepEqual(slotOrder("Mon", "lunch"), ["z", "x", "y"]);
+  assert.equal(plan().past.length, steps + 1);
+  plan().undo();
+  assert.deepEqual(slotOrder("Mon", "lunch"), ["x", "y", "z"]);
+});
+
+test("moveItems with an index at the end puts the item last", () => {
+  const [x] = fillLunch();
+  plan().moveItems([x], "Mon", "lunch", 2); // index counts the OTHER items (y, z): 2 = the end
+  assert.deepEqual(slotOrder("Mon", "lunch"), ["y", "z", "x"]);
+});
+
+test("a reorder that changes nothing adds no undo step", () => {
+  const [x, y] = fillLunch();
+  const steps = plan().past.length;
+  plan().moveItems([x], "Mon", "lunch", 0); // x is already first
+  plan().moveItems([y], "Mon", "lunch", 1); // y is already second
+  assert.equal(plan().past.length, steps);
+});
+
+test("moveItems inserts between the items of another slot", () => {
+  fillLunch();
+  plan().addItem("Wed", "lunch", "a", 10);
+  plan().addItem("Wed", "lunch", "b", 10);
+  const x = plan().items.find((item) => item.foodId === "x")!.id;
+  plan().moveItems([x], "Wed", "lunch", 1); // between a and b
+  assert.deepEqual(slotOrder("Wed", "lunch"), ["a", "x", "b"]);
+  assert.deepEqual(slotOrder("Mon", "lunch"), ["y", "z"]);
+});
+
+test("a group moves together, in order, at the index", () => {
+  const [x, y] = fillLunch();
+  plan().addItem("Fri", "snack", "s1", 10);
+  plan().addItem("Fri", "snack", "s2", 10);
+  plan().moveItems([x, y], "Fri", "snack", 1);
+  assert.deepEqual(slotOrder("Fri", "snack"), ["s1", "x", "y", "s2"]);
+});
+
+test("duplicateItems with an index inserts the copies there", () => {
+  const [x] = fillLunch();
+  plan().addItem("Sat", "dinner", "p", 10);
+  plan().addItem("Sat", "dinner", "q", 10);
+  plan().duplicateItems([x], "Sat", "dinner", 1);
+  assert.deepEqual(slotOrder("Sat", "dinner"), ["p", "x", "q"]);
+  assert.deepEqual(slotOrder("Mon", "lunch"), ["x", "y", "z"]); // the original stayed
+});
+
+test("an index into an empty slot just places the item there", () => {
+  const [x] = fillLunch();
+  plan().moveItems([x], "Thu", "breakfast", 0);
+  assert.deepEqual(slotOrder("Thu", "breakfast"), ["x"]);
+});
