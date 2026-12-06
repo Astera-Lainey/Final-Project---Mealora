@@ -1,0 +1,21 @@
+// Pure maths for the planner's gestures. No React and no DOM here, so it can be tested in Node.
+
+export type View = { x: number; y: number; zoom: number }; // the planner's pan (x, y in px) and zoom
+
+export const MIN_ZOOM = 0.5; // 50%
+export const MAX_ZOOM = 2; // 200%
+export const RESET_VIEW: View = { x: 0, y: 0, zoom: 1 };
+
+export const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+// Zooms so that the point (px, py) stays under the pointer.
+// The point is measured from the top-left corner of the viewport (the clipping box).
+// The content is drawn with `translate(x, y) scale(zoom)` from its top-left corner, so a point of
+// the content at (cx, cy) appears at (x + cx * zoom, y + cy * zoom). We keep that equal to (px, py).
+export function zoomAround(view: View, newZoom: number, px: number, py: number): View {
+  const zoom = clamp(newZoom, MIN_ZOOM, MAX_ZOOM);
+  const cx = (px - view.x) / view.zoom; // the content point under the pointer
+  const cy = (py - view.y) / view.zoom;
+  return { zoom, x: px - cx * zoom, y: py - cy * zoom };
+}

@@ -2689,3 +2689,32 @@
   font-size: 16px;
   color: var(--color-leaf);
 }
+
+/* Pan and zoom of the planner grid: the viewport clips, the canvas is moved and scaled. */
+.calendar-viewport {
+  position: relative;
+  overflow: hidden;
+}
+.calendar-canvas {
+  transform-origin: 0 0;
+}
+.calendar-viewport.pan-ready {
+  cursor: grab;
+}
+.calendar-viewport.panning,
+.calendar-viewport.panning * {
+  cursor: grabbing;
+}
+.zoom-label {
+  display: grid;
+  min-width: 64px;
+  place-items: center;
+  color: var(--color-leaf);
+  font-size: 20px;
+}
+/* On narrow screens the grid is wider than its card, so the card keeps scrolling sideways. */
+@media (max-width: 720px) {
+  .calendar-viewport {
+    overflow-x: auto;
+  }
+}

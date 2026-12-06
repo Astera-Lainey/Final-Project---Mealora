@@ -22,6 +22,8 @@ import { useMealsStore } from "../store/useMealsStore";
 import { useSelectionStore } from "../store/useSelectionStore";
 import { days, findFood, foodLabel, format, percent, slots, today, totals } from "../nutrition";
 import { useTargets } from "../store/useTargets";
+import { usePanZoom } from "../planner/usePanZoom";
+import { isTypingTarget } from "../planner/keys";
 
 // The dataset has thousands of foods, so only the first matches are drawn.
 const TRAY_LIMIT = 30;
@@ -50,6 +52,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const { addItem, addItems, moveItem, removeItem, removeItems, setPortion, undo, redo } =
     usePlanStore.getState(); // actions never change, so there is nothing to subscribe to
   const meals = useMealsStore((s) => s.meals);
+  const panZoom = usePanZoom(); // pan and zoom of the grid (transient view state, see the hook)
   const selectedIds = useSelectionStore((s) => s.selectedIds);
   const {select, toggle, clear } = useSelectionStore.getState();
 
@@ -57,10 +60,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // Don't undo/redo when typing in a text field, or when the user is editing a contentEditable element.
-      const target = e.target as HTMLElement;
-      if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable) {
-        return;
-      }
+      if (isTypingTarget(e.target)) return;
 
       const mod = e.ctrlKey || e.metaKey; // Ctrl on Windows, Cmd on Mac
       const key = e.key.toLowerCase();    // Caps Lock turns "z" into "Z"
@@ -77,6 +77,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         if (ids.length === 0) return;
         e.preventDefault(); // Backspace can mean "go back" in some browsers
         removeItems(ids); // the store also deselects them
+      } else if (e.key === "0" && !mod && !e.altKey) {
+        panZoom.reset(); // "0" resets the zoom and the pan
       } else if (e.key === "Escape") {
         clear();
       }
@@ -88,7 +90,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       window.removeEventListener("keydown", onKey);
       clear();
     };
-  }, [undo, redo, removeItems, clear]);
+  }, [undo, redo, removeItems, clear, panZoom.reset]);
 
   const dayTotals = totals(items.filter((item) => item.day === viewedDay));
   const viewedName = days.find((d) => d.id === viewedDay)?.name.toUpperCase();
@@ -206,6 +208,17 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       <section className="planner-toolbar">
         <h2>Your week</h2>
         <div>
+          {/* View controls: they only change how the grid is drawn, never the plan. */}
+          <button onClick={panZoom.zoomOut} disabled={!panZoom.canZoomOut} aria-label="Zoom out">
+            −
+          </button>
+          <span className="zoom-label" aria-live="polite">
+            {Math.round(panZoom.view.zoom * 100)}%
+          </span>
+          <button onClick={panZoom.zoomIn} disabled={!panZoom.canZoomIn} aria-label="Zoom in">
+            +
+          </button>
+          <button onClick={panZoom.reset}>Reset view</button>
           <button
             disabled={!canUndo}
             onClick={undo}
@@ -231,8 +244,26 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         </div>
       </section>
       <section className="planner-layout">
-        <div className="calendar card" onClick={() => clear()}> 
+        <div className="calendar card" onClick={() => clear()}>
           {/* Clicking the calendar background clears the selection, but clicking a cell or item does not. */}
+          {/* The viewport clips; the canvas inside it is moved and scaled by the pan and zoom. */}
+          <div
+            className={`calendar-viewport ${panZoom.panning ? "panning" : panZoom.spaceHeld ? "pan-ready" : ""}`}
+            ref={panZoom.viewportRef}
+            onPointerEnter={() => panZoom.setHovering(true)}
+            onPointerLeave={() => panZoom.setHovering(false)}
+            onPointerDown={(e) => void panZoom.beginPan(e)}
+            onPointerMove={(e) => void panZoom.movePan(e)}
+            onPointerUp={(e) => void panZoom.endPan(e)}
+            onPointerCancel={(e) => void panZoom.cancelPan(e)}
+            onClickCapture={(e) => panZoom.swallowClick() && e.stopPropagation()}
+          >
+          <div
+            className="calendar-canvas"
+            style={{
+              transform: `translate(${panZoom.view.x}px, ${panZoom.view.y}px) scale(${panZoom.view.zoom})`,
+            }}
+          >
           <div className="calendar-grid header-row">
             <span />
             {days.map((day) => (
@@ -255,6 +286,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
               {days.map((day) => cell(day.id, slot.id))}
             </div>
           ))}
+          </div>
+          </div>
         </div>
         <aside className="card day-summary">
           <p className="eyebrow pale">
