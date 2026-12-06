@@ -2752,12 +2752,6 @@
 }
 
 /* Selection tool toggle in the planner toolbar. */
-.tool-label {
-  display: grid;
-  place-items: center;
-  color: var(--color-text-muted);
-  font-size: 20px;
-}
 .planner-toolbar button[aria-pressed="true"] {
   background: var(--color-forest);
   color: var(--color-on-dark);
@@ -3140,4 +3134,63 @@
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 14px;
+}
+
+/* Planner top bar: heading with undo/redo on the left, a dark view bar on the right. */
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.toolbar-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 7px;
+}
+.toolbar-pill.light {
+  background: var(--color-card);
+}
+.toolbar-pill.dark {
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+}
+/* Round icon buttons inside the pills: no card, no shadow, no lift. */
+.planner-toolbar .toolbar-pill button {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+  font-size: 30px;
+  box-shadow: none;
+  translate: none;
+}
+.planner-toolbar .toolbar-pill.dark button {
+  color: var(--color-on-dark);
+}
+.planner-toolbar .toolbar-pill button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--color-leaf) 18%, transparent);
+  box-shadow: none;
+  translate: none;
+}
+.planner-toolbar .toolbar-pill.dark button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--color-on-dark) 16%, transparent);
+}
+/* The selection tool is the orange round button. */
+.planner-toolbar .toolbar-pill .tool-button {
+  background: var(--color-accent);
+  color: var(--color-on-dark);
+}
+.planner-toolbar .toolbar-pill .tool-button:not(:disabled):hover {
+  background: var(--color-accent-hover);
+}
+.toolbar-pill .zoom-label {
+  min-width: 78px;
+  color: var(--color-on-dark);
+  font-size: 22px;
+  font-weight: 700;
 }

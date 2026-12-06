@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
-import { MAX_ZOOM, MIN_ZOOM, RESET_VIEW, zoomAround, type View } from "./geometry.ts";
+import { clampView, MAX_ZOOM, MIN_ZOOM, RESET_VIEW, zoomAround, type View } from "./geometry.ts";
 import { isTypingTarget } from "./keys.ts";
 
 // Pan and zoom of the planner grid (F13).
@@ -22,17 +22,44 @@ export function usePanZoom() {
   );
   const justPanned = useRef(false); // swallows the click that follows a pan
 
+  // Keeps a view reachable: the sizes are read from the page at the moment of use. The grid at
+  // 100% is the canvas (its layout size ignores the transform), the clipping box is the viewport.
+  const keepInside = (v: View): View => {
+    const box = viewportRef.current;
+    const canvas = box?.firstElementChild as HTMLElement | null;
+    if (!box || !canvas) return v;
+    return clampView(v, box.clientWidth, box.clientHeight, canvas.offsetWidth, canvas.offsetHeight);
+  };
+
   // Ctrl/Cmd + wheel zooms around the pointer. The listener is added by hand with
   // { passive: false }, because React's onWheel is passive and could not call preventDefault().
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey) return; // a plain wheel still scrolls the page
+      if (!e.ctrlKey && !e.metaKey) {
+        // A plain wheel (or a trackpad swipe) slides the zoomed grid. Shift + wheel slides sideways.
+        // When the grid is not zoomed in, or is already at its edge, the page scrolls as usual.
+        const v = viewRef.current;
+        if (v.zoom <= 1) return;
+        const lines = e.deltaMode === 1 ? 16 : 1; // some mice report lines, not pixels
+        const sideways = e.shiftKey && e.deltaX === 0;
+        const next = keepInside({
+          ...v,
+          x: v.x - (sideways ? e.deltaY : e.deltaX) * lines,
+          y: v.y - (sideways ? 0 : e.deltaY) * lines,
+        });
+        if (next.x === v.x && next.y === v.y) return; // nothing to slide: let the page scroll
+        e.preventDefault();
+        setView(next);
+        return;
+      }
       e.preventDefault(); // stop the browser's own page zoom
       const rect = el.getBoundingClientRect();
       setView((v) =>
-        zoomAround(v, v.zoom * Math.exp(-e.deltaY * 0.0015), e.clientX - rect.left, e.clientY - rect.top),
+        keepInside(
+          zoomAround(v, v.zoom * Math.exp(-e.deltaY * 0.0015), e.clientX - rect.left, e.clientY - rect.top),
+        ),
       );
     };
     el.addEventListener("wheel", onWheel, { passive: false });
@@ -82,7 +109,9 @@ export function usePanZoom() {
   const movePan = (e: PointerEvent<HTMLElement>): boolean => {
     const p = pan.current;
     if (!p || p.pointerId !== e.pointerId) return false;
-    setView({ ...p.from, x: p.from.x + e.clientX - p.startX, y: p.from.y + e.clientY - p.startY });
+    setView(
+      keepInside({ ...p.from, x: p.from.x + e.clientX - p.startX, y: p.from.y + e.clientY - p.startY }),
+    );
     return true;
   };
 
@@ -117,7 +146,14 @@ export function usePanZoom() {
     const rect = viewportRef.current?.getBoundingClientRect();
     const cx = rect ? rect.width / 2 : 0;
     const cy = rect ? rect.height / 2 : 0;
-    setView((v) => zoomAround(v, v.zoom * factor, cx, cy));
+    setView((v) => {
+      const box = viewportRef.current;
+      const canvas = box?.firstElementChild as HTMLElement | null;
+      const next = zoomAround(v, v.zoom * factor, cx, cy);
+      return box && canvas
+        ? clampView(next, box.clientWidth, box.clientHeight, canvas.offsetWidth, canvas.offsetHeight)
+        : next;
+    });
   }, []);
   const reset = useCallback(() => setView(RESET_VIEW), []);
 
