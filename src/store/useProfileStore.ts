@@ -2,6 +2,13 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Profile } from "../types";
 import type { Targets } from "../nutrition";
+import {
+  PERSIST_VERSION,
+  migratePersistedState,
+  safePersistStorage,
+  sanitizeProfileState,
+  sanitizeStoredState,
+} from "./persistence.ts";
 
 type ProfileStore = {
   profile: Profile | null; // null until setup is completed
@@ -24,6 +31,27 @@ export const useProfileStore = create<ProfileStore>()(
       resetCustomTargets: () => set({ customTargets: null }),
       clearProfile: () => set({ profile: null, customTargets: null }),
     }),
-    { name: "mealora-profile-store" }, // localStorage key
+    {
+      name: "mealora-profile-store",
+      version: PERSIST_VERSION,
+      storage: safePersistStorage,
+      partialize: (state) =>
+        sanitizeStoredState(
+          { profile: state.profile, customTargets: state.customTargets },
+          sanitizeProfileState,
+          "mealora-profile-store",
+        ),
+      migrate: (persistedState, version) =>
+        migratePersistedState(
+          persistedState,
+          version,
+          (value) => sanitizeStoredState(value, sanitizeProfileState, "mealora-profile-store"),
+          { profile: null, customTargets: null },
+        ),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...sanitizeStoredState(persistedState, sanitizeProfileState, "mealora-profile-store"),
+      }),
+    },
   ),
 );

@@ -5,7 +5,7 @@ export const BALANCE_TOLERANCE = 0.1;
 
 export function dayInBalance(kcal: number, target: number): boolean {
   if (!(target > 0)) return false; // no target to compare with
-  // The tiny extra stops a day exactly on the edge (say 1980 of 2200) failing from rounding.
+  // The epsilon keeps floating-point rounding from excluding an exact tolerance boundary.
   return Math.abs(kcal - target) <= target * BALANCE_TOLERANCE + 1e-9;
 }
 

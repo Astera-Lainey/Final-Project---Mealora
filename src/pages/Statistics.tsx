@@ -3,33 +3,104 @@ import type { Page } from "../types";
 import { Header } from "../components/layout/Header";
 import { usePlanStore } from "../store/usePlanStore";
 import {
+  calcMacroShares,
   countMeals,
   days,
+  findFood,
+  foodLabel,
   format,
+  goalStatusLabel,
+  selectItemNutrition,
   selectDayNutrition,
+  selectNutritionGoalStatus,
   selectSlotNutrition,
   selectWeekNutrition,
+  selectScaledTargets,
   slots,
   today,
 } from "../nutrition";
 import { useTargets } from "../store/useTargets";
+import type { Day, NutritionTotals, PlannedItem } from "../types";
 
 const signed = (value: number) => `${value > 0 ? "+" : ""}${format(value)}`;
+
+function NutritionSummary({
+  title,
+  nutrition,
+  target,
+}: {
+  title: string;
+  nutrition: NutritionTotals;
+  target?: NutritionTotals;
+}) {
+  const shares = calcMacroShares(nutrition);
+  const status = target ? selectNutritionGoalStatus(nutrition, target) : null;
+  return (
+    <article className="nutrition-summary card">
+      <h2>{title}</h2>
+      <b className="summary-kcal tone-calories" data-goal-status={status?.kcal}>
+        {format(nutrition.kcal)} kcal
+      </b>
+      {status && (
+        <small className={`goal-status ${status.kcal}`}>
+          Calories {goalStatusLabel(status.kcal)}
+        </small>
+      )}
+      <div className="summary-macros">
+        {(
+          [
+            ["protein", "Protein"],
+            ["carbs", "Carbs"],
+            ["fat", "Fat"],
+          ] as const
+        ).map(([key, label]) => (
+          <div className={`summary-macro ${key}`} key={key}>
+            <span>{label}</span>
+            <b>{format(nutrition[key])} g</b>
+            <small>
+              {Math.round(shares[key])}% of macro energy
+              {status ? ` · ${goalStatusLabel(status[key])}` : ""}
+            </small>
+          </div>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function PlannedFoodRow({ item }: { item: PlannedItem }) {
+  const food = findFood(item.foodId);
+  if (!food) return null;
+  const nutrition = selectItemNutrition(item);
+  return (
+    <li>
+      <span className="planned-food-name">{foodLabel(food, item.grams)}</span>
+      <span>{format(item.grams)} g</span>
+      <span className="tone-calories">{format(nutrition.kcal)} kcal</span>
+      <span className="planned-food-macros">
+        P {format(nutrition.protein)} · C {format(nutrition.carbs)} · F {format(nutrition.fat)} g
+      </span>
+    </li>
+  );
+}
 
 export function Statistics({ go }: { go: (p: Page) => void }) {
   const [period, setPeriod] = useState<"Weekly" | "Daily">("Weekly");
   const [metric, setMetric] = useState<"Calories" | "Macros">("Calories");
+  const [selectedDay, setSelectedDay] = useState<Day>(today);
   const items = usePlanStore((s) => s.items);
 
   const daily = days.map((day) => selectDayNutrition(items, day.id));
   const week = selectWeekNutrition(items);
   const average = week.kcal / days.length;
   const targets = useTargets();
-  const weeklyTarget = targets && targets.kcal * days.length;
-  const todayItems = items.filter((item) => item.day === today);
-  const todayTotals = selectDayNutrition(items, today);
+  const weeklyTargets = targets ? selectScaledTargets(targets, days.length) : null;
+  const weeklyTarget = weeklyTargets?.kcal;
+  const selectedItems = items.filter((item) => item.day === selectedDay);
+  const selectedTotals = selectDayNutrition(items, selectedDay);
+  const selectedDayName = days.find((day) => day.id === selectedDay)?.name ?? selectedDay;
 
-  const todayIsEmpty = todayTotals.kcal === 0 && todayItems.length === 0;
+  const selectedDayIsEmpty = selectedTotals.kcal === 0 && selectedItems.length === 0;
 
   const bars =
     period === "Weekly"
@@ -37,9 +108,9 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
       : [
           ...slots.map((slot) => ({
             label: slot.label,
-            ...selectSlotNutrition(items, today, slot.id),
+            ...selectSlotNutrition(items, selectedDay, slot.id),
           })),
-          { label: "Total", ...todayTotals },
+          { label: "Total", ...selectedTotals },
         ];
   const values = bars.map((bar) =>
     Math.round(metric === "Calories" ? bar.kcal : bar.protein + bar.carbs + bar.fat),
@@ -51,12 +122,12 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
       : targets.protein + targets.carbs + targets.fat;
   const tallest = Math.max(1, target, ...values); // at least 1, to avoid dividing by zero
 
-  // Share of energy: protein and carbs give 4 kcal per gram, fat gives 9.
-  const energy = [todayTotals.protein * 4, todayTotals.carbs * 4, todayTotals.fat * 9];
-  const energySum = energy[0] + energy[1] + energy[2];
-  const [protein, carbs, fat] = energy.map((e) =>
-    energySum ? Math.round((e / energySum) * 100) : 0,
-  );
+  const selectedShares = calcMacroShares(selectedTotals);
+  const protein = Math.round(selectedShares.protein);
+  const carbs = Math.round(selectedShares.carbs);
+  const fat = Math.round(selectedShares.fat);
+  const hasMacroEnergy =
+    selectedShares.protein + selectedShares.carbs + selectedShares.fat > 0;
 
   return (
     <>
@@ -91,6 +162,22 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
           <button className={period === "Daily" ? "active" : ""} onClick={() => setPeriod("Daily")}>
             Daily
           </button>
+        </div>
+      </section>
+      <section className="day-selector" aria-label="Select a day to inspect">
+        <h2>Inspect a day</h2>
+        <div>
+          {days.map((day, index) => (
+            <button
+              key={day.id}
+              className={selectedDay === day.id ? "active" : ""}
+              aria-pressed={selectedDay === day.id}
+              onClick={() => setSelectedDay(day.id)}
+            >
+              <span>{day.name}</span>
+              <small>{format(daily[index].kcal)} kcal</small>
+            </button>
+          ))}
         </div>
       </section>
       <section className="stat-cards">
@@ -129,6 +216,14 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
           <small>Every good choice adds up</small>
         </article>
       </section>
+      <section className="nutrition-summaries" aria-label="Weekly and daily nutrition totals">
+        <NutritionSummary title="Weekly nutrition totals" nutrition={week} target={weeklyTargets ?? undefined} />
+        <NutritionSummary
+          title={`${selectedDayName} nutrition totals`}
+          nutrition={selectedTotals}
+          target={targets ?? undefined}
+        />
+      </section>
       <section className="charts">
         <article className="card bar-chart">
           <h2>
@@ -138,9 +233,9 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
                 ? "Your week, in calories"
                 : "Your day, in calories"}
           </h2>
-          {period === "Daily" && todayIsEmpty ? (
+          {period === "Daily" && selectedDayIsEmpty ? (
             <div className="empty-prompt">
-              <p>Nothing on the menu yet. Today’s chart will grow with your first meal.</p>
+              <p>Nothing planned for {selectedDayName} yet. Add foods to this day to see its chart.</p>
             </div>
           ) : (
             <>
@@ -184,7 +279,7 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
         </article>
         <article className="card donut-card">
           <h2>The bigger picture</h2>
-          {todayIsEmpty ? (
+          {selectedDayIsEmpty ? (
             <div className="empty-prompt">
               <p>Nothing on the menu yet.</p>
               <button className="pill orange-bg" onClick={() => go("planner")}>
@@ -196,7 +291,7 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
               <div
                 className="donut"
                 style={
-                  energySum
+                  hasMacroEnergy
                     ? {
                         background: `conic-gradient(var(--color-carbs) 0 ${carbs}%, var(--color-fat) ${carbs}% ${carbs + fat}%, var(--color-protein) ${carbs + fat}%)`,
                       }
@@ -216,10 +311,46 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
                   Fat <b className="tone-fat">{fat}%</b>
                 </li>
               </ul>
-              <small>Share of {days.find((day) => day.id === today)?.name}’s planned energy</small>
+              <small>Share of {selectedDayName}’s planned energy</small>
             </>
           )}
         </article>
+      </section>
+      <section className="day-breakdown card">
+        <div className="section-heading">
+          <h2>{selectedDayName}’s planned meals</h2>
+          <span>
+            {format(selectedTotals.kcal)} kcal · P {format(selectedTotals.protein)} g · C{" "}
+            {format(selectedTotals.carbs)} g · F {format(selectedTotals.fat)} g
+          </span>
+        </div>
+        <div className="day-slot-grid">
+          {slots.map((slot) => {
+            const slotItems = selectedItems.filter((item) => item.slot === slot.id);
+            const slotNutrition = selectSlotNutrition(items, selectedDay, slot.id);
+            return (
+              <article className="day-slot" key={slot.id}>
+                <header>
+                  <h3>{slot.label}</h3>
+                  <span className="tone-calories">{format(slotNutrition.kcal)} kcal</span>
+                </header>
+                <p>
+                  P {format(slotNutrition.protein)} g · C {format(slotNutrition.carbs)} g · F{" "}
+                  {format(slotNutrition.fat)} g
+                </p>
+                {slotItems.length > 0 ? (
+                  <ul>
+                    {slotItems.map((item) => (
+                      <PlannedFoodRow item={item} key={item.id} />
+                    ))}
+                  </ul>
+                ) : (
+                  <small>No planned foods in this slot.</small>
+                )}
+              </article>
+            );
+          })}
+        </div>
       </section>
       <section className="story-table card">
         <div className="section-heading">

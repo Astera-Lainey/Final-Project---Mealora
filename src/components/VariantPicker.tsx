@@ -7,16 +7,12 @@ import { FoodImage } from "./FoodImage";
 export function VariantPicker({
   group,
   selected,
-  favourites,
   pick,
-  toggleFavourite,
   close,
 }: {
   group: FoodGroup;
   selected: string[];
-  favourites: string[];
   pick: (food: Food) => void;
-  toggleFavourite: (id: string) => void;
   close: () => void;
 }) {
   useEffect(() => {
@@ -35,7 +31,6 @@ export function VariantPicker({
         <h2>{title}</h2>
         <ul>
           {group.foods.map((food) => {
-            const favourite = favourites.includes(food.id);
             return (
               <li key={food.id}>
                 <button
@@ -48,14 +43,6 @@ export function VariantPicker({
                     <b>{displayName(food.name).subtitle || "Plain"}</b>
                     <small>{`${Math.round(food.kcal)} kcal per 100\u00a0g`}</small>
                   </span>
-                </button>
-                <button
-                  className="food-heart"
-                  aria-label={favourite ? "Remove from favourites" : "Add to favourites"}
-                  aria-pressed={favourite}
-                  onClick={() => toggleFavourite(food.id)}
-                >
-                  {favourite ? "♥" : "♡"}
                 </button>
               </li>
             );

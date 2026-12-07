@@ -10,22 +10,21 @@ export function FoodCard({
   subtitle,
   fullName = food.name,
   selected = false,
-  favourite,
-  onFavourite,
+  batchSelected = false,
+  onBatchSelect,
   ...button
 }: {
   food: Food;
   subtitle?: string; // replaces the food's own subtitle, for a group of variants
   fullName?: string; // the tooltip
   selected?: boolean;
-  favourite?: boolean;
-  onFavourite?: () => void; // no heart without it
+  batchSelected?: boolean;
+  onBatchSelect?: () => void;
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const name = displayName(food.name);
   const second = subtitle ?? name.subtitle;
   const tag = foodTag(food);
   return (
-    // The heart sits beside the card button, because a button can't contain another.
     <div className="food-card">
       <button {...button} className={`food-open ${selected ? "selected" : ""}`} title={fullName}>
         <FoodImage food={food} />
@@ -39,16 +38,15 @@ export function FoodCard({
           {tag && <span className={`food-tag tint-${tag.tone}`}>{tag.label}</span>}
         </span>
       </button>
-      {onFavourite && (
-        <button
-          className="food-heart"
-          aria-label={favourite ? "Remove from favourites" : "Add to favourites"}
-          title={favourite ? "Remove from favourites" : "Add to favourites"}
-          aria-pressed={favourite}
-          onClick={onFavourite}
-        >
-          {favourite ? "♥" : "♡"}
-        </button>
+      {onBatchSelect && (
+        <label className="food-batch-select" onClick={(event) => event.stopPropagation()}>
+          <input
+            type="checkbox"
+            checked={batchSelected}
+            aria-label={`Select ${food.name}`}
+            onChange={onBatchSelect}
+          />
+        </label>
       )}
     </div>
   );

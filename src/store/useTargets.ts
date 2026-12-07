@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { calculateTargets } from "../nutrition";
 import { useProfileStore } from "./useProfileStore";
 
@@ -6,5 +7,5 @@ import { useProfileStore } from "./useProfileStore";
 export function useTargets() {
   const profile = useProfileStore((s) => s.profile);
   const custom = useProfileStore((s) => s.customTargets);
-  return custom ?? (profile && calculateTargets(profile));
+  return useMemo(() => custom ?? (profile && calculateTargets(profile)), [custom, profile]);
 }

@@ -1,6 +1,13 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Ingredient, SavedMeal } from "../types";
+import {
+  PERSIST_VERSION,
+  migratePersistedState,
+  safePersistStorage,
+  sanitizeMealsState,
+  sanitizeStoredState,
+} from "./persistence.ts";
 
 type MealsStore = {
   meals: SavedMeal[];
@@ -55,6 +62,23 @@ export const useMealsStore = create<MealsStore>()(
           meals: state.meals.filter((meal) => meal.id !== id),
         })),
     }),
-    { name: "mealora-meals" }, // localStorage key
+    {
+      name: "mealora-meals",
+      version: PERSIST_VERSION,
+      storage: safePersistStorage,
+      partialize: (state) =>
+        sanitizeStoredState({ meals: state.meals }, sanitizeMealsState, "mealora-meals"),
+      migrate: (persistedState, version) =>
+        migratePersistedState(
+          persistedState,
+          version,
+          (value) => sanitizeStoredState(value, sanitizeMealsState, "mealora-meals"),
+          { meals: [] },
+        ),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...sanitizeStoredState(persistedState, sanitizeMealsState, "mealora-meals"),
+      }),
+    },
   ),
 );

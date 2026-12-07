@@ -4,26 +4,27 @@
   /* Brand and surfaces */
   --color-forest: #173f2c;
   --color-leaf: #157a45;
-  --color-accent: #f15a24;
-  --color-accent-hover: #d94a17;
+  --color-accent: #bf3d0e;
+  --color-accent-hover: #a8320b;
   --color-bg: #fff9f0;
   --color-sidebar: #f3f6ec;
   --color-card: #ffffff;
-  --color-card-border: rgba(23, 63, 44, 0.08);
+  --color-card-border: rgba(23, 63, 44, 0.12);
+  --color-control-border: #718578;
   --color-card-sage: #e3f0dc;
   --color-card-apricot: #ffe0cc;
   --color-on-apricot: #7a3412;
   --color-track: #f1ece4;
   --color-text: #3f4e45;
-  --color-text-muted: #6b7a70;
+  --color-text-muted: #535f56;
 
   /* Macros: "fill" for bars, series and dots; "text" for numbers and labels */
   --color-protein: #d6452f;
   --color-protein-text: #b83a2a;
-  --color-carbs: #e5a823;
-  --color-carbs-text: #9a6a00;
-  --color-fat: #7fa83a;
-  --color-fat-text: #5c7f1f;
+  --color-carbs: #a86d00;
+  --color-carbs-text: #805600;
+  --color-fat: #64852c;
+  --color-fat-text: #4f6e18;
   --color-calories: var(--color-leaf);
   --color-calories-text: var(--color-leaf);
 
@@ -38,8 +39,8 @@
   /* Supporting colours */
   --color-on-dark: #ffffff;
   --color-on-forest-muted: #c8d9c2;
-  --color-day-outline: #6f9a82;
-  --color-accent-text: #b23a0e; /* small orange text; the accent itself is too light for it */
+  --color-day-outline: #587a64;
+  --color-accent-text: #a8320b;
   --color-danger-surface: color-mix(in srgb, var(--color-protein) 14%, var(--color-card));
   --color-overlay: color-mix(in srgb, var(--color-forest) 93%, transparent);
   --color-shadow: color-mix(in srgb, var(--color-forest) 27%, transparent);
@@ -50,17 +51,7 @@
 /* Contrast (WCAG AA): some text colours are slightly darker on tinted surfaces. */
 .app,
 .modal-backdrop {
-  --color-text-muted: #5d6b62;
-}
-.card,
-.meal-card,
-.stat-cards article,
-.saved-section article,
-.food-open,
-.tray-list button,
-.setup-modal,
-.portion-modal {
-  --color-text-muted: #6b7a70;
+  --color-text-muted: #535f56;
 }
 .sidebar,
 .goals-card,
@@ -75,10 +66,7 @@
 .bmi-result,
 .rhythm .bmi,
 .portion-nutrition {
-  --color-text-muted: #5d6b62;
-  --color-carbs-text: #8a5f00;
+  --color-text-muted: #535f56;
+  --color-carbs-text: #805600;
   --color-fat-text: #4f6e18;
-}
-.tray-list button {
-  --color-text-muted: #6b7a70;
 }

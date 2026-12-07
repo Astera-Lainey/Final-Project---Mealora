@@ -10,10 +10,38 @@ export const genders = ["Woman", "Man"];
 // Long enough for a full name, short enough to fit in the sidebar and greeting.
 export const NAME_LIMIT = 40;
 
-const isBetween = (value: string, { min, max }: { min: number; max: number }) =>
-  value.trim() !== "" && Number(value) >= min && Number(value) <= max;
+const decimalNumber = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
+
+const parseNumber = (value: string): number | null => {
+  const trimmed = value.trim();
+  if (!decimalNumber.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+const isBetween = (value: string, { min, max }: { min: number; max: number }) => {
+  const parsed = parseNumber(value);
+  return parsed !== null && parsed >= min && parsed <= max;
+};
 
 const range = ({ min, max }: { min: number; max: number }) => `${min}–${max}`;
+
+function rangeError(
+  value: string,
+  limits: { min: number; max: number },
+  label: string,
+  unit = "",
+  integer = false,
+): string {
+  const trimmed = value.trim();
+  if (!trimmed) return `${label} is required.`;
+  const parsed = parseNumber(trimmed);
+  if (parsed === null) return `${label} must be a valid number.`;
+  if (integer && !Number.isInteger(parsed)) return `${label} must be a whole number.`;
+  if (parsed < limits.min) return `${label} must be at least ${limits.min}${unit}.`;
+  if (parsed > limits.max) return `${label} must be no more than ${limits.max}${unit}.`;
+  return "";
+}
 
 // Standard adult (WHO) categories, lowest first. `below` is where the next one starts.
 export const bmiRanges = [
@@ -23,10 +51,9 @@ export const bmiRanges = [
   { name: "Obesity", range: "30 or more", label: "In the obesity range", below: Infinity },
 ];
 
-// Uses the one-decimal value shown on screen, so the number and its label never disagree.
+// Compare the unrounded BMI so values near a threshold get their correct category.
 export function bmiCategory(bmi: number) {
-  const shown = Number(bmi.toFixed(1));
-  return bmiRanges.find((r) => shown < r.below)!.label;
+  return bmiRanges.find((r) => bmi < r.below)!.label;
 }
 
 // Values are the text typed into the form, so an empty box is invalid rather than 0.
@@ -36,17 +63,20 @@ export function checkBasics(values: {
   age: string;
   gender: string;
 }) {
-  const weightValid = isBetween(values.weight, limits.weight);
-  const heightValid = isBetween(values.height, limits.height);
-  const valid =
-    weightValid &&
-    heightValid &&
-    isBetween(values.age, limits.age) &&
-    genders.includes(values.gender);
+  const errors = {
+    weight: rangeError(values.weight, limits.weight, "Weight", " kg"),
+    height: rangeError(values.height, limits.height, "Height", " cm"),
+    age: rangeError(values.age, limits.age, "Age", "", true),
+    gender: genders.includes(values.gender) ? "" : "Choose a gender.",
+  };
+  const messages = Object.values(errors).filter(Boolean);
+  const valid = messages.length === 0;
+  const weightValid = errors.weight === "";
+  const heightValid = errors.height === "";
   return {
-    error: valid
-      ? ""
-      : `Please enter a weight of ${range(limits.weight)} kg, a height of ${range(limits.height)} cm, an age of ${range(limits.age)}, and choose a gender.`,
+    valid,
+    errors,
+    error: messages.join(" "),
     bmi:
       weightValid && heightValid
         ? Number(values.weight) / (Number(values.height) / 100) ** 2

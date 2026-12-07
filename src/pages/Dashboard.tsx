@@ -8,16 +8,17 @@ import { BalanceBanner } from "../components/BalanceBanner";
 import { useProfileStore } from "../store/useProfileStore";
 import { usePlanStore } from "../store/usePlanStore";
 import {
-  countMeals,
   days,
   findFood,
   foodLabel,
   format,
+  goalStatusLabel,
   percent,
+  selectItemNutrition,
   slots,
   today,
-  totals,
   selectDayNutrition,
+  selectNutritionGoalStatus,
 } from "../nutrition";
 import { useTargets } from "../store/useTargets";
 
@@ -28,7 +29,7 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
   const todayItems = items.filter((item) => item.day === today);
   const todayTotals = selectDayNutrition(items, today);
   const targets = useTargets();
-  const hasFood = (day: string) => items.some((item) => item.day === day && findFood(item.foodId));
+  const todayGoalStatus = targets ? selectNutritionGoalStatus(todayTotals, targets) : null;
   const note = (grams: number | undefined) =>
     grams === undefined ? "no target yet" : `of ${grams} g target`;
   // Items whose food is unknown are left out, so the empty message can appear.
@@ -87,32 +88,6 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
             </div>
           )}
         </article>
-        <article className="card week-card">
-          <h2>A week of little wins</h2>
-          <p className="eyebrow muted">YOUR PLAN SO FAR</p>
-          <div>
-            <b>{countMeals(items)}</b>
-            <span>meals planned</span>
-          </div>
-          <div className="week-labels">
-            {days.map((day) => (
-              <span className={day.id === today ? "today" : ""} key={day.id}>
-                {day.id[0]}
-              </span>
-            ))}
-          </div>
-          <div className="week-bars">
-            {days.map((day) => (
-              <i
-                key={day.id}
-                className={hasFood(day.id) ? "planned-day" : ""}
-                role="img"
-                aria-label={`${day.name}: ${hasFood(day.id) ? "planned" : "nothing planned"}`}
-              />
-            ))}
-          </div>
-          <small>A little intention goes a long way.</small>
-        </article>
         <article className="card nutrition-card">
           <div className="section-heading">
             <h2>Today, in balance</h2>
@@ -130,10 +105,15 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
             </div>
           ) : (
             <div className="nutrition-inner">
-              <div className="calorie-box">
+              <div className="calorie-box" data-goal-status={todayGoalStatus?.kcal}>
                 <b>{format(todayTotals.kcal)}</b>
                 <span>kcal planned today</span>
                 <Progress value={percent(todayTotals.kcal, targets?.kcal)} />
+                {todayGoalStatus && (
+                  <small className={`goal-status ${todayGoalStatus.kcal}`}>
+                    Goal {goalStatusLabel(todayGoalStatus.kcal)}
+                  </small>
+                )}
               </div>
               <Macro
                 color="protein"
@@ -186,7 +166,7 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
                     <small className="block">{slot.label.toUpperCase()}</small>
                     <h3>{foodLabel(food, item.grams)}</h3>
                     <p>{item.grams} g</p>
-                    <p className="tone-calories">{`${format(totals([item]).kcal)} kcal`}</p>
+                    <p className="tone-calories">{`${format(selectItemNutrition(item).kcal)} kcal`}</p>
                   </article>
                 );
               })}
@@ -207,7 +187,7 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
             <p>
               Meet your next
               <br />
-              favourite ingredient.
+              delicious ingredient.
             </p>
             <button className="pill light" onClick={() => go("explorer")}>
               Explore foods →

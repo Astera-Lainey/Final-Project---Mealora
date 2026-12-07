@@ -1,20 +1,45 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Profile as UserProfile } from "../types";
 import { Header } from "../components/layout/Header";
 import { Field } from "../components/Field";
 import { NumberInput } from "../components/NumberInput";
-import { bmiCategory, checkBasics, checkTargets, genders, goalLimits, limits, NAME_LIMIT } from "../validation";
+import {
+  bmiCategory,
+  checkBasics,
+  checkTargets,
+  genders,
+  goalLimits,
+  limits,
+  NAME_LIMIT,
+} from "../validation";
 import { useProfileStore } from "../store/useProfileStore";
 import { useTargets } from "../store/useTargets";
 import { targetRows } from "../nutrition";
 
-export function Profile({ openSetup, onSaved }: { openSetup: () => void; onSaved: () => void }) {
+export function Profile({
+  openSetup,
+  onSaved,
+  focusGoals = false,
+}: {
+  openSetup: () => void;
+  onSaved: () => void;
+  focusGoals?: boolean;
+}) {
   const profile = useProfileStore((s) => s.profile);
   const targets = useTargets(); // from the saved profile, so it changes after saving
   const setProfile = useProfileStore((s) => s.setProfile);
   const customTargets = useProfileStore((s) => s.customTargets);
   const setCustomTargets = useProfileStore((s) => s.setCustomTargets);
   const resetCustomTargets = useProfileStore((s) => s.resetCustomTargets);
+  useEffect(() => {
+    if (!focusGoals) return;
+    const frame = requestAnimationFrame(() =>
+      document
+        .getElementById("profile-goals")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [focusGoals]);
   // The goal boxes show the goals in use until the user types; then this holds what they typed.
   const [goalDraft, setGoalDraft] = useState<Record<keyof typeof goalLimits, string> | null>(null);
   const [goalsAttempted, setGoalsAttempted] = useState(false);
@@ -55,30 +80,36 @@ export function Profile({ openSetup, onSaved }: { openSetup: () => void; onSaved
   );
   const [saveAttempted, setSaveAttempted] = useState(false);
   const basics = about && checkBasics(about);
-  const error = saveAttempted ? basics?.error : "";
+  const error = saveAttempted && basics && !basics.valid ? basics.error : "";
   const update = (key: keyof UserProfile, value: string) =>
     setAbout((current) => current && { ...current, [key]: value });
   const save = () => {
     // Nothing is saved while the profile is invalid.
-    if (basics?.error) {
+    if (!about || !basics?.valid) {
       setSaveAttempted(true);
       return;
     }
     setSaveAttempted(false);
-    if (about) {
-      setProfile({
-        ...about,
-        name: about.name.trim(),
-        weight: Number(about.weight),
-        height: Number(about.height),
-        age: Number(about.age),
-      });
-    }
+    setProfile({
+      ...about,
+      name: about.name.trim(),
+      weight: Number(about.weight),
+      height: Number(about.height),
+      age: Number(about.age),
+    });
     onSaved();
   };
   return (
     <>
-      <Header eyebrow="PROFILE" title="Made for you." subtitle="Your goals and your rhythm." />
+      <Header
+        eyebrow={focusGoals ? "GOALS" : "PROFILE"}
+        title={focusGoals ? "Your daily balance." : "Made for you."}
+        subtitle={
+          focusGoals
+            ? "Set the nutrition goals that guide your plan."
+            : "Your goals and your rhythm."
+        }
+      />
       <section className="profile-layout">
         {about ? (
           <>
@@ -99,35 +130,78 @@ export function Profile({ openSetup, onSaved }: { openSetup: () => void; onSaved
                 <Field label="Weight (kg)">
                   <NumberInput
                     {...limits.weight}
+                    preserveRawValue
+                    ariaInvalid={saveAttempted && !!basics?.errors.weight}
+                    ariaDescribedBy={
+                      saveAttempted && basics?.errors.weight ? "profile-weight-error" : undefined
+                    }
                     value={about.weight}
                     onChange={(value) => update("weight", value)}
                   />
+                  {saveAttempted && basics?.errors.weight && (
+                    <small id="profile-weight-error" className="error" role="alert">
+                      {basics.errors.weight}
+                    </small>
+                  )}
                 </Field>
                 <Field label="Height (cm)">
                   <NumberInput
                     {...limits.height}
+                    preserveRawValue
+                    ariaInvalid={saveAttempted && !!basics?.errors.height}
+                    ariaDescribedBy={
+                      saveAttempted && basics?.errors.height ? "profile-height-error" : undefined
+                    }
                     value={about.height}
                     onChange={(value) => update("height", value)}
                   />
+                  {saveAttempted && basics?.errors.height && (
+                    <small id="profile-height-error" className="error" role="alert">
+                      {basics.errors.height}
+                    </small>
+                  )}
                 </Field>
                 <Field label="Age">
                   <NumberInput
                     {...limits.age}
+                    step={1}
+                    preserveRawValue
+                    ariaInvalid={saveAttempted && !!basics?.errors.age}
+                    ariaDescribedBy={
+                      saveAttempted && basics?.errors.age ? "profile-age-error" : undefined
+                    }
                     value={about.age}
                     onChange={(value) => update("age", value)}
                   />
+                  {saveAttempted && basics?.errors.age && (
+                    <small id="profile-age-error" className="error" role="alert">
+                      {basics.errors.age}
+                    </small>
+                  )}
                 </Field>
                 <Field label="Gender">
-                  <select value={about.gender} onChange={(e) => update("gender", e.target.value)}>
+                  <select
+                    value={about.gender}
+                    aria-invalid={saveAttempted && !!basics?.errors.gender}
+                    aria-describedby={
+                      saveAttempted && basics?.errors.gender ? "profile-gender-error" : undefined
+                    }
+                    onChange={(e) => update("gender", e.target.value)}
+                  >
                     <option value="">Select...</option>
                     {genders.map((x) => (
                       <option key={x}>{x}</option>
                     ))}
                   </select>
+                  {saveAttempted && basics?.errors.gender && (
+                    <small id="profile-gender-error" className="error" role="alert">
+                      {basics.errors.gender}
+                    </small>
+                  )}
                 </Field>
               </div>
             </article>
-            <article className="card balance-card min-[1101px]:row-span-2">
+            <article className="card balance-card min-[1101px]:row-span-2" id="profile-goals">
               <h2>Your daily balance</h2>
               {targets ? (
                 <>

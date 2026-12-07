@@ -1,7 +1,7 @@
 import { Fragment, type ButtonHTMLAttributes } from "react";
-import type { PlannedItem } from "../types";
+import type { NutritionTotals, PlannedItem } from "../types";
 import { displayName } from "../foodDisplay";
-import { findFood, format, totals } from "../nutrition";
+import { findFood, format } from "../nutrition";
 import { FoodImage } from "./FoodImage";
 import { MacroBar } from "./MacroBar";
 
@@ -10,12 +10,14 @@ const PREVIEW = 3; // rows shown while collapsed
 // A compact view of a crowded planner cell: its total, one macro bar and a short list of foods.
 export function CellSummary({
   items,
+  nutrition,
   expanded,
   onToggleExpanded,
   itemProps,
   insertBefore = null,
 }: {
   items: PlannedItem[];
+  nutrition: NutritionTotals;
   expanded: boolean;
   onToggleExpanded: () => void;
   itemProps: (item: PlannedItem, extraClass: string) => ButtonHTMLAttributes<HTMLButtonElement>;
@@ -34,11 +36,11 @@ export function CellSummary({
     <div className="cell-summary">
       <div className="summary-header">
         <span>
-          <b className="tone-calories">{format(totals(items).kcal)}</b> kcal
+          <b className="tone-calories">{format(nutrition.kcal)}</b> kcal
         </span>
         <small>{rows.length === 1 ? "1 food" : `${rows.length} foods`}</small>
       </div>
-      <MacroBar food={totals(items)} />
+      <MacroBar food={nutrition} />
       {shown.map(({ item, food }) => (
         <Fragment key={item.id}>
           {insertBefore === item.id && <div className="insert-line" />}

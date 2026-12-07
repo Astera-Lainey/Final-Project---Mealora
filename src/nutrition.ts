@@ -1,5 +1,6 @@
 // Calculations shared by the Planner, Dashboard, Statistics and Explorer.
-import { foodsById } from "./data/foods";
+import { foodsById, getFoodById } from "./data/foods";
+import { limits } from "./validation";
 import type {
   Day,
   Food,
@@ -8,6 +9,7 @@ import type {
   NutritionTotals,
   PlannedItem,
   Profile,
+  SavedMeal,
   Slot,
 } from "./types";
 
@@ -33,6 +35,9 @@ const weekdays: Day[] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const today: Day = weekdays[new Date().getDay()];
 
 export type Targets = { kcal: number; protein: number; carbs: number; fat: number };
+export const GOAL_TOLERANCE = 0.1;
+export type GoalStatus = "under" | "on-track" | "exceeded";
+export type NutritionGoalStatus = Record<keyof NutritionTotals, GoalStatus>;
 
 // Multipliers for energy used at rest.
 const activityFactors: Record<string, number> = {
@@ -58,7 +63,18 @@ export function calculateTargets(profile: Profile): Targets | null {
   const gender = genderValues[profile.gender];
   const factor = activityFactors[profile.activity];
   const adjustment = goalAdjustments[profile.goal];
-  if (!gender || !factor || adjustment === undefined) return null;
+  const validMeasurements =
+    Number.isFinite(profile.weight) &&
+    profile.weight >= limits.weight.min &&
+    profile.weight <= limits.weight.max &&
+    Number.isFinite(profile.height) &&
+    profile.height >= limits.height.min &&
+    profile.height <= limits.height.max &&
+    Number.isInteger(profile.age) &&
+    profile.age >= limits.age.min &&
+    profile.age <= limits.age.max;
+  if (!validMeasurements || !gender || factor === undefined || adjustment === undefined)
+    return null;
   const atRest = 10 * profile.weight + 6.25 * profile.height - 5 * profile.age + gender.constant;
   const kcal = Math.round(Math.max(gender.minimum, atRest * factor + adjustment) / 10) * 10;
   // 1.6 g of protein per kg, but never more than 35% of calories, so carbs always have room.
@@ -68,15 +84,22 @@ export function calculateTargets(profile: Profile): Targets | null {
   return { kcal, protein, carbs, fat };
 }
 
-export const findFood = (id: string) => foodsById.get(id);
+export const findFood = getFoodById;
 
 export function calcItemNutrition(
   item: PlannedItem,
   index: Map<string, Food> = foodsById,
 ): NutritionTotals {
-  const food = index.get(item.foodId);
+  return calcIngredientNutrition(item, index);
+}
+
+export function calcIngredientNutrition(
+  ingredient: Ingredient,
+  index: Map<string, Food> = foodsById,
+): NutritionTotals {
+  const food = index.get(ingredient.foodId);
   if (!food) return { kcal: 0, protein: 0, carbs: 0, fat: 0 };
-  const scale = item.grams / 100;
+  const scale = ingredient.grams / 100;
   return {
     kcal: food.kcal * scale,
     protein: food.protein * scale,
@@ -84,6 +107,30 @@ export function calcItemNutrition(
     fat: food.fat * scale,
   };
 }
+
+function sumIngredientNutrition(
+  ingredients: Ingredient[],
+  index: Map<string, Food>,
+): NutritionTotals {
+  const sum: NutritionTotals = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+  for (const ingredient of ingredients) {
+    const nutrition = calcIngredientNutrition(ingredient, index);
+    sum.kcal += nutrition.kcal;
+    sum.protein += nutrition.protein;
+    sum.carbs += nutrition.carbs;
+    sum.fat += nutrition.fat;
+  }
+  return sum;
+}
+
+export function calcMealNutrition(
+  meal: SavedMeal,
+  index: Map<string, Food> = foodsById,
+): NutritionTotals {
+  return sumIngredientNutrition(meal.ingredients, index);
+}
+
+export const calcSavedMealNutrition = calcMealNutrition;
 
 function sumNutrition(entries: PlannedItem[], index: Map<string, Food>): NutritionTotals {
   const sum: NutritionTotals = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
@@ -103,7 +150,10 @@ export function calcSlotNutrition(
   slot: MealSlot,
   index: Map<string, Food> = foodsById,
 ): NutritionTotals {
-  return sumNutrition(items.filter((item) => item.day === day && item.slot === slot), index);
+  return sumNutrition(
+    items.filter((item) => item.day === day && item.slot === slot),
+    index,
+  );
 }
 
 export function calcDayNutrition(
@@ -111,7 +161,10 @@ export function calcDayNutrition(
   day: Day,
   index: Map<string, Food> = foodsById,
 ): NutritionTotals {
-  return sumNutrition(items.filter((item) => item.day === day), index);
+  return sumNutrition(
+    items.filter((item) => item.day === day),
+    index,
+  );
 }
 
 export function calcWeekNutrition(
@@ -139,18 +192,152 @@ export function calcMacroShares(nutrition: NutritionTotals): MacroShares {
 export function getGoalStatus(
   actual: number,
   target: number,
-  tolerance = 0.1,
-): "under" | "on-track" | "exceeded" {
+  tolerance = GOAL_TOLERANCE,
+): GoalStatus {
   if (!(target > 0) || !Number.isFinite(actual) || !Number.isFinite(target)) return "under";
   if (actual < target * (1 - tolerance)) return "under";
   if (actual > target * (1 + tolerance)) return "exceeded";
   return "on-track";
 }
 
-const slotCache = new WeakMap<PlannedItem[], Map<string, NutritionTotals>>();
-const dayCache = new WeakMap<PlannedItem[], Map<string, NutritionTotals>>();
-const weekCache = new WeakMap<PlannedItem[], NutritionTotals>();
+export function getNutritionGoalStatus(
+  actual: NutritionTotals,
+  target: Targets,
+  tolerance = GOAL_TOLERANCE,
+): NutritionGoalStatus {
+  return {
+    kcal: getGoalStatus(actual.kcal, target.kcal, tolerance),
+    protein: getGoalStatus(actual.protein, target.protein, tolerance),
+    carbs: getGoalStatus(actual.carbs, target.carbs, tolerance),
+    fat: getGoalStatus(actual.fat, target.fat, tolerance),
+  };
+}
+
+export function goalStatusLabel(status: GoalStatus): string {
+  return status === "on-track" ? "on track" : status;
+}
+
+export function scaleTargets(targets: Targets, multiplier: number): Targets {
+  return {
+    kcal: targets.kcal * multiplier,
+    protein: targets.protein * multiplier,
+    carbs: targets.carbs * multiplier,
+    fat: targets.fat * multiplier,
+  };
+}
+
+const scaledTargetsCache = new WeakMap<Targets, Map<number, Targets>>();
+
+export function selectScaledTargets(targets: Targets, multiplier: number): Targets {
+  let multipliers = scaledTargetsCache.get(targets);
+  if (!multipliers) {
+    multipliers = new Map();
+    scaledTargetsCache.set(targets, multipliers);
+  }
+  const cached = multipliers.get(multiplier);
+  if (cached) return cached;
+  const result = scaleTargets(targets, multiplier);
+  multipliers.set(multiplier, result);
+  return result;
+}
+
+const slotKey = (day: Day, slot: MealSlot) => `${day}-${slot}`;
+
+type PlanGroups = {
+  byDay: Map<Day, PlannedItem[]>;
+  bySlot: Map<string, PlannedItem[]>;
+};
+
+const planGroupsCache = new WeakMap<PlannedItem[], PlanGroups>();
+
+function groupPlanItems(items: PlannedItem[]): PlanGroups {
+  const cached = planGroupsCache.get(items);
+  if (cached) return cached;
+
+  const byDay = new Map<Day, PlannedItem[]>(days.map(({ id }) => [id, []]));
+  const bySlot = new Map<string, PlannedItem[]>();
+  for (const day of days) {
+    for (const slot of slots) {
+      bySlot.set(slotKey(day.id, slot.id), []);
+    }
+  }
+
+  for (const item of items) {
+    const dayItems = byDay.get(item.day);
+    const slotItems = bySlot.get(slotKey(item.day, item.slot));
+    if (!dayItems || !slotItems) {
+      throw new Error(`Unknown planner location "${item.day}/${item.slot}"`);
+    }
+    dayItems.push(item);
+    slotItems.push(item);
+  }
+
+  const groups = { byDay, bySlot };
+  planGroupsCache.set(items, groups);
+  return groups;
+}
+
+type TotalsCacheNode<T extends object> = {
+  children: WeakMap<T, TotalsCacheNode<T>>;
+  nutrition?: NutritionTotals;
+};
+
+function createTotalsCacheNode<T extends object>(): TotalsCacheNode<T> {
+  return { children: new WeakMap() };
+}
+
+function memoizedNutrition<T extends object>(
+  root: TotalsCacheNode<T>,
+  references: T[],
+  calculate: () => NutritionTotals,
+): NutritionTotals {
+  let node = root;
+  for (const reference of references) {
+    let child = node.children.get(reference);
+    if (!child) {
+      child = createTotalsCacheNode<T>();
+      node.children.set(reference, child);
+    }
+    node = child;
+  }
+  if (node.nutrition) return node.nutrition;
+  node.nutrition = calculate();
+  return node.nutrition;
+}
+
+function cacheRoot<K, T extends object>(
+  cache: Map<K, TotalsCacheNode<T>>,
+  key: K,
+): TotalsCacheNode<T> {
+  let root = cache.get(key);
+  if (!root) {
+    root = createTotalsCacheNode<T>();
+    cache.set(key, root);
+  }
+  return root;
+}
+
+function sumTotals(totals: NutritionTotals[]): NutritionTotals {
+  return totals.reduce(
+    (sum, nutrition) => ({
+      kcal: sum.kcal + nutrition.kcal,
+      protein: sum.protein + nutrition.protein,
+      carbs: sum.carbs + nutrition.carbs,
+      fat: sum.fat + nutrition.fat,
+    }),
+    { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+  );
+}
+
+const slotCache = new Map<string, TotalsCacheNode<PlannedItem>>();
+const dayCache = new Map<Day, TotalsCacheNode<PlannedItem>>();
+const weekCache = createTotalsCacheNode<NutritionTotals>();
 const itemCache = new WeakMap<PlannedItem, NutritionTotals>();
+const mealCache = new WeakMap<SavedMeal, NutritionTotals>();
+const goalStatusCache = new WeakMap<
+  NutritionTotals,
+  WeakMap<Targets, Map<number, NutritionGoalStatus>>
+>();
 
 export function selectItemNutrition(item: PlannedItem): NutritionTotals {
   const cached = itemCache.get(item);
@@ -160,42 +347,59 @@ export function selectItemNutrition(item: PlannedItem): NutritionTotals {
   return result;
 }
 
+export function selectMealNutrition(meal: SavedMeal): NutritionTotals {
+  const cached = mealCache.get(meal);
+  if (cached) return cached;
+  const result = calcMealNutrition(meal);
+  mealCache.set(meal, result);
+  return result;
+}
+
 export function selectSlotNutrition(
   items: PlannedItem[],
   day: Day,
   slot: MealSlot,
 ): NutritionTotals {
-  let cache = slotCache.get(items);
-  if (!cache) {
-    cache = new Map();
-    slotCache.set(items, cache);
-  }
-  const key = `${day}-${slot}`;
-  const cached = cache.get(key);
-  if (cached) return cached;
-  const result = calcSlotNutrition(items, day, slot);
-  cache.set(key, result);
-  return result;
+  const key = slotKey(day, slot);
+  const scopedItems = groupPlanItems(items).bySlot.get(key);
+  if (!scopedItems) throw new Error(`Unknown planner slot "${key}"`);
+  return memoizedNutrition(cacheRoot(slotCache, key), scopedItems, () =>
+    sumNutrition(scopedItems, foodsById),
+  );
 }
 
 export function selectDayNutrition(items: PlannedItem[], day: Day): NutritionTotals {
-  let cache = dayCache.get(items);
-  if (!cache) {
-    cache = new Map();
-    dayCache.set(items, cache);
-  }
-  const cached = cache.get(day);
-  if (cached) return cached;
-  const result = calcDayNutrition(items, day);
-  cache.set(day, result);
-  return result;
+  const scopedItems = groupPlanItems(items).byDay.get(day);
+  if (!scopedItems) throw new Error(`Unknown planner day "${day}"`);
+  return memoizedNutrition(cacheRoot(dayCache, day), scopedItems, () =>
+    sumNutrition(scopedItems, foodsById),
+  );
 }
 
 export function selectWeekNutrition(items: PlannedItem[]): NutritionTotals {
-  const cached = weekCache.get(items);
+  const dailyTotals = days.map((day) => selectDayNutrition(items, day.id));
+  return memoizedNutrition(weekCache, dailyTotals, () => sumTotals(dailyTotals));
+}
+
+export function selectNutritionGoalStatus(
+  actual: NutritionTotals,
+  target: Targets,
+  tolerance = GOAL_TOLERANCE,
+): NutritionGoalStatus {
+  let targets = goalStatusCache.get(actual);
+  if (!targets) {
+    targets = new WeakMap();
+    goalStatusCache.set(actual, targets);
+  }
+  let tolerances = targets.get(target);
+  if (!tolerances) {
+    tolerances = new Map();
+    targets.set(target, tolerances);
+  }
+  const cached = tolerances.get(tolerance);
   if (cached) return cached;
-  const result = calcWeekNutrition(items);
-  weekCache.set(items, result);
+  const result = getNutritionGoalStatus(actual, target, tolerance);
+  tolerances.set(tolerance, result);
   return result;
 }
 
@@ -208,18 +412,8 @@ export function foodLabel(food: Food, grams: number) {
   return exact && count > 1 ? `${food.name} × ${count}` : food.name;
 }
 
-// Food values are per 100 g, so each one is scaled by grams / 100.
-export function totals(ingredients: Ingredient[]) {
-  const sum = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
-  for (const { foodId, grams } of ingredients) {
-    const food = findFood(foodId);
-    if (!food) continue;
-    sum.kcal += (food.kcal * grams) / 100;
-    sum.protein += (food.protein * grams) / 100;
-    sum.carbs += (food.carbs * grams) / 100;
-    sum.fat += (food.fat * grams) / 100;
-  }
-  return sum;
+export function totals(ingredients: Ingredient[]): NutritionTotals {
+  return sumIngredientNutrition(ingredients, foodsById);
 }
 
 // A meal is a filled day and slot, however many foods are in it.

@@ -2,12 +2,12 @@ import { useState } from "react";
 import type { PlannedItem } from "../types";
 import {
   calcDayNutrition,
+  calcItemNutrition,
   calcSlotNutrition,
   days,
   findFood,
   format,
   slots,
-  totals,
 } from "../nutrition";
 import { FoodImage } from "../components/FoodImage";
 import { NumberInput } from "../components/NumberInput";
@@ -40,7 +40,7 @@ export function PortionEditor({
   const validGrams =
     Number.isFinite(parsedGrams) && parsedGrams >= MIN_GRAMS && parsedGrams <= MAX_GRAMS;
   const grams = validGrams ? parsedGrams : item.grams;
-  const nutrition = totals([{ foodId: food.id, grams }]);
+  const nutrition = calcItemNutrition({ ...item, grams });
   const previewItems = items.map((planned) =>
     planned.id === item.id ? { ...planned, grams } : planned,
   );

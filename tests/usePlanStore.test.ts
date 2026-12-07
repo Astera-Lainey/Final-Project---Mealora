@@ -108,6 +108,21 @@ test("addItems with no ingredients adds no undo step", () => {
   assert.equal(plan().past.length, steps);
 });
 
+test("addItems adds a batch in one undo step and merges existing foods", () => {
+  plan().addItem("Mon", "lunch", "rice", 100);
+  const steps = plan().past.length;
+  plan().addItems("Mon", "lunch", [
+    { foodId: "rice", grams: 50 },
+    { foodId: "beans", grams: 80 },
+  ]);
+  assert.equal(plan().past.length, steps + 1);
+  assert.equal(plan().items.length, 2);
+  assert.equal(plan().items.find((item) => item.foodId === "rice")?.grams, 150);
+  plan().undo();
+  assert.equal(plan().items.length, 1);
+  assert.equal(plan().items[0].grams, 100);
+});
+
 test("undo deselects items that the undone version doesn't have, and keeps the others", () => {
   const [a, b, c] = fill(); // c was added last
   useSelectionStore.getState().select([a, c], "replace");

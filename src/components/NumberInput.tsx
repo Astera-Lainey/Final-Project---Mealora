@@ -4,11 +4,19 @@ export function NumberInput({
   onChange,
   min,
   max,
+  step,
+  preserveRawValue = false,
+  ariaInvalid,
+  ariaDescribedBy,
 }: {
   value: string;
   onChange: (value: string) => void;
   min: number;
   max: number;
+  step?: number | "any";
+  preserveRawValue?: boolean;
+  ariaInvalid?: boolean;
+  ariaDescribedBy?: string;
 }) {
   return (
     <input
@@ -16,11 +24,16 @@ export function NumberInput({
       inputMode="decimal"
       min={min} // also stops the arrows from going below the minimum
       max={max}
+      step={step}
       value={value}
+      aria-invalid={ariaInvalid}
+      aria-describedby={ariaDescribedBy}
       // Block the minus sign, and "e" and "+", which number boxes otherwise accept.
       onKeyDown={(e) => ["-", "+", "e", "E"].includes(e.key) && e.preventDefault()}
-      // Pasted or dropped text skips onKeyDown, so remove any minus sign here too.
-      onChange={(e) => onChange(e.target.value.replace("-", ""))}
+      // Profile forms retain pasted invalid values so their shared validator can explain them.
+      onChange={(e) =>
+        onChange(preserveRawValue ? e.target.value : e.target.value.replace("-", ""))
+      }
     />
   );
 }

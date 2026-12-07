@@ -1,5 +1,20 @@
-export type Page = "dashboard" | "planner" | "explorer" | "statistics" | "profile";
-export type FoodCategory = "Fruits" | "Vegetables" | "Proteins" | "Carbs" | "Dairy" | "Fats";
+export type Page =
+  | "dashboard"
+  | "planner"
+  | "explorer"
+  | "meals"
+  | "statistics"
+  | "goals"
+  | "profile";
+export const FOOD_CATEGORIES = [
+  "Fruits",
+  "Vegetables",
+  "Proteins",
+  "Carbs",
+  "Dairy",
+  "Fats",
+] as const;
+export type FoodCategory = (typeof FOOD_CATEGORIES)[number];
 
 // Nutrition values are per 100 g, matching the OpenNutrition dataset.
 export type Food = {

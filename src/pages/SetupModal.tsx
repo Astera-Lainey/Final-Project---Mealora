@@ -22,29 +22,48 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
     goal: profile?.goal ?? "",
     activity: profile?.activity ?? "",
   }));
-  const [error, setError] = useState("");
+  const [basicsAttempted, setBasicsAttempted] = useState(false);
   // What to do once the closing animation has finished; null while the modal is open.
   const [afterClose, setAfterClose] = useState<(() => void) | null>(null);
   // The extra arrow stops React from running the action immediately as a state updater.
   const leave = (action: () => void) => setAfterClose((current) => current ?? action);
   const basics = checkBasics(draft);
   const bmi = basics.bmi;
-  const targets = calculateTargets({
-    ...draft,
-    weight: Number(draft.weight),
-    height: Number(draft.height),
-    age: Number(draft.age),
-  });
+  const targets = basics.valid
+    ? calculateTargets({
+        ...draft,
+        weight: Number(draft.weight),
+        height: Number(draft.height),
+        age: Number(draft.age),
+      })
+    : null;
   const waitingForChoice = (step === 3 && !draft.goal) || (step === 4 && !draft.activity);
   const next = () => {
-    if (step === 1 && basics.error) {
-      setError(basics.error);
+    if (step === 1 && !basics.valid) {
+      setBasicsAttempted(true);
       return;
     }
-    setError("");
+    setBasicsAttempted(false);
     setStep((x) => Math.min(5, x + 1));
   };
   const finish = () => {
+    const finalBasics = checkBasics(draft);
+    if (!finalBasics.valid) {
+      setStep(1);
+      setBasicsAttempted(true);
+      setAfterClose(null);
+      return;
+    }
+    if (!draft.goal) {
+      setStep(3);
+      setAfterClose(null);
+      return;
+    }
+    if (!draft.activity) {
+      setStep(4);
+      setAfterClose(null);
+      return;
+    }
     const completed: Profile = {
       ...draft,
       name: draft.name.trim(),
@@ -101,27 +120,62 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
                 <Field label="Weight (kg)">
                   <NumberInput
                     {...limits.weight}
+                    preserveRawValue
+                    ariaInvalid={basicsAttempted && !!basics.errors.weight}
+                    ariaDescribedBy={
+                      basicsAttempted && basics.errors.weight ? "setup-weight-error" : undefined
+                    }
                     value={draft.weight}
                     onChange={(weight) => setDraft({ ...draft, weight })}
                   />
+                  {basicsAttempted && basics.errors.weight && (
+                    <small id="setup-weight-error" className="error" role="alert">
+                      {basics.errors.weight}
+                    </small>
+                  )}
                 </Field>
                 <Field label="Height (cm)">
                   <NumberInput
                     {...limits.height}
+                    preserveRawValue
+                    ariaInvalid={basicsAttempted && !!basics.errors.height}
+                    ariaDescribedBy={
+                      basicsAttempted && basics.errors.height ? "setup-height-error" : undefined
+                    }
                     value={draft.height}
                     onChange={(height) => setDraft({ ...draft, height })}
                   />
+                  {basicsAttempted && basics.errors.height && (
+                    <small id="setup-height-error" className="error" role="alert">
+                      {basics.errors.height}
+                    </small>
+                  )}
                 </Field>
                 <Field label="Age">
                   <NumberInput
                     {...limits.age}
+                    step={1}
+                    preserveRawValue
+                    ariaInvalid={basicsAttempted && !!basics.errors.age}
+                    ariaDescribedBy={
+                      basicsAttempted && basics.errors.age ? "setup-age-error" : undefined
+                    }
                     value={draft.age}
                     onChange={(age) => setDraft({ ...draft, age })}
                   />
+                  {basicsAttempted && basics.errors.age && (
+                    <small id="setup-age-error" className="error" role="alert">
+                      {basics.errors.age}
+                    </small>
+                  )}
                 </Field>
                 <Field label="Gender">
                   <select
                     value={draft.gender}
+                    aria-invalid={basicsAttempted && !!basics.errors.gender}
+                    aria-describedby={
+                      basicsAttempted && basics.errors.gender ? "setup-gender-error" : undefined
+                    }
                     onChange={(e) => setDraft({ ...draft, gender: e.target.value })}
                   >
                     <option value="">Select...</option>
@@ -129,10 +183,19 @@ export function SetupModal({ close, complete }: { close: () => void; complete: (
                       <option key={x}>{x}</option>
                     ))}
                   </select>
+                  {basicsAttempted && basics.errors.gender && (
+                    <small id="setup-gender-error" className="error" role="alert">
+                      {basics.errors.gender}
+                    </small>
+                  )}
                 </Field>
               </div>
               <p>These details help estimate your needs. You can edit them anytime.</p>
-              {error && <p className="error">{error}</p>}
+              {basicsAttempted && !basics.valid && (
+                <p className="error" role="alert">
+                  {basics.error}
+                </p>
+              )}
             </>
           )}
           {step === 2 && (

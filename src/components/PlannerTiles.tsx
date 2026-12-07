@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { days, findFood, format, selectDayNutrition, selectItemNutrition, totals } from "../nutrition";
+import {
+  days,
+  findFood,
+  format,
+  selectDayNutrition,
+  selectItemNutrition,
+  selectMealNutrition,
+  selectNutritionGoalStatus,
+} from "../nutrition";
 import { usePlanStore } from "../store/usePlanStore";
 import { useSelectionStore } from "../store/useSelectionStore";
 import { useMealsStore } from "../store/useMealsStore";
@@ -41,6 +49,7 @@ function ChartTile() {
         )}
         {days.map((day) => {
           const nutrition = selectDayNutrition(items, day.id);
+          const goalStatus = targets ? selectNutritionGoalStatus(nutrition, targets) : null;
           const isOver = Boolean(targets && nutrition.kcal > targets.kcal);
           const isSelected = items.some((item) => item.day === day.id && selectedIds.includes(item.id));
           const isHovered =
@@ -57,6 +66,7 @@ function ChartTile() {
               type="button"
               className={`chart-day ${isOver ? "over-goal" : ""} ${isSelected ? "linked-selected" : ""} ${isHovered ? "linked-hover" : ""}`}
               key={day.id}
+              data-goal-status={goalStatus?.kcal}
               onClick={() => selectDay(day.id)}
               onPointerEnter={() => setHover({ day: day.id })}
               onPointerLeave={(event) => {
@@ -162,7 +172,7 @@ function DetailTile() {
       {meal ? (
         <div className="meal-detail">
           <div className="meal-detail-total">
-            <b>{format(totals(meal.ingredients).kcal)} kcal</b>
+            <b>{format(selectMealNutrition(meal).kcal)} kcal</b>
             <span>{meal.ingredients.length} ingredients</span>
           </div>
           <ul>

@@ -128,6 +128,7 @@
   position: fixed;
   z-index: 5;
   inset: 0 auto 0 0;
+  overflow-y: auto;
   width: 264px;
   padding: 34px 16px 28px;
   background: var(--color-sidebar);
@@ -295,9 +296,6 @@
   font-size: 20px;
   white-space: nowrap;
 }
-.dashboard-grid .week-card .eyebrow {
-  color: var(--color-on-forest-muted);
-}
 .dashboard-grid .section-heading h2 {
   font-size: 28px;
 }
@@ -385,69 +383,6 @@
   object-fit: cover;
   border-radius: 100px 0 0 100px;
   min-height: 0;
-}
-.week-card {
-  background: var(--color-forest);
-  color: var(--color-on-dark);
-  padding: 22px 24px;
-  --heading: var(--color-on-dark);
-}
-.week-card h2 {
-  font-size: 28px;
-}
-.week-card > .eyebrow {
-  margin-top: 10px;
-}
-.week-card > div:nth-of-type(1) {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  margin-top: 2px;
-}
-.week-card b {
-  font-size: 43px;
-}
-.week-card span {
-  font-size: 22px;
-}
-.week-bars,
-.week-labels {
-  display: grid !important;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px !important;
-  align-items: end !important;
-  margin-top: 8px !important;
-  justify-items: center;
-}
-.week-bars i {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1.5px solid var(--color-day-outline);
-  background: transparent;
-}
-.week-bars i.planned-day {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-}
-.week-labels span.today {
-  color: var(--color-on-dark);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.week-labels {
-  margin-top: 5px !important;
-  text-align: center;
-}
-.week-labels span {
-  font-size: 19px;
-  color: var(--color-on-forest-muted);
-}
-.week-card small {
-  display: block;
-  margin-top: 8px;
-  color: var(--color-on-forest-muted);
-  font-size: 19px;
 }
 .nutrition-card {
   padding: 20px 22px;
@@ -581,6 +516,7 @@
   background: var(--color-card-sage);
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
+  grid-column: 1 / -1;
   padding: 18px 20px 18px 24px;
   align-self: start;
   min-height: 220px;
@@ -649,11 +585,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
   gap: 16px;
+  min-width: 0;
 }
 .calendar {
   padding: 12px;
   overflow-x: auto;
   align-self: start; /* don't stretch to the height of the day summary beside it */
+  min-width: 0;
 }
 .calendar-grid {
   display: grid;
@@ -1085,11 +1023,9 @@
 }
 .search-row {
   display: grid;
-  grid-template-columns: 1fr 160px;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
 }
-.search-row input,
-.search-row button {
+.search-row input {
   height: 42px;
   border: 0;
   border-radius: 22px;
@@ -1107,7 +1043,7 @@
   width: 100%;
 }
 .search-row {
-  grid-template-columns: minmax(0, 1fr) 160px;
+  grid-template-columns: minmax(0, 1fr);
 }
 .section-copy {
   font-size: 20px;
@@ -1127,6 +1063,120 @@
 .filters button.active {
   background: var(--color-forest);
   color: var(--color-on-dark);
+}
+.explorer-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.6fr);
+  gap: 18px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 18px;
+  background: var(--color-card);
+}
+.nutrient-filters h3 {
+  margin-bottom: 10px;
+  font-size: 19px;
+}
+.nutrient-range {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) repeat(2, minmax(70px, 120px));
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.nutrient-range > span,
+.explorer-sort label > span {
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+.nutrient-range input,
+.explorer-sort select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 10px;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+.explorer-sort {
+  display: flex;
+  align-content: start;
+  gap: 10px;
+}
+.explorer-sort label {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 8px;
+}
+.filter-error {
+  margin-top: 8px;
+  color: var(--color-accent-text);
+  font-size: 14px;
+}
+.clear-filters {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-leaf);
+  text-decoration: underline;
+}
+.explorer-selection {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+.explorer-selection button,
+.show-more-foods {
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 22px;
+  background: var(--color-card);
+  color: var(--color-leaf);
+}
+.explorer-selection button.active,
+.explorer-selection button:nth-last-child(-n + 2) {
+  border-color: var(--color-forest);
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+}
+.explorer-selection > span,
+.explorer-selection > b {
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+.batch-notice {
+  margin: 8px 0;
+  color: var(--color-leaf);
+}
+.show-more-foods {
+  display: block;
+  margin: 18px auto;
+}
+.food-batch-select {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--color-card-border);
+  border-radius: 50%;
+  background: var(--color-card);
+}
+.food-batch-select input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-forest);
 }
 .creator {
   background: var(--color-card-sage);
@@ -1405,6 +1455,157 @@
 .table-row span {
   text-align: center;
 }
+.day-selector {
+  margin: 0 auto 16px;
+  padding: 16px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 20px;
+  background: var(--color-card);
+}
+.day-selector h2 {
+  margin-bottom: 12px;
+  font-size: 23px;
+}
+.day-selector > div {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.day-selector button {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 14px;
+  background: var(--color-background);
+  color: var(--color-leaf);
+  text-align: left;
+}
+.day-selector button.active {
+  border-color: var(--color-forest);
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+}
+.day-selector button span {
+  font-weight: 700;
+}
+.day-selector button small {
+  opacity: 0.8;
+}
+.nutrition-summaries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px auto;
+}
+.nutrition-summary {
+  padding: 18px 20px;
+}
+.nutrition-summary h2 {
+  margin-bottom: 8px;
+  font-size: 23px;
+}
+.summary-kcal {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 29px;
+}
+.goal-status {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.goal-status.under {
+  color: var(--color-text-muted);
+}
+.goal-status.on-track {
+  color: var(--color-leaf);
+}
+.goal-status.exceeded {
+  color: var(--color-accent);
+}
+.summary-macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.summary-macro {
+  display: grid;
+  gap: 3px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--color-background);
+}
+.summary-macro > span {
+  font-size: 15px;
+  color: var(--color-text-muted);
+}
+.summary-macro > b {
+  font-size: 19px;
+}
+.summary-macro > small {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.day-breakdown {
+  margin: 16px auto;
+  padding: 20px;
+}
+.day-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.day-slot {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 16px;
+  background: var(--color-background);
+}
+.day-slot header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.day-slot h3 {
+  font-size: 20px;
+}
+.day-slot > p,
+.day-slot > small {
+  display: block;
+  margin-top: 5px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+.day-slot ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+.day-slot li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-card-border);
+  font-size: 14px;
+}
+.planned-food-name {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.planned-food-macros {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+}
 .profile-layout {
   margin: auto;
   display: grid;
@@ -1444,7 +1645,7 @@
 .field input,
 .field select {
   height: 44px;
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-control-border);
   border-radius: 15px;
   background: var(--color-sidebar);
   padding: 0 12px;
@@ -1590,7 +1791,7 @@
 .portion-grams input {
   width: 100px;
   min-height: 40px;
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-control-border);
   border-radius: 10px;
   background: var(--color-card);
   padding: 6px 9px;
@@ -1849,7 +2050,6 @@
     grid-template-columns: 1fr;
   }
   .goals-card,
-  .week-card,
   .nutrition-card,
   .planner-cta,
   .menu-section,
@@ -1945,7 +2145,7 @@
   }
   .sidebar nav {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 2px;
     margin: 0;
     width: 100%;
@@ -2083,9 +2283,6 @@
   .search-row {
     grid-template-columns: minmax(0, 1fr);
   }
-  .search-row button {
-    display: none;
-  }
 }
 
 /* Unfolding modal: a thin line widens, opens to full height, then the card zooms in.
@@ -2181,6 +2378,24 @@
   }
 }
 
+@media (min-width: 1101px) and (max-width: 1400px) {
+  .calendar-grid {
+    width: 100%;
+    grid-template-columns: minmax(76px, 0.8fr) repeat(7, minmax(0, 1fr));
+  }
+  .header-row span,
+  .header-row button {
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 4px;
+    font-size: clamp(14px, 1.35vw, 18px);
+  }
+  .meal-row label,
+  .snack-row label {
+    font-size: clamp(13px, 1.4vw, 16px);
+  }
+}
+
 /* The setup modal scrolls rather than running off the screen. */
 .setup-modal {
   min-height: min(712px, calc(100dvh - 48px));
@@ -2213,18 +2428,12 @@
 }
 
 /* Keep button labels on one line now that the text is larger. */
-.pill,
-.search-row button {
+.pill {
   white-space: nowrap;
 }
 .planner-cta .pill {
   width: auto;
   max-width: 100%;
-}
-@media (min-width: 721px) {
-  .search-row {
-    grid-template-columns: minmax(0, 1fr) 190px;
-  }
 }
 /* The narrow side column cannot always fit this label on one line. */
 .planner-cta .pill {
@@ -2434,7 +2643,6 @@
 .stats-toolbar button,
 .tray-actions button,
 .filters button,
-.search-row button,
 .header-row button:not(.viewed-day),
 .nav-item[aria-current],
 .nav-item.active {
@@ -2490,12 +2698,8 @@
   .calorie-ring {
     animation: pop-in 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s backwards;
   }
-  .week-bars i {
-    animation: pop-in 0.35s cubic-bezier(0.34, 1.6, 0.64, 1) backwards;
-  }
   .planned,
-  .ingredient-stack > span,
-  .food-heart[aria-pressed="true"] {
+  .ingredient-stack > span {
     animation: pop-in 0.3s cubic-bezier(0.34, 1.6, 0.64, 1) backwards;
   }
   .portion-modal {
@@ -2534,24 +2738,6 @@
   :is(.dashboard-grid, .food-grid) > :nth-child(n + 5),
   .food-tray,
   .story-table {
-    animation-delay: 0.3s;
-  }
-  .week-bars i:nth-child(2) {
-    animation-delay: 0.05s;
-  }
-  .week-bars i:nth-child(3) {
-    animation-delay: 0.1s;
-  }
-  .week-bars i:nth-child(4) {
-    animation-delay: 0.15s;
-  }
-  .week-bars i:nth-child(5) {
-    animation-delay: 0.2s;
-  }
-  .week-bars i:nth-child(6) {
-    animation-delay: 0.25s;
-  }
-  .week-bars i:nth-child(7) {
     animation-delay: 0.3s;
   }
 }
@@ -2762,28 +2948,6 @@
 .food-tag.tint-none {
   color: var(--color-text);
 }
-.food-heart {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-leaf);
-  font-size: 22px;
-}
-.food-heart:hover,
-.food-heart:focus-visible {
-  background: var(--color-card-sage);
-}
-.food-heart[aria-pressed="true"] {
-  color: var(--color-accent-text);
-}
-
 /* Saved meals in the planner tray */
 .tray-list .tray-meal {
   border: 1px solid var(--color-card-border);
@@ -2826,10 +2990,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-}
-.variant-modal .food-heart {
-  position: static;
-  flex: none;
 }
 .variant-modal .variant {
   display: flex;
@@ -3068,7 +3228,7 @@
   border-color: var(--color-accent);
 }
 .palette-drag-ghost.invalid {
-  border-color: #c45d54;
+  border-color: var(--color-protein-text);
   background: #fff4f2;
 }
 .palette-drag-ghost b,
@@ -3250,7 +3410,7 @@
 .meal-name input,
 .rename-input {
   height: 44px;
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-control-border);
   border-radius: 14px;
   background: var(--color-card);
   padding: 0 14px;
@@ -3291,7 +3451,7 @@
 .meal-grams input {
   width: 76px;
   height: 36px;
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-control-border);
   border-radius: 10px;
   padding: 0 8px;
   color: var(--color-forest);
@@ -3345,7 +3505,7 @@
 }
 .placement-fields select {
   height: 44px;
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-control-border);
   border-radius: 14px;
   background: var(--color-card);
   padding: 0 12px;
@@ -3493,4 +3653,24 @@
   color: var(--color-on-dark);
   font-size: 22px;
   font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .explorer-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .explorer-sort {
+    flex-wrap: wrap;
+  }
+  .day-selector > div {
+    grid-template-columns: repeat(7, minmax(90px, 1fr));
+    overflow-x: auto;
+  }
+  .nutrition-summaries,
+  .day-slot-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .summary-macros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

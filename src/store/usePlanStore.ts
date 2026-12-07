@@ -2,6 +2,13 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Day, Ingredient, PlannedItem, Slot } from "../types";
 import { useSelectionStore } from "./useSelectionStore.ts";
+import {
+  PERSIST_VERSION,
+  migratePersistedState,
+  safePersistStorage,
+  sanitizePlanState,
+  sanitizeStoredState,
+} from "./persistence.ts";
 
 const HISTORY_LIMIT = 50;
 
@@ -270,7 +277,21 @@ export const usePlanStore = create<PlanStore>()(
     }),
     {
       name: "mealora-plan", // localStorage key
-      partialize: (state) => ({ items: state.items }), // save items only, not the history
+      version: PERSIST_VERSION,
+      storage: safePersistStorage,
+      partialize: (state) =>
+        sanitizeStoredState({ items: state.items }, sanitizePlanState, "mealora-plan"), // save items only, not the history
+      migrate: (persistedState, version) =>
+        migratePersistedState(
+          persistedState,
+          version,
+          (value) => sanitizeStoredState(value, sanitizePlanState, "mealora-plan"),
+          { items: [] },
+        ),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...sanitizeStoredState(persistedState, sanitizePlanState, "mealora-plan"),
+      }),
     },
   ),
 );
