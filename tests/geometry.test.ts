@@ -4,6 +4,7 @@ import {
   clamp,
   clampView,
   combineSelection,
+  itemInSelectionArea,
   MAX_ZOOM,
   MIN_ZOOM,
   modeFromEvent,
@@ -13,6 +14,7 @@ import {
   rectsIntersect,
   zoomAround,
 } from "../src/planner/geometry.ts";
+import { edgeScrollDelta } from "../src/planner/usePlannerAutoScroll.ts";
 
 test("clamp keeps a value inside its limits", () => {
   assert.equal(clamp(5, 0, 3), 3);
@@ -88,6 +90,29 @@ test("pointInPolygon needs at least 3 corners", () => {
 
 test("rectCenter is the middle of the rectangle", () => {
   assert.deepEqual(rectCenter({ left: 0, top: 10, right: 10, bottom: 30 }), { x: 5, y: 20 });
+});
+
+test("rectangle selection includes only item bounds that intersect the drawn rectangle", () => {
+  const selection = { left: 10, top: 10, right: 30, bottom: 30 };
+  assert.ok(itemInSelectionArea({ left: 25, top: 25, right: 40, bottom: 40 }, "rectangle", selection, []));
+  assert.ok(!itemInSelectionArea({ left: 31, top: 31, right: 40, bottom: 40 }, "rectangle", selection, []));
+});
+
+test("lasso selection checks each item's screen-space center", () => {
+  const square = [
+    { x: 0, y: 0 },
+    { x: 10, y: 0 },
+    { x: 10, y: 10 },
+    { x: 0, y: 10 },
+  ];
+  assert.ok(itemInSelectionArea({ left: 4, top: 4, right: 8, bottom: 8 }, "lasso", { left: 0, top: 0, right: 10, bottom: 10 }, square));
+  assert.ok(!itemInSelectionArea({ left: 8, top: 8, right: 14, bottom: 14 }, "lasso", { left: 0, top: 0, right: 10, bottom: 10 }, square));
+});
+
+test("auto-scroll speed increases toward a scroll area's upper and lower edges", () => {
+  assert.ok(edgeScrollDelta(5, 0, 400) < 0);
+  assert.ok(edgeScrollDelta(395, 0, 400) > 0);
+  assert.equal(edgeScrollDelta(200, 0, 400), 0);
 });
 
 test("modeFromEvent: Ctrl/Cmd invert, Alt subtract, Shift add, none replace", () => {

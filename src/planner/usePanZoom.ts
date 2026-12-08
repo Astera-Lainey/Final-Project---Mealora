@@ -156,6 +156,14 @@ export function usePanZoom() {
     });
   }, []);
   const reset = useCallback(() => setView(RESET_VIEW), []);
+  const autoPanVertical = useCallback((deltaY: number): boolean => {
+    const current = viewRef.current;
+    const next = keepInside({ ...current, y: current.y + deltaY });
+    if (next.y === current.y) return false;
+    viewRef.current = next;
+    setView(next);
+    return true;
+  }, []);
 
   return {
     view,
@@ -167,6 +175,7 @@ export function usePanZoom() {
     zoomIn: () => zoomBy(1.25),
     zoomOut: () => zoomBy(1 / 1.25),
     reset,
+    autoPanVertical,
     beginPan,
     movePan,
     endPan,

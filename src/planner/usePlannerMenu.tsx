@@ -2,11 +2,14 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react
 import type { Day, Slot } from "../types";
 import { ContextMenu, type MenuItem } from "../components/ContextMenu";
 import { usePlanStore } from "../store/usePlanStore";
+import { useMealsStore } from "../store/useMealsStore";
 import { useSelectionStore } from "../store/useSelectionStore";
-import { days, findFood } from "../nutrition";
+import { days, findFood, slots } from "../nutrition";
 import { cellAt, parseCellKey } from "./useItemDrag";
 import { namesOf, nameOfFood } from "./describe";
 import {
+  addedLabel,
+  addedMealLabel,
   addedOneMoreLabel,
   clearedLabel,
   duplicatedLabel,
@@ -83,11 +86,58 @@ export function usePlannerMenu({
   // Right-click on an item (or a selection), or on a cell.
   const onContextMenu = (e: MouseEvent<HTMLElement>) => {
     const target = e.target as HTMLElement;
+    const paletteFoodId = target.closest<HTMLElement>("[data-palette-food-id]")?.dataset.paletteFoodId;
+    const paletteMealId = target.closest<HTMLElement>("[data-palette-meal-id]")?.dataset.paletteMealId;
     const itemId = target.closest<HTMLElement>("[data-item-id]")?.dataset.itemId;
     const cell = parseCellKey(target.closest<HTMLElement>("[data-cell]")?.dataset.cell);
     const plan = usePlanStore.getState();
 
-    if (itemId) {
+    if (paletteFoodId) {
+      const food = findFood(paletteFoodId);
+      if (!food) return;
+      setMenu({
+        x: e.clientX,
+        y: e.clientY,
+        items: days.map((day) => ({
+          label: day.name,
+          submenu: slots.map((slot) => ({
+            label: slot.label,
+            onSelect: () => {
+              plan.addItem(
+                day.id,
+                slot.id,
+                food.id,
+                food.servingGrams,
+                addedLabel(food.name, day.id, slot.id),
+              );
+              setViewedDay(day.id);
+            },
+          })),
+        })),
+      });
+    } else if (paletteMealId) {
+      const meal = useMealsStore.getState().meals.find((entry) => entry.id === paletteMealId);
+      if (!meal) return;
+      setMenu({
+        x: e.clientX,
+        y: e.clientY,
+        items: days.map((day) => ({
+          label: day.name,
+          submenu: slots.map((slot) => ({
+            label: slot.label,
+            onSelect: () => {
+              plan.addItems(
+                day.id,
+                slot.id,
+                meal.ingredients,
+                addedMealLabel(meal.name, day.id, slot.id),
+              );
+              setViewedDay(day.id);
+            },
+          })),
+        })),
+      });
+    } else if (itemId) {
       const planned = plan.items.find((item) => item.id === itemId);
       const food = planned && findFood(planned.foodId);
       if (!planned || !food) return;

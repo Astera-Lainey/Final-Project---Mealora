@@ -8,20 +8,20 @@ import {
   selectMealNutrition,
   selectNutritionGoalStatus,
 } from "../nutrition";
-import { usePlanStore } from "../store/usePlanStore";
 import { useSelectionStore } from "../store/useSelectionStore";
 import { useMealsStore } from "../store/useMealsStore";
 import { useTargets } from "../store/useTargets";
 import type { Day, PlannedItem } from "../types";
+import { useChartBrush } from "../planner/useChartBrush";
 
 const isDetailTileTarget = (target: EventTarget | null) =>
   target instanceof Element && target.closest(".detail-tile") !== null;
 
-function ChartTile() {
-  const items = usePlanStore((state) => state.items);
+function ChartTile({ items }: { items: PlannedItem[] }) {
   const selectedIds = useSelectionStore((state) => state.selectedIds);
   const hover = useSelectionStore((state) => state.hover);
   const { setHover, select } = useSelectionStore.getState();
+  const brush = useChartBrush(items, days.map((day) => day.id));
   const targets = useTargets();
   const maxKcal = Math.max(targets?.kcal ?? 0, ...days.map((day) => selectDayNutrition(items, day.id).kcal), 1);
   const chartMax = maxKcal * 1.12;
@@ -41,7 +41,14 @@ function ChartTile() {
         </div>
         {targets ? <small>Daily target: {format(targets.kcal)} kcal</small> : <small>Set profile goals to show target</small>}
       </header>
-      <div className="chart-tile-plot" aria-label="Daily calories and macros">
+      <div
+        className={`chart-tile-plot ${brush.active ? "is-brushing" : ""}`}
+        aria-label="Daily calories and macros"
+        onPointerDown={brush.begin}
+        onPointerMove={brush.move}
+        onPointerUp={brush.end}
+        onPointerCancel={brush.cancel}
+      >
         {goalPosition && (
           <div className="chart-goal-line" style={{ bottom: goalPosition }}>
             <span>Goal</span>
@@ -64,10 +71,14 @@ function ChartTile() {
           return (
             <button
               type="button"
-              className={`chart-day ${isOver ? "over-goal" : ""} ${isSelected ? "linked-selected" : ""} ${isHovered ? "linked-hover" : ""}`}
+              className={`chart-day ${isOver ? "over-goal" : ""} ${isSelected ? "linked-selected" : ""} ${isHovered ? "linked-hover" : ""} ${brush.previewDays.includes(day.id) ? "brush-preview" : ""}`}
               key={day.id}
+              data-chart-day={day.id}
               data-goal-status={goalStatus?.kcal}
-              onClick={() => selectDay(day.id)}
+              aria-pressed={isSelected}
+              onClick={(event) => {
+                if (event.detail === 0) selectDay(day.id);
+              }}
               onPointerEnter={() => setHover({ day: day.id })}
               onPointerLeave={(event) => {
                 if (
@@ -92,6 +103,11 @@ function ChartTile() {
           );
         })}
       </div>
+      <p className="chart-brush-feedback" aria-live="polite">
+        {brush.active
+          ? `Selecting ${days.find((day) => day.id === brush.previewDays[0])?.name}–${days.find((day) => day.id === brush.previewDays.at(-1))?.name}. Release to select.`
+          : "Click a day or drag across days to select planned items."}
+      </p>
       <p className="chart-legend">
         <span><i className="legend-kcal" /> kcal</span>
         <span><i className="legend-over" /> over target</span>
@@ -108,10 +124,9 @@ function ItemDetails({ item }: { item: PlannedItem }) {
   const hover = useSelectionStore((state) => state.hover);
   const { toggle, setHover } = useSelectionStore.getState();
   if (!food) return null;
-  const highlighted =
-    hover?.itemId === item.id ||
-    hover?.foodId === item.foodId ||
-    hover?.foodIds?.includes(item.foodId);
+  const highlighted = hover?.itemId
+    ? hover.itemId === item.id
+    : hover?.foodId === item.foodId || hover?.foodIds?.includes(item.foodId);
 
   return (
     <button
@@ -135,22 +150,26 @@ function ItemDetails({ item }: { item: PlannedItem }) {
   );
 }
 
-function DetailTile() {
-  const items = usePlanStore((state) => state.items);
+function DetailTile({ items }: { items: PlannedItem[] }) {
   const selectedIds = useSelectionStore((state) => state.selectedIds);
   const hover = useSelectionStore((state) => state.hover);
   const meals = useMealsStore((state) => state.meals);
   const meal = hover?.mealId ? meals.find((entry) => entry.id === hover.mealId) : undefined;
   const mealNutrition = meal ? selectMealNutrition(meal) : null;
   const selected = items.filter((item) => selectedIds.includes(item.id));
+  const dayOnlyHover =
+    Boolean(hover?.day) &&
+    !hover?.itemId &&
+    !hover?.foodId &&
+    !hover?.foodIds?.length &&
+    !hover?.mealId;
   const hoveredItems = !selected.length
-    ? items.filter(
-        (item) =>
-          item.id === hover?.itemId ||
-          item.foodId === hover?.foodId ||
-          hover?.foodIds?.includes(item.foodId) ||
-          item.day === hover?.day,
-      )
+    ? items.filter((item) => {
+        if (hover?.itemId) return item.id === hover.itemId;
+        if (hover?.foodId) return item.foodId === hover.foodId;
+        if (hover?.foodIds?.length) return hover.foodIds.includes(item.foodId);
+        return dayOnlyHover && item.day === hover?.day;
+      })
     : [];
   const visibleItems = selected.length ? selected : hoveredItems;
 
@@ -211,7 +230,7 @@ function DetailTile() {
   );
 }
 
-export function PlannerTiles() {
+export function PlannerTiles({ items }: { items: PlannedItem[] }) {
   const [chartVisible, setChartVisible] = useState(true);
   const [detailVisible, setDetailVisible] = useState(true);
 
@@ -227,8 +246,8 @@ export function PlannerTiles() {
         </button>
       </div>
       <div className="planner-tile-grid">
-        {chartVisible && <ChartTile />}
-        {detailVisible && <DetailTile />}
+        {chartVisible && <ChartTile items={items} />}
+        {detailVisible && <DetailTile items={items} />}
       </div>
     </section>
   );

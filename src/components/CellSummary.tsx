@@ -1,4 +1,4 @@
-import { Fragment, type ButtonHTMLAttributes } from "react";
+import { Fragment, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { NutritionTotals, PlannedItem } from "../types";
 import { displayName } from "../foodDisplay";
 import { findFood, format } from "../nutrition";
@@ -14,6 +14,7 @@ export function CellSummary({
   expanded,
   onToggleExpanded,
   itemProps,
+  renderPortionHandle,
   insertBefore = null,
 }: {
   items: PlannedItem[];
@@ -21,6 +22,7 @@ export function CellSummary({
   expanded: boolean;
   onToggleExpanded: () => void;
   itemProps: (item: PlannedItem, extraClass: string) => ButtonHTMLAttributes<HTMLButtonElement>;
+  renderPortionHandle: (item: PlannedItem, name: string) => ReactNode;
   // While items are dragged over this cell: the id of the row the insertion line goes before,
   // or "end" (also used when that row is hidden behind "+N more").
   insertBefore?: string | null;
@@ -44,10 +46,13 @@ export function CellSummary({
       {shown.map(({ item, food }) => (
         <Fragment key={item.id}>
           {insertBefore === item.id && <div className="insert-line" />}
-          <button {...itemProps(item, "summary-row")}>
-            <FoodImage food={food} size={28} />
-            {displayName(food.name).title}
-          </button>
+          <div className="planned-item-wrap summary-item-wrap">
+            <button {...itemProps(item, "summary-row")}>
+              <FoodImage food={food} size={28} />
+              {displayName(food.name).title}
+            </button>
+            {renderPortionHandle(item, food.name)}
+          </div>
         </Fragment>
       ))}
       {insertBefore !== null && !shown.some(({ item }) => item.id === insertBefore) && (

@@ -6,6 +6,7 @@ import { namesOf } from "./describe";
 import { duplicatedLabel, movedLabel } from "./labels.ts";
 
 const DRAG_DISTANCE = 4; // moving less than this (in px) is still a click
+type AutoScroll = { update: (x: number, y: number) => void; stop: () => void };
 
 const DAYS: Day[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const SLOTS: Slot[] = ["breakfast", "lunch", "dinner", "snack"];
@@ -59,9 +60,11 @@ export type DragView = {
 export function useItemDrag({
   isPanKey,
   onDropped,
+  autoScroll,
 }: {
   isPanKey: () => boolean; // Space held: the grid is being panned, not the item dragged
   onDropped: (day: Day) => void;
+  autoScroll: AutoScroll;
 }) {
   const [view, setView] = useState<DragView | null>(null);
   const [draggedIds, setDraggedIds] = useState<string[]>([]);
@@ -77,6 +80,7 @@ export function useItemDrag({
   const justDragged = useRef(false); // the click that follows a drag must not select anything
 
   const finish = (wasDrag: boolean) => {
+    autoScroll.stop();
     gesture.current = null;
     setView(null);
     setDraggedIds([]);
@@ -93,6 +97,7 @@ export function useItemDrag({
       if (e.key !== "Escape" || !g || !g.active || g.cancelled) return;
       e.preventDefault();
       g.cancelled = true; // the pointerup that follows will end the gesture quietly
+      autoScroll.stop();
       setView(null);
       setDraggedIds([]);
     };
@@ -125,6 +130,7 @@ export function useItemDrag({
       g.active = true;
       setDraggedIds(g.ids);
     }
+    autoScroll.update(e.clientX, e.clientY);
     const cell = cellAt(e.clientX, e.clientY);
     setView({
       x: e.clientX,

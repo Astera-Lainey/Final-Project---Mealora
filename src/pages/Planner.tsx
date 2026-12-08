@@ -50,6 +50,13 @@ import { usePanZoom } from "../planner/usePanZoom";
 import { useSelectionGesture, type SelectTool } from "../planner/useSelectionGesture";
 import { useItemDrag } from "../planner/useItemDrag";
 import { usePaletteDrag } from "../planner/usePaletteDrag";
+import { usePlannerAutoScroll } from "../planner/usePlannerAutoScroll";
+import {
+  MAX_PORTION_GRAMS,
+  MIN_PORTION_GRAMS,
+  PORTION_STEP_GRAMS,
+  usePortionResize,
+} from "../planner/usePortionResize";
 import { usePlannerMenu } from "../planner/usePlannerMenu";
 import { ShortcutDialog } from "../components/ShortcutDialog";
 import { isTypingTarget } from "../planner/keys";
@@ -89,13 +96,27 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const { addItem, removeItem, removeItems, setPortion, undo, redo } = usePlanStore.getState(); // actions never change, so there is nothing to subscribe to
   const meals = useMealsStore((s) => s.meals);
   const panZoom = usePanZoom(); // pan and zoom of the grid (transient view state, see the hook)
+  const autoScroll = usePlannerAutoScroll(panZoom.autoPanVertical);
   const [tool, setTool] = useState<SelectTool>("rectangle"); // how a drag on empty space selects
   const rubberBand = useSelectionGesture(panZoom.viewportRef, tool); // rectangle or lasso
   const itemDrag = useItemDrag({
     isPanKey: panZoom.isSpaceHeld,
+    autoScroll,
     onDropped: (day) => setViewedDay(day), // show the day that just received the items
   }); // moves planned items with pointer events
-  const paletteDrag = usePaletteDrag(); // drags foods/meals from the palette with pointer events
+  const paletteDrag = usePaletteDrag(autoScroll); // drags foods/meals from the palette with pointer events
+  const portionResize = usePortionResize((id, from, to, name) =>
+    setPortion(id, to, portionLabel(name, from, to)),
+  );
+  const displayedItems = useMemo(() => {
+    const preview = portionResize.preview;
+    if (!preview) return items;
+    const item = items.find((planned) => planned.id === preview.itemId);
+    if (!item || item.grams === preview.grams) return items;
+    return items.map((planned) =>
+      planned.id === item.id ? { ...planned, grams: preview.grams } : planned,
+    );
+  }, [items, portionResize.preview]);
   const selectedIds = useSelectionStore((s) => s.selectedIds);
   const hover = useSelectionStore((s) => s.hover);
   const { select, toggle, clear, setHover } = useSelectionStore.getState();
@@ -110,7 +131,13 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       const item = items.find((planned) => planned.id === hover.itemId);
       if (item) foodIds.add(item.foodId);
     }
-    if (hover?.day) {
+    if (
+      hover?.day &&
+      !hover.itemId &&
+      !hover.foodId &&
+      !hover.foodIds?.length &&
+      !hover.mealId
+    ) {
       for (const item of items) {
         if (item.day === hover.day) foodIds.add(item.foodId);
       }
@@ -170,7 +197,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     };
   }, [undo, redo, removeItems, clear, setHover, panZoom.reset, menu.copySelection, menu.paste]);
 
-  const dayTotals = selectDayNutrition(items, viewedDay);
+  const dayTotals = selectDayNutrition(displayedItems, viewedDay);
   const viewedName = days.find((d) => d.id === viewedDay)?.name.toUpperCase();
   const targets = useTargets();
   const dayGoalStatus = targets ? selectNutritionGoalStatus(dayTotals, targets) : null;
@@ -199,11 +226,9 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   // What every planned item shares, however it is drawn: selecting, dragging and editing.
   const itemProps = (item: PlannedItem, extraClass: string) => {
     const isSelected = selectedIds.includes(item.id);
-    const isHovered =
-      hover?.itemId === item.id ||
-      hover?.foodId === item.foodId ||
-      hover?.foodIds?.includes(item.foodId) ||
-      hover?.day === item.day;
+    const isHovered = hover?.itemId
+      ? hover.itemId === item.id
+      : hover?.foodId === item.foodId || hover?.foodIds?.includes(item.foodId);
     return {
       className: `${extraClass} ${isSelected ? "selected" : ""} ${isHovered ? "linked-hover" : ""} ${rubberBand.previewIds.includes(item.id) ? "preview" : ""} ${itemDrag.draggedIds.includes(item.id) ? "dragging" : ""}`,
       "data-item-id": item.id, // lets the rubber band find this item on screen
@@ -231,6 +256,47 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     };
   };
 
+  const portionHandle = (item: PlannedItem, name: string) => {
+    const grams =
+      portionResize.preview?.itemId === item.id ? portionResize.preview.grams : item.grams;
+    return (
+      <div
+        className={`portion-resize-handle ${portionResize.preview?.itemId === item.id ? "active" : ""}`}
+        role="slider"
+        tabIndex={0}
+        aria-label={`Portion size for ${name}`}
+        aria-valuemin={MIN_PORTION_GRAMS}
+        aria-valuemax={MAX_PORTION_GRAMS}
+        aria-valuenow={grams}
+        aria-valuetext={`${grams} grams`}
+        aria-orientation="vertical"
+        title="Drag up to increase or down to decrease; use arrow keys for 10 g steps"
+        onPointerDown={(event) => portionResize.begin(event, item, name)}
+        onPointerMove={portionResize.move}
+        onPointerUp={portionResize.end}
+        onPointerCancel={portionResize.cancel}
+        onKeyDown={(event) => {
+          let next: number | null = null;
+          if (event.key === "ArrowUp" || event.key === "ArrowRight") {
+            next = grams + PORTION_STEP_GRAMS;
+          } else if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
+            next = grams - PORTION_STEP_GRAMS;
+          } else if (event.key === "Home") {
+            next = MIN_PORTION_GRAMS;
+          } else if (event.key === "End") {
+            next = MAX_PORTION_GRAMS;
+          }
+          if (next !== null) {
+            event.preventDefault();
+            portionResize.adjust(item, name, next);
+          }
+        }}
+      >
+        <span aria-hidden="true">↕</span>
+      </div>
+    );
+  };
+
   const toggleExpanded = (cellKey: string) =>
     setExpandedCells((keys) =>
       keys.includes(cellKey) ? keys.filter((key) => key !== cellKey) : [...keys, cellKey],
@@ -238,7 +304,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
 
   const cell = (day: Day, slot: Slot) => {
     // Items whose food is unknown are left out, so their cell still shows the "+".
-    const here = items.filter(
+    const here = displayedItems.filter(
       (item) => item.day === day && item.slot === slot && findFood(item.foodId),
     );
     const cellKey = `${day}-${slot}`;
@@ -258,16 +324,25 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         }`}
         key={day}
         data-cell={cellKey}
-        data-hovered-day={hover?.day === day || undefined}
+        data-hovered-day={
+          hover?.day === day &&
+          !hover.itemId &&
+          !hover.foodId &&
+          !hover.foodIds?.length &&
+          !hover.mealId
+            ? true
+            : undefined
+        }
       >
         {here.length === 0 && <span className="empty">+</span>}
         {here.length >= COMPACT_FROM ? (
           <CellSummary
             items={here}
-            nutrition={selectSlotNutrition(items, day, slot)}
+            nutrition={selectSlotNutrition(displayedItems, day, slot)}
             expanded={expandedCells.includes(cellKey)}
             onToggleExpanded={() => toggleExpanded(cellKey)}
             itemProps={itemProps}
+            renderPortionHandle={portionHandle}
             insertBefore={insertBefore}
           />
         ) : (
@@ -278,14 +353,19 @@ export function Planner({ go }: { go: (p: Page) => void }) {
               return (
                 <Fragment key={item.id}>
                   {insertBefore === item.id && <div className="insert-line" />}
-                  <button {...itemProps(item, `planned tint-${dominantTone(food)}`)}>
-                    {here.length === 1 && slot !== "snack" && <FoodImage food={food} size={40} />}
-                    <b>{foodLabel(food, item.grams)}</b>
-                    {/* Two lines, because a day column is too narrow for both values side by side. */}
-                    <small>{item.grams} g</small>
-                    <small className="tone-calories">{`${format(selectItemNutrition(item).kcal)} kcal`}</small>
-                    <MacroBar food={food} />
-                  </button>
+                  <div
+                    className={`planned-item-wrap ${portionResize.preview?.itemId === item.id ? "is-resizing" : ""}`}
+                  >
+                    <button {...itemProps(item, `planned tint-${dominantTone(food)}`)}>
+                      {here.length === 1 && slot !== "snack" && <FoodImage food={food} size={40} />}
+                      <b>{foodLabel(food, item.grams)}</b>
+                      {/* Two lines, because a day column is too narrow for both values side by side. */}
+                      <small>{item.grams} g</small>
+                      <small className="tone-calories">{`${format(selectItemNutrition(item).kcal)} kcal`}</small>
+                      <MacroBar food={food} />
+                    </button>
+                    {portionHandle(item, food.name)}
+                  </div>
                 </Fragment>
               );
             })}
@@ -405,7 +485,13 @@ export function Planner({ go }: { go: (p: Page) => void }) {
                   <button
                     className={`${day.id === today ? "active-day" : ""} ${day.id === viewedDay ? "viewed-day" : ""} ${hover?.day === day.id ? "linked-hover" : ""}`}
                     aria-pressed={day.id === viewedDay}
-                    onClick={() => setViewedDay(day.id)}
+                    onClick={() => {
+                      setViewedDay(day.id);
+                      select(
+                        items.filter((item) => item.day === day.id).map((item) => item.id),
+                        "replace",
+                      );
+                    }}
                     onPointerEnter={() => setHover({ day: day.id })}
                     onPointerLeave={(event) => {
                       if (
@@ -506,7 +592,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           )}
         </aside>
       </section>
-      <PlannerTiles />
+      <PlannerTiles items={displayedItems} />
       {historyOpen && <HistoryPanel close={() => setHistoryOpen(false)} />}
       <section className="food-tray card">
         <div className="tray-title">
@@ -569,6 +655,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
                     detail: `${format(food.kcal)} kcal / 100 g`,
                   })
                 }
+                data-palette-food-id={food.id}
+                onContextMenu={menu.onContextMenu}
                 onPointerMove={paletteDrag.move}
                 onPointerUp={paletteDrag.end}
                 onPointerCancel={paletteDrag.cancelPointer}
@@ -586,6 +674,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
                 <button
                   className={`tray-meal ${selected ? "linked-selected" : ""} ${linkedHover ? "linked-hover" : ""}`}
                   key={meal.id}
+                  data-palette-meal-id={meal.id}
+                  onContextMenu={menu.onContextMenu}
                   onPointerEnter={() =>
                     setHover({
                       mealId: meal.id,
@@ -660,6 +750,17 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           <small>
             {paletteDrag.view.valid ? paletteDrag.view.detail : "Invalid zone — drop in a slot"}
           </small>
+        </div>
+      )}
+      {portionResize.preview && (
+        <div
+          className="drag-ghost portion-resize-ghost"
+          style={{
+            left: portionResize.preview.x + 14,
+            top: portionResize.preview.y + 14,
+          }}
+        >
+          Preview: {format(portionResize.preview.grams)} g
         </div>
       )}
       {editing && (

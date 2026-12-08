@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   combineSelection,
+  itemInSelectionArea,
   modeFromEvent,
-  pointInPolygon,
-  rectCenter,
   rectFromPoints,
-  rectsIntersect,
   type Point,
   type Rect,
 } from "./geometry.ts";
@@ -44,10 +42,18 @@ export function useSelectionGesture(
     previous: string[]; // the selection from before the gesture
     moved: boolean;
     hits: string[];
+    element: HTMLElement;
   } | null>(null);
 
-  const reset = () => {
+  const reset = (releaseCapture = false) => {
+    const active = gesture.current;
     gesture.current = null;
+    if (
+      releaseCapture &&
+      active?.element.hasPointerCapture(active.pointerId)
+    ) {
+      active.element.releasePointerCapture(active.pointerId);
+    }
     setBand(null);
     setLassoPath([]);
     setPreviewIds([]);
@@ -59,7 +65,7 @@ export function useSelectionGesture(
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || !gesture.current) return;
       e.preventDefault();
-      reset();
+      reset(true);
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
@@ -72,11 +78,7 @@ export function useSelectionGesture(
     const rect = rectFromPoints(g.startX, g.startY, x, y);
     viewportRef.current?.querySelectorAll<HTMLElement>("[data-item-id]").forEach((el) => {
       const box = el.getBoundingClientRect();
-      const touched =
-        g.tool === "rectangle"
-          ? rectsIntersect(rect, box) // the rectangle only has to touch the item
-          : pointInPolygon(rectCenter(box), g.path); // the lasso must contain the item's centre
-      if (touched) hits.push(el.dataset.itemId!);
+      if (itemInSelectionArea(box, g.tool, rect, g.path)) hits.push(el.dataset.itemId!);
     });
     return hits;
   };
@@ -95,6 +97,7 @@ export function useSelectionGesture(
       previous: useSelectionStore.getState().selectedIds,
       moved: false,
       hits: [],
+      element: e.currentTarget,
     };
     return true;
   };
@@ -127,7 +130,15 @@ export function useSelectionGesture(
     if (!g || g.pointerId !== e.pointerId) return false;
     const { select, clear } = useSelectionStore.getState();
     const mode = modeFromEvent(e); // the modifiers held at the moment of release
-    if (g.moved) {
+    const moved =
+      g.moved || Math.hypot(e.clientX - g.startX, e.clientY - g.startY) >= CLICK_DISTANCE;
+    if (moved) {
+      g.moved = true;
+      const last = g.path[g.path.length - 1];
+      if (!last || last.x !== e.clientX || last.y !== e.clientY) {
+        g.path.push({ x: e.clientX, y: e.clientY });
+      }
+      g.hits = itemsTouching(g, e.clientX, e.clientY);
       // COMMIT: replace, add, subtract or invert, applied to the selection from before the gesture.
       select(combineSelection(g.previous, g.hits, mode), "replace");
     } else if (mode === "replace") {
@@ -140,7 +151,7 @@ export function useSelectionGesture(
   const cancel = (e: PointerEvent<HTMLElement>): boolean => {
     const g = gesture.current;
     if (!g || g.pointerId !== e.pointerId) return false;
-    reset(); // the old selection was never touched
+    reset(true); // the old selection was never touched
     return true;
   };
 

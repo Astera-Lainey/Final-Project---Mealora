@@ -687,6 +687,41 @@
   color: var(--color-leaf);
   cursor: grab;
 }
+.planned-item-wrap {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+.planned-item-wrap > .planned {
+  width: 100%;
+  padding-bottom: 28px;
+}
+.portion-resize-handle {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  z-index: 2;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid var(--color-card-border);
+  border-radius: 50%;
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+  font-size: 17px;
+  line-height: 1;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+.portion-resize-handle:hover,
+.portion-resize-handle:focus-visible,
+.portion-resize-handle.active {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  background: var(--color-accent);
+}
 .planned.selected {
   border-color: var(--color-accent);
 }
@@ -796,6 +831,10 @@
   margin-top: 16px;
   padding-top: 18px;
 }
+.chart-tile-plot.is-brushing {
+  touch-action: none;
+  user-select: none;
+}
 .chart-day {
   z-index: 1;
   min-width: 0;
@@ -809,6 +848,17 @@
   background: transparent;
   color: var(--color-text);
   cursor: pointer;
+}
+.chart-day.brush-preview {
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-card));
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: -2px;
+}
+.chart-brush-feedback {
+  min-height: 1.25em;
+  margin: 4px 0;
+  color: var(--color-text-muted);
+  font-size: 11px;
 }
 .chart-kcal {
   font-size: 12px;
@@ -3118,6 +3168,15 @@
   color: var(--color-leaf);
   cursor: grab;
   overflow-wrap: anywhere;
+}
+.summary-item-wrap > .summary-row {
+  width: 100%;
+  padding-right: 34px;
+}
+.summary-item-wrap .portion-resize-handle {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
 }
 .summary-row.selected {
   outline: 2px solid var(--color-accent);

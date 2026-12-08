@@ -8,6 +8,7 @@ import { addedLabel, addedMealLabel } from "./labels";
 import { cellAt } from "./useItemDrag";
 
 const DRAG_DISTANCE = 4;
+type AutoScroll = { update: (x: number, y: number) => void; stop: () => void };
 
 export type PaletteDragItem =
   | { kind: "food"; id: string; name: string; detail: string }
@@ -22,7 +23,7 @@ export type PaletteDragView = {
   valid: boolean;
 };
 
-export function usePaletteDrag() {
+export function usePaletteDrag(autoScroll: AutoScroll) {
   const [view, setView] = useState<PaletteDragView | null>(null);
   const gesture = useRef<{
     pointerId: number;
@@ -34,6 +35,7 @@ export function usePaletteDrag() {
   } | null>(null);
 
   const cancel = () => {
+    autoScroll.stop();
     if (gesture.current) gesture.current.cancelled = true;
     setView(null);
   };
@@ -74,6 +76,7 @@ export function usePaletteDrag() {
       return;
     }
     drag.active = true;
+    autoScroll.update(event.clientX, event.clientY);
     const target = cellAt(event.clientX, event.clientY);
     setView({
       x: event.clientX,
@@ -88,6 +91,7 @@ export function usePaletteDrag() {
   const end = (event: PointerEvent<HTMLElement>) => {
     const drag = gesture.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    autoScroll.stop();
     if (drag.active && !drag.cancelled) {
       const target = cellAt(event.clientX, event.clientY);
       if (target) {
@@ -127,6 +131,7 @@ export function usePaletteDrag() {
   const cancelPointer = (event: PointerEvent<HTMLElement>) => {
     const drag = gesture.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    autoScroll.stop();
     gesture.current = null;
     setView(null);
   };

@@ -46,6 +46,17 @@ export const rectCenter = (rect: Rect): Point => ({
   y: (rect.top + rect.bottom) / 2,
 });
 
+export function itemInSelectionArea(
+  item: Rect,
+  tool: "rectangle" | "lasso",
+  rectangle: Rect,
+  path: Point[],
+): boolean {
+  return tool === "rectangle"
+    ? rectsIntersect(rectangle, item)
+    : pointInPolygon(rectCenter(item), path);
+}
+
 // Ray casting: draw a line from the point to the right and count how many polygon edges it crosses.
 // An odd number of crossings means the point is inside. A polygon needs at least 3 corners.
 export function pointInPolygon(point: Point, polygon: Point[]): boolean {
