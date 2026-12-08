@@ -101,6 +101,20 @@ test("setPortion with new grams is one undo step", () => {
   assert.equal(plan().items[0].grams, 80);
 });
 
+test("committing the same portion again adds no duplicate undo step", () => {
+  const [a] = fill();
+  const initialSteps = plan().past.length;
+  plan().setPortion(a, 80); // the input blur commits the draft
+  const committedSteps = plan().past.length;
+  plan().setPortion(a, 80); // Apply changes after blur is an idempotent confirmation
+  assert.equal(committedSteps, initialSteps + 1);
+  assert.equal(plan().past.length, committedSteps);
+  plan().undo();
+  assert.equal(plan().items.find((item) => item.id === a)?.grams, 50);
+  plan().redo();
+  assert.equal(plan().items.find((item) => item.id === a)?.grams, 80);
+});
+
 test("addItems with no ingredients adds no undo step", () => {
   fill();
   const steps = plan().past.length;

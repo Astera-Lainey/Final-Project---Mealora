@@ -1,3 +1,5 @@
+import type { FocusEventHandler } from "react";
+
 // A number box that can't hold a negative value. The value stays as text, so it can be empty.
 export function NumberInput({
   value,
@@ -8,6 +10,7 @@ export function NumberInput({
   preserveRawValue = false,
   ariaInvalid,
   ariaDescribedBy,
+  onBlur,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -17,6 +20,7 @@ export function NumberInput({
   preserveRawValue?: boolean;
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
+  onBlur?: FocusEventHandler<HTMLInputElement>;
 }) {
   return (
     <input
@@ -28,6 +32,7 @@ export function NumberInput({
       value={value}
       aria-invalid={ariaInvalid}
       aria-describedby={ariaDescribedBy}
+      onBlur={onBlur}
       // Block the minus sign, and "e" and "+", which number boxes otherwise accept.
       onKeyDown={(e) => ["-", "+", "e", "E"].includes(e.key) && e.preventDefault()}
       // Profile forms retain pasted invalid values so their shared validator can explain them.

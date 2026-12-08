@@ -10,6 +10,7 @@ export function FoodCard({
   subtitle,
   fullName = food.name,
   selected = false,
+  linkedHover = false,
   batchSelected = false,
   onBatchSelect,
   ...button
@@ -18,6 +19,7 @@ export function FoodCard({
   subtitle?: string; // replaces the food's own subtitle, for a group of variants
   fullName?: string; // the tooltip
   selected?: boolean;
+  linkedHover?: boolean;
   batchSelected?: boolean;
   onBatchSelect?: () => void;
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -26,7 +28,11 @@ export function FoodCard({
   const tag = foodTag(food);
   return (
     <div className="food-card">
-      <button {...button} className={`food-open ${selected ? "selected" : ""}`} title={fullName}>
+      <button
+        {...button}
+        className={`food-open ${selected ? "selected" : ""} ${linkedHover ? "linked-hover" : ""}`}
+        title={fullName}
+      >
         <FoodImage food={food} />
         <span className="food-title">{name.title}</span>
         {second && <span className="food-subtitle">{second}</span>}

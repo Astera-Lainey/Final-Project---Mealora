@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FocusEvent } from "react";
 import type { PlannedItem } from "../types";
 import {
   calcDayNutrition,
@@ -21,6 +21,7 @@ export function PortionEditor({
   item,
   items,
   close,
+  commit,
   apply,
   addOneMore,
   remove,
@@ -28,11 +29,12 @@ export function PortionEditor({
   item: PlannedItem;
   items: PlannedItem[];
   close: () => void;
+  commit: (grams: number) => void;
   apply: (grams: number) => void;
   addOneMore: (servingGrams: number) => void;
   remove: () => void;
 }) {
-  // Kept here until "Apply changes", so each press of + or − isn't its own undo step.
+  // Keep a draft so repeated +/- adjustments can be committed as one undo step.
   const [gramsText, setGramsText] = useState(String(item.grams));
   const food = findFood(item.foodId);
   if (!food) return null;
@@ -49,25 +51,44 @@ export function PortionEditor({
   const day = days.find((d) => d.id === item.day)?.name;
   const slot = slots.find((s) => s.id === item.slot)?.label;
   const setGrams = (value: number) => setGramsText(String(value));
-  const confirm = () => {
-    const confirmedGrams = validGrams
-      ? parsedGrams
-      : Math.min(
-          MAX_GRAMS,
-          Math.max(MIN_GRAMS, Number.isFinite(parsedGrams) ? parsedGrams : item.grams),
-        );
-    apply(confirmedGrams);
-  };
-  const normalizeOnBlur = () => {
-    if (!Number.isFinite(parsedGrams)) {
+  const commitDraft = () => {
+    if (!validGrams) {
       setGramsText(String(item.grams));
       return;
     }
-    setGrams(Math.min(MAX_GRAMS, Math.max(MIN_GRAMS, parsedGrams)));
+    const confirmedGrams = round(parsedGrams);
+    setGramsText(String(confirmedGrams));
+    commit(confirmedGrams);
+  };
+  const commitOnInputBlur = (event: FocusEvent<HTMLInputElement>) => {
+    if (
+      event.relatedTarget instanceof HTMLElement &&
+      event.relatedTarget.dataset.portionAdjustment === "true"
+    ) {
+      return;
+    }
+    commitDraft();
+  };
+  const commitOnDialogBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const nextTarget = event.relatedTarget;
+    if (
+      (nextTarget instanceof HTMLElement && nextTarget.dataset.portionAdjustment === "true") ||
+      (nextTarget instanceof Node && event.currentTarget.contains(nextTarget))
+    ) {
+      return;
+    }
+    commitDraft();
+  };
+  const confirm = () => {
+    if (!validGrams) {
+      apply(item.grams);
+      return;
+    }
+    apply(round(parsedGrams));
   };
   return (
     <div className="modal-backdrop portion-backdrop" role="dialog" aria-modal="true">
-      <div className="portion-modal">
+      <div className="portion-modal" onBlur={commitOnDialogBlur}>
         <button className="portion-close" onClick={close} aria-label="Close">
           ×
         </button>
@@ -84,16 +105,18 @@ export function PortionEditor({
         </div>
         <p className="portion-label">Portion</p>
         <div className="portion-controls">
-          <label className="portion-grams" onBlur={normalizeOnBlur}>
+          <label className="portion-grams">
             <span>Amount (g)</span>
             <NumberInput
               min={MIN_GRAMS}
               max={MAX_GRAMS}
               value={gramsText}
               onChange={setGramsText}
+              onBlur={commitOnInputBlur}
             />
           </label>
           <button
+            data-portion-adjustment="true"
             onClick={() => setGrams(Math.max(MIN_GRAMS, round(grams - STEP)))}
             aria-label="Decrease portion by 10 grams"
           >
@@ -101,6 +124,7 @@ export function PortionEditor({
           </button>
           <b>{grams} g</b>
           <button
+            data-portion-adjustment="true"
             onClick={() => setGrams(Math.min(MAX_GRAMS, round(grams + STEP)))}
             aria-label="Increase portion by 10 grams"
           >

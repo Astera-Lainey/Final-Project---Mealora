@@ -141,6 +141,7 @@ function DetailTile() {
   const hover = useSelectionStore((state) => state.hover);
   const meals = useMealsStore((state) => state.meals);
   const meal = hover?.mealId ? meals.find((entry) => entry.id === hover.mealId) : undefined;
+  const mealNutrition = meal ? selectMealNutrition(meal) : null;
   const selected = items.filter((item) => selectedIds.includes(item.id));
   const hoveredItems = !selected.length
     ? items.filter(
@@ -169,12 +170,16 @@ function DetailTile() {
           <h2>{selected.length ? `${selected.length} selected` : meal ? meal.name : "Selected items"}</h2>
         </div>
       </header>
-      {meal ? (
+      {meal && mealNutrition ? (
         <div className="meal-detail">
           <div className="meal-detail-total">
-            <b>{format(selectMealNutrition(meal).kcal)} kcal</b>
+            <b>{format(mealNutrition.kcal)} kcal</b>
             <span>{meal.ingredients.length} ingredients</span>
           </div>
+          <p className="meal-detail-macros" aria-label="Protein, carbohydrate and fat totals">
+            P {mealNutrition.protein.toFixed(1)} g · C {mealNutrition.carbs.toFixed(1)} g · G{" "}
+            {mealNutrition.fat.toFixed(1)} g
+          </p>
           <ul>
             {meal.ingredients.map((ingredient) => {
               const food = findFood(ingredient.foodId);
@@ -182,9 +187,12 @@ function DetailTile() {
                 <li
                   key={ingredient.foodId}
                   className={hover?.foodIds?.includes(food.id) ? "linked-hover" : ""}
-                  onPointerEnter={() => useSelectionStore.getState().setHover({ mealId: meal.id, foodIds: [food.id] })}
+                  onPointerEnter={() =>
+                    useSelectionStore.getState().setHover({ mealId: meal.id, foodIds: [food.id] })
+                  }
                 >
-                  <span>{food.name}</span><b>{ingredient.grams} g</b>
+                  <span>{food.name}</span>
+                  <b>{ingredient.grams} g</b>
                 </li>
               ) : null;
             })}

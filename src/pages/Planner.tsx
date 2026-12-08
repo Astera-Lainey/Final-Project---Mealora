@@ -2,6 +2,7 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -98,6 +99,24 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const selectedIds = useSelectionStore((s) => s.selectedIds);
   const hover = useSelectionStore((s) => s.hover);
   const { select, toggle, clear, setHover } = useSelectionStore.getState();
+  const selectedFoodIds = useMemo(() => {
+    const selected = new Set(selectedIds);
+    return new Set(items.filter((item) => selected.has(item.id)).map((item) => item.foodId));
+  }, [items, selectedIds]);
+  const hoveredFoodIds = useMemo(() => {
+    const foodIds = new Set(hover?.foodIds ?? []);
+    if (hover?.foodId) foodIds.add(hover.foodId);
+    if (hover?.itemId) {
+      const item = items.find((planned) => planned.id === hover.itemId);
+      if (item) foodIds.add(item.foodId);
+    }
+    if (hover?.day) {
+      for (const item of items) {
+        if (item.day === hover.day) foodIds.add(item.foodId);
+      }
+    }
+    return foodIds;
+  }, [hover, items]);
 
   // Right-click menu and Ctrl+C / Ctrl+V.
   const menu = usePlannerMenu({ viewedDay, setEditingId, setViewedDay });
@@ -158,6 +177,18 @@ export function Planner({ go }: { go: (p: Page) => void }) {
   const left = targets ? targets.kcal - dayTotals.kcal : 0;
   const dayIsEmpty = !items.some((item) => item.day === viewedDay && findFood(item.foodId));
   const editing = items.find((item) => item.id === editingId);
+  const savePortion = (grams: number) => {
+    if (!editing) return;
+    const currentItem = usePlanStore
+      .getState()
+      .items.find((item) => item.id === editing.id);
+    if (!currentItem || currentItem.grams === grams) return;
+    setPortion(
+      currentItem.id,
+      grams,
+      portionLabel(nameOfFood(currentItem.foodId), currentItem.grams, grams),
+    );
+  };
   const matches = ({ name }: { name: string }) =>
     name.toLowerCase().includes(search.trim().toLowerCase());
   const category: FoodCategory | "all" = tab === "All foods" || tab === "Saved meals" ? "all" : tab;
@@ -513,9 +544,8 @@ export function Planner({ go }: { go: (p: Page) => void }) {
               <FoodCard
                 key={food.id}
                 food={food}
-                selected={items.some(
-                  (item) => item.foodId === food.id && selectedIds.includes(item.id),
-                )}
+                selected={selectedFoodIds.has(food.id)}
+                linkedHover={hoveredFoodIds.has(food.id)}
                 onClick={() => {
                   const matchingIds = items
                     .filter((item) => item.foodId === food.id)
@@ -547,9 +577,14 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           {tab === "Saved meals" &&
             trayMeals.map((meal) => {
               const mealNutrition = selectMealNutrition(meal);
+              const mealFoodIds = meal.ingredients.map((ingredient) => ingredient.foodId);
+              const selected = mealFoodIds.some((foodId) => selectedFoodIds.has(foodId));
+              const linkedHover =
+                hover?.mealId === meal.id ||
+                mealFoodIds.some((foodId) => hoveredFoodIds.has(foodId));
               return (
                 <button
-                  className="tray-meal"
+                  className={`tray-meal ${selected ? "linked-selected" : ""} ${linkedHover ? "linked-hover" : ""}`}
                   key={meal.id}
                   onPointerEnter={() =>
                     setHover({
@@ -633,14 +668,9 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           item={editing}
           items={items}
           close={() => setEditingId(null)}
+          commit={savePortion}
           apply={(grams) => {
-            if (grams !== editing.grams) {
-              setPortion(
-                editing.id,
-                grams,
-                portionLabel(nameOfFood(editing.foodId), editing.grams, grams),
-              );
-            }
+            savePortion(grams);
             setEditingId(null);
           }}
           addOneMore={(servingGrams) => {
