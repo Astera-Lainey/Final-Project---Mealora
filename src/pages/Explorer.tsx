@@ -4,7 +4,7 @@ import { MacroBar } from "../components/MacroBar";
 import { MealPlacementDialog } from "../components/MealPlacementDialog";
 import { usePlanStore } from "../store/usePlanStore";
 import { useViewStore } from "../store/useViewStore";
-import { addedMealLabel } from "../planner/labels";
+import { addedLabel, addedMealLabel } from "../planner/labels";
 import { FOOD_CATEGORIES, type Food, type FoodCategory, type Page } from "../types";
 import { searchFoods } from "../data/foods";
 import { Header } from "../components/layout/Header";
@@ -62,6 +62,7 @@ export function Explorer({
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameText, setRenameText] = useState("");
   const [placingMealId, setPlacingMealId] = useState<string | null>(null); // "Add to planner"
+  const [placingFood, setPlacingFood] = useState<Food | null>(null);
   const selected = draft.map((ingredient) => ingredient.foodId); // food ids, in the order picked
   const [detail, setDetail] = useState<Food | null>(null);
   const [justSaved, setJustSaved] = useState(false);
@@ -438,6 +439,9 @@ export function Explorer({
             >
               Add to meal　+
             </button>
+            <button className="pill dark full" onClick={() => setPlacingFood(detail)}>
+              Add to planner　+
+            </button>
           </aside>
         ) : (
           <aside className="creator card" id="meal-creator">
@@ -548,9 +552,11 @@ export function Explorer({
                 ) : (
                   <h3>{meal.name}</h3>
                 )}
-                <p>
-                  <span className="tone-calories">{format(nutrition.kcal)} kcal</span> ·{" "}
-                  <span className="tone-protein">{format(nutrition.protein)} g protein</span>
+                <p className="saved-meal-nutrition">
+                  <span className="tone-calories">{format(nutrition.kcal)} kcal</span>
+                  <span className="tone-protein">P {format(nutrition.protein)} g</span>
+                  <span className="tone-carbs">C {format(nutrition.carbs)} g</span>
+                  <span className="tone-fat">G {format(nutrition.fat)} g</span>
                 </p>
               </div>
               <div className="meal-actions">
@@ -607,6 +613,27 @@ export function Explorer({
             />
           );
         })()}
+      {placingFood && (
+        <MealPlacementDialog
+          mealName={placingFood.name}
+          initialDay={useViewStore.getState().viewedDay}
+          cancel={() => setPlacingFood(null)}
+          confirm={(day, slot) => {
+            usePlanStore
+              .getState()
+              .addItem(
+                day,
+                slot,
+                placingFood.id,
+                placingFood.servingGrams,
+                addedLabel(placingFood.name, day, slot),
+              );
+            useViewStore.getState().setViewedDay(day);
+            setPlacingFood(null);
+            go("planner");
+          }}
+        />
+      )}
       {placingBatch && batchSelection.length > 0 && (
         <MealPlacementDialog
           mealName={`${batchSelection.length} selected food${batchSelection.length === 1 ? "" : "s"}`}

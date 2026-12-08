@@ -1296,6 +1296,12 @@
   font-size: 19px;
   color: var(--color-text-muted);
 }
+.saved-section article .saved-meal-nutrition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 16px;
+}
 .saved-section article button {
   margin-left: auto;
   border: 0;
