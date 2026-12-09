@@ -4,6 +4,7 @@ export type MenuItem = {
   label: string;
   onSelect?: () => void; // a leaf item runs this, then the menu closes
   disabled?: boolean;
+  danger?: boolean; // drawn in the accent text colour (Delete)
   submenu?: MenuItem[]; // an item with a submenu opens it instead (click, hover or ArrowRight)
 };
 
@@ -65,6 +66,7 @@ function Menu({
         <div className="menu-row" key={item.label}>
           <button
             role="menuitem"
+            className={item.danger ? "menu-danger" : undefined}
             data-label={item.label}
             disabled={item.disabled}
             aria-haspopup={item.submenu ? "menu" : undefined}

@@ -3,11 +3,20 @@ import { useCallback, useEffect, useRef } from "react";
 const EDGE_SIZE = 64;
 const MAX_SCROLL_SPEED = 20;
 
-export function edgeScrollDelta(position: number, start: number, end: number): number {
+const CELL_EDGE_SIZE = 20; // planner cells scroll when the pointer is this close to their top/bottom
+const CELL_MAX_SPEED = 8;
+
+export function edgeScrollDelta(
+  position: number,
+  start: number,
+  end: number,
+  edge = EDGE_SIZE,
+  maxSpeed = MAX_SCROLL_SPEED,
+): number {
   const ramp = (distance: number) =>
-    Math.min(MAX_SCROLL_SPEED, Math.max(3, Math.ceil((distance / EDGE_SIZE) * MAX_SCROLL_SPEED)));
-  if (position < start + EDGE_SIZE) return -ramp(start + EDGE_SIZE - position);
-  if (position > end - EDGE_SIZE) return ramp(position - (end - EDGE_SIZE));
+    Math.min(maxSpeed, Math.max(2, Math.ceil((distance / edge) * maxSpeed)));
+  if (position < start + edge) return -ramp(start + edge - position);
+  if (position > end - edge) return ramp(position - (end - edge));
   return 0;
 }
 
@@ -69,10 +78,18 @@ export function usePlannerAutoScroll(autoPanCalendar: (deltaY: number) => boolea
       if (delta) moved = autoPanCalendar(-delta) || moved;
     }
 
-    const scrollable = scrollableAtPoint(point.x, point.y);
+    // A planner cell under the pointer scrolls near its own top/bottom edge (20 px), so items can
+    // be dropped between hidden ones.
+    const cellScroller = document
+      .elementFromPoint(point.x, point.y)
+      ?.closest<HTMLElement>(".cell-scroll");
+    const cellScrolls = !!cellScroller && cellScroller.scrollHeight > cellScroller.clientHeight;
+    const scrollable = cellScrolls ? cellScroller : scrollableAtPoint(point.x, point.y);
     if (scrollable) {
       const box = scrollable.getBoundingClientRect();
-      const delta = edgeScrollDelta(point.y, box.top, box.bottom);
+      const delta = cellScrolls
+        ? edgeScrollDelta(point.y, box.top, box.bottom, CELL_EDGE_SIZE, CELL_MAX_SPEED)
+        : edgeScrollDelta(point.y, box.top, box.bottom);
       if (delta) {
         const before = scrollable.scrollTop;
         scrollable.scrollTop = Math.max(

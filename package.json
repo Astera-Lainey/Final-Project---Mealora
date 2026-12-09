@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "format": "oxfmt",
     "build:foods": "node scripts/build-foods.mjs",
-    "test": "node --experimental-strip-types --test tests/foodDisplay.test.ts tests/usePlanStore.test.ts tests/geometry.test.ts tests/portionResize.test.ts tests/chartBrush.test.ts tests/labels.test.ts tests/useMealsStore.test.ts tests/balance.test.ts tests/foods.test.ts tests/nutrition.test.ts tests/validation.test.ts tests/persistence.test.ts"
+    "test": "node --experimental-strip-types --test tests/foodDisplay.test.ts tests/usePlanStore.test.ts tests/geometry.test.ts tests/portionResize.test.ts tests/labels.test.ts tests/mealNames.test.ts tests/useMealsStore.test.ts tests/balance.test.ts tests/foods.test.ts tests/nutrition.test.ts tests/validation.test.ts tests/persistence.test.ts"
   },
   "dependencies": {
     "react": "^19.0.0",

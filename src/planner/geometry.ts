@@ -37,6 +37,17 @@ export const rectFromPoints = (x1: number, y1: number, x2: number, y2: number): 
 export const rectsIntersect = (a: Rect, b: Rect) =>
   a.left <= b.right && a.right >= b.left && a.top <= b.bottom && a.bottom >= b.top;
 
+// The part of `box` that is inside `clip`, or null when they do not overlap.
+export function clipRect(box: Rect, clip: Rect): Rect | null {
+  const clipped = {
+    left: Math.max(box.left, clip.left),
+    top: Math.max(box.top, clip.top),
+    right: Math.min(box.right, clip.right),
+    bottom: Math.min(box.bottom, clip.bottom),
+  };
+  return clipped.left < clipped.right && clipped.top < clipped.bottom ? clipped : null;
+}
+
 // ---- Lasso: a free-hand polygon. ----
 
 export type Point = { x: number; y: number };

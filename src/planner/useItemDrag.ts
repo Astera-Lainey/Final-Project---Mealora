@@ -25,8 +25,8 @@ export function cellAt(x: number, y: number) {
 }
 
 // Where in a cell the dragged items would be inserted: the number of the cell's OTHER items that
-// sit above the pointer. The dragged items themselves are left out of the count, and so are items
-// a compact summary hides: if the pointer is below every visible row, the drop goes to the end.
+// sit above the pointer (cards scrolled out of view count by where they are). The dragged items
+// themselves are left out of the count: if the pointer is below every card, the drop goes to the end.
 export function insertionIndex(cell: { day: Day; slot: Slot; key: string }, y: number, ids: string[]) {
   const drawn = [
     ...document.querySelectorAll<HTMLElement>(`[data-cell="${cell.key}"] [data-item-id]`),
@@ -78,6 +78,7 @@ export function useItemDrag({
     ids: string[];
   } | null>(null);
   const justDragged = useRef(false); // the click that follows a drag must not select anything
+  const last = useRef({ x: 0, y: 0, copy: false }); // the latest pointer state, for scroll refreshes
 
   const finish = (wasDrag: boolean) => {
     autoScroll.stop();
@@ -103,6 +104,16 @@ export function useItemDrag({
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
+  }, []);
+
+  // A cell scrolling during a drag (auto-scroll or the wheel) moves the cards under the pointer.
+  useEffect(() => {
+    const onScroll = () => {
+      const g = gesture.current;
+      if (g && g.active && !g.cancelled) refreshView(g.ids);
+    };
+    document.addEventListener("scroll", onScroll, true); // scroll doesn't bubble: use capture
+    return () => document.removeEventListener("scroll", onScroll, true);
   }, []);
 
   const onPointerDown = (e: PointerEvent<HTMLElement>, item: PlannedItem) => {
@@ -131,14 +142,22 @@ export function useItemDrag({
       setDraggedIds(g.ids);
     }
     autoScroll.update(e.clientX, e.clientY);
-    const cell = cellAt(e.clientX, e.clientY);
+    last.current = { x: e.clientX, y: e.clientY, copy: e.altKey };
+    refreshView(g.ids);
+  };
+
+  // Where the pointer is now: the target cell and the insertion line. Also called when a cell
+  // scrolls under a still pointer, so the line follows the content.
+  const refreshView = (ids: string[]) => {
+    const { x, y, copy } = last.current;
+    const cell = cellAt(x, y);
     setView({
-      x: e.clientX,
-      y: e.clientY,
-      count: g.ids.length,
-      copy: e.altKey,
+      x,
+      y,
+      count: ids.length,
+      copy,
       cellKey: cell?.key ?? null,
-      index: cell ? insertionIndex(cell, e.clientY, g.ids) : null,
+      index: cell ? insertionIndex(cell, y, ids) : null,
     });
   };
 

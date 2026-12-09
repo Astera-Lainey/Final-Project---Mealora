@@ -1,13 +1,11 @@
 import {
   Fragment,
-  useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
   type MouseEvent,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
   FOOD_CATEGORIES,
@@ -18,14 +16,13 @@ import {
   type Slot,
 } from "../types";
 import { foods, searchFoods } from "../data/foods";
-import { Header } from "../components/layout/Header";
-import { Macro } from "../components/Macro";
 import { FoodCard } from "../components/FoodCard";
-import { FoodImage } from "../components/FoodImage";
 import { MealIcon } from "../components/MealIcon";
 import { MacroBar } from "../components/MacroBar";
-import { CellSummary } from "../components/CellSummary";
-import { dominantTone } from "../foodDisplay";
+import { Progress } from "../components/Progress";
+import { PlannerCell } from "../components/PlannerCell";
+import { displayName, dominantTone } from "../foodDisplay";
+import { scrollItemIntoCell } from "../planner/scrollIntoCell";
 import { PortionEditor } from "./PortionEditor";
 import { usePlanStore } from "../store/usePlanStore";
 import { useMealsStore } from "../store/useMealsStore";
@@ -41,9 +38,9 @@ import {
   selectItemNutrition,
   selectMealNutrition,
   selectNutritionGoalStatus,
-  selectSlotNutrition,
   slots,
   today,
+  totals,
 } from "../nutrition";
 import { useTargets } from "../store/useTargets";
 import { usePanZoom } from "../planner/usePanZoom";
@@ -63,27 +60,16 @@ import { isTypingTarget } from "../planner/keys";
 import { nameOfFood, namesOf } from "../planner/describe";
 import { addedOneMoreLabel, portionLabel, removedLabel } from "../planner/labels";
 import { HistoryPanel } from "../components/HistoryPanel";
-import { ContextMenu } from "../components/ContextMenu";
 import { BalanceBanner } from "../components/BalanceBanner";
-import { PlannerTiles } from "../components/PlannerTiles";
 
 // The dataset has thousands of foods, so only the first matches are drawn.
 const TRAY_LIMIT = 30;
 
-// From this many items, a planner cell shows a compact summary instead of one card per item.
-const COMPACT_FROM = 3;
-
-const isDetailTileTarget = (target: EventTarget | null) =>
-  target instanceof Element && target.closest(".detail-tile") !== null;
-
 export function Planner({ go }: { go: (p: Page) => void }) {
   const [tab, setTab] = useState<"All foods" | FoodCategory | "Saved meals">("All foods");
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [expandedCells, setExpandedCells] = useState<string[]>([]); // cells showing every row
   const [shortcutsOpen, setShortcutsOpen] = useState(false); // the "?" list
   const [historyOpen, setHistoryOpen] = useState(false); // the History panel
-  const [moreAt, setMoreAt] = useState<{ x: number; y: number } | null>(null); // the "⋯" menu
-  const closeMore = useCallback(() => setMoreAt(null), []);
   const [search, setSearch] = useState(""); // filters whichever tray tab is open
   const searchBox = useRef<HTMLInputElement>(null);
   const viewedDay = useViewStore((s) => s.viewedDay); // the day shown in the side panel
@@ -197,6 +183,23 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     };
   }, [undo, redo, removeItems, clear, setHover, panZoom.reset, menu.copySelection, menu.paste]);
 
+  // Items that were just selected, dropped, pasted or duplicated are scrolled into view inside
+  // their cell. An item counts as "arrived" when it is new, or when it sits in another cell.
+  const seen = useRef<{ selected: Set<string>; cells: Map<string, string> } | null>(null);
+  useEffect(() => {
+    const cells = new Map(items.map((item) => [item.id, `${item.day}-${item.slot}`]));
+    const previous = seen.current;
+    seen.current = { selected: new Set(selectedIds), cells };
+    if (!previous) return; // first render: nothing has arrived yet
+    const arrived = [
+      ...selectedIds.filter((id) => !previous.selected.has(id)),
+      ...items
+        .filter((item) => previous.cells.get(item.id) !== cells.get(item.id))
+        .map((item) => item.id),
+    ];
+    arrived.forEach(scrollItemIntoCell);
+  }, [items, selectedIds]);
+
   const dayTotals = selectDayNutrition(displayedItems, viewedDay);
   const viewedName = days.find((d) => d.id === viewedDay)?.name.toUpperCase();
   const targets = useTargets();
@@ -235,10 +238,9 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       "aria-pressed": isSelected,
       ...itemDrag.handlersFor(item), // our own pointer drag: pointerdown/move/up/cancel
       onPointerEnter: () => setHover({ itemId: item.id, foodId: item.foodId, day: item.day }),
-      onPointerLeave: (event: ReactPointerEvent<HTMLElement>) => {
+      onPointerLeave: () => {
         if (
-          useSelectionStore.getState().hover?.itemId === item.id &&
-          !isDetailTileTarget(event.relatedTarget)
+          useSelectionStore.getState().hover?.itemId === item.id
         ) {
           setHover(null);
         }
@@ -270,7 +272,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         aria-valuenow={grams}
         aria-valuetext={`${grams} grams`}
         aria-orientation="vertical"
-        title="Drag up to increase or down to decrease; use arrow keys for 10 g steps"
+        title="Drag up for more, down for less; arrow keys change it by 10 g"
         onPointerDown={(event) => portionResize.begin(event, item, name)}
         onPointerMove={portionResize.move}
         onPointerUp={portionResize.end}
@@ -291,16 +293,9 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             portionResize.adjust(item, name, next);
           }
         }}
-      >
-        <span aria-hidden="true">↕</span>
-      </div>
+      />
     );
   };
-
-  const toggleExpanded = (cellKey: string) =>
-    setExpandedCells((keys) =>
-      keys.includes(cellKey) ? keys.filter((key) => key !== cellKey) : [...keys, cellKey],
-    );
 
   const cell = (day: Day, slot: Slot) => {
     // Items whose food is unknown are left out, so their cell still shows the "+".
@@ -308,152 +303,142 @@ export function Planner({ go }: { go: (p: Page) => void }) {
       (item) => item.day === day && item.slot === slot && findFood(item.foodId),
     );
     const cellKey = `${day}-${slot}`;
-    // While items are dragged over this cell: the id of the item the insertion line goes before,
+    const itemTarget = itemDrag.view?.cellKey === cellKey; // planned items are over this cell
+    const trayTarget = paletteDrag.view?.cellKey === cellKey; // a tray food or meal is over it
+    // While something is dragged over this cell: the id of the item the insertion line goes before,
     // or "end". The dragged items themselves don't count, because they are leaving their place.
     let insertBefore: string | null = null;
-    if (itemDrag.view?.cellKey === cellKey && itemDrag.view.index !== null) {
+    if (itemTarget && itemDrag.view && itemDrag.view.index !== null) {
       const others = here.filter((item) => !itemDrag.draggedIds.includes(item.id));
       insertBefore = itemDrag.view.index < others.length ? others[itemDrag.view.index].id : "end";
+    } else if (trayTarget) {
+      insertBefore = "end"; // tray foods are added at the end of the cell
     }
+    const isEmpty = here.length === 0;
     return (
-      <div
-        className={`cell ${
-          itemDrag.view?.cellKey === cellKey || paletteDrag.view?.cellKey === cellKey
-            ? "drop-target"
-            : ""
-        }`}
+      <PlannerCell
         key={day}
-        data-cell={cellKey}
-        data-hovered-day={
+        cellKey={cellKey}
+        className={`${isEmpty ? "is-empty" : ""} ${itemTarget || trayTarget ? "drop-target" : ""}`}
+        hoveredDay={
           hover?.day === day &&
           !hover.itemId &&
           !hover.foodId &&
           !hover.foodIds?.length &&
           !hover.mealId
-            ? true
-            : undefined
         }
       >
-        {here.length === 0 && <span className="empty">+</span>}
-        {here.length >= COMPACT_FROM ? (
-          <CellSummary
-            items={here}
-            nutrition={selectSlotNutrition(displayedItems, day, slot)}
-            expanded={expandedCells.includes(cellKey)}
-            onToggleExpanded={() => toggleExpanded(cellKey)}
-            itemProps={itemProps}
-            renderPortionHandle={portionHandle}
-            insertBefore={insertBefore}
-          />
-        ) : (
-          <>
-            {here.map((item) => {
-              const food = findFood(item.foodId);
-              if (!food) return null;
-              return (
-                <Fragment key={item.id}>
-                  {insertBefore === item.id && <div className="insert-line" />}
-                  <div
-                    className={`planned-item-wrap ${portionResize.preview?.itemId === item.id ? "is-resizing" : ""}`}
-                  >
-                    <button {...itemProps(item, `planned tint-${dominantTone(food)}`)}>
-                      {here.length === 1 && slot !== "snack" && <FoodImage food={food} size={40} />}
-                      <b>{foodLabel(food, item.grams)}</b>
-                      {/* Two lines, because a day column is too narrow for both values side by side. */}
-                      <small>{item.grams} g</small>
-                      <small className="tone-calories">{`${format(selectItemNutrition(item).kcal)} kcal`}</small>
-                      <MacroBar food={food} />
-                    </button>
-                    {portionHandle(item, food.name)}
-                  </div>
-                </Fragment>
-              );
-            })}
-            {insertBefore === "end" && <div className="insert-line" />}
-          </>
-        )}
-      </div>
+        {isEmpty &&
+          (itemTarget && itemDrag.view ? (
+            <span className="drop-hint">
+              {itemDrag.view.count === 1 ? "Drop 1 item here" : `Drop ${itemDrag.view.count} items here`}
+              <small>Alt to copy</small>
+            </span>
+          ) : trayTarget ? (
+            <span className="drop-hint">Drop here</span>
+          ) : (
+            <span className="empty">+</span>
+          ))}
+        {here.map((item) => {
+          const food = findFood(item.foodId);
+          if (!food) return null;
+          const isResizing = portionResize.preview?.itemId === item.id;
+          return (
+            <Fragment key={item.id}>
+              {insertBefore === item.id && <div className="insert-line" />}
+              <div className={`planned-item-wrap ${isResizing ? "is-resizing" : ""}`}>
+                <button
+                  {...itemProps(item, `planned tint-${dominantTone(food)}`)}
+                  title={foodLabel(food, item.grams)}
+                >
+                  <b>{displayName(food.name).title}</b>
+                  <small>{`${item.grams} g · ${format(selectItemNutrition(item).kcal)} kcal`}</small>
+                  <MacroBar food={food} />
+                </button>
+                {(selectedIds.includes(item.id) || isResizing) && portionHandle(item, food.name)}
+              </div>
+            </Fragment>
+          );
+        })}
+        {insertBefore === "end" && !isEmpty && <div className="insert-line" />}
+      </PlannerCell>
     );
   };
 
   return (
     <>
-      <Header
-        eyebrow="YOUR WEEKLY PLANNER"
-        title="A little planning. A lot of good."
-        subtitle="Your week, thoughtfully put together."
-      />
       <section className="planner-toolbar">
         <h2>Your week</h2>
-        <div className="toolbar-right">
-          {/* Undo and redo, as small icon buttons, just before the view bar. */}
-          <div className="toolbar-pill light">
-            <button disabled={!canUndo} onClick={undo} aria-label="Undo" title="Undo (Ctrl+Z)">
-              ↶
-            </button>
-            <button disabled={!canRedo} onClick={redo} aria-label="Redo" title="Redo (Ctrl+Y)">
-              ↷
-            </button>
-          </div>
-          {/* The view bar: selection tool, reset view, zoom. These only change how the grid is
-            drawn, never the plan. "More" holds the less used commands. */}
-          <div className="toolbar-pill dark" role="toolbar" aria-label="View">
+        {/* One container: history, selection tool, view, help. The view buttons only change how
+          the grid is drawn, never the plan. */}
+        <div className="toolbar-box" role="toolbar" aria-label="Planner tools">
+          <button disabled={!canUndo} onClick={undo} aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)">
+            ↶ Undo
+          </button>
+          <button disabled={!canRedo} onClick={redo} aria-label="Redo (Ctrl+Y)" title="Redo (Ctrl+Y)">
+            ↷ Redo
+          </button>
+          <button
+            aria-pressed={historyOpen}
+            onClick={() => setHistoryOpen((open) => !open)}
+            aria-label={historyOpen ? "Hide history" : "Show history"}
+            title={historyOpen ? "Hide history" : "Show history"}
+          >
+            History
+          </button>
+          <i className="toolbar-sep" aria-hidden="true" />
+          <span className="toolbar-label">Select</span>
+          <div className="segmented" role="group" aria-label="Selection tool">
             <button
-              className="tool-button"
-              onClick={() => setTool(tool === "rectangle" ? "lasso" : "rectangle")}
-              aria-label={`Selection tool: ${tool}. Press to switch.`}
-              title={`${tool === "rectangle" ? "Rectangle" : "Lasso"} selection (R / L)`}
+              aria-pressed={tool === "rectangle"}
+              onClick={() => setTool("rectangle")}
+              aria-label="Rectangle selection (R)"
+              title="Rectangle selection (R)"
             >
-              {tool === "rectangle" ? "▭" : "◯"}
-            </button>
-            <button onClick={panZoom.reset} aria-label="Reset view" title="Reset view (0)">
-              ⟲
-            </button>
-            <button onClick={panZoom.zoomOut} disabled={!panZoom.canZoomOut} aria-label="Zoom out">
-              −
-            </button>
-            <span className="zoom-label" aria-live="polite">
-              {Math.round(panZoom.view.zoom * 100)}%
-            </span>
-            <button onClick={panZoom.zoomIn} disabled={!panZoom.canZoomIn} aria-label="Zoom in">
-              +
+              Rectangle
             </button>
             <button
-              onClick={(e) => {
-                const box = e.currentTarget.getBoundingClientRect();
-                setMoreAt({ x: box.right, y: box.bottom + 6 });
-              }}
-              aria-label="More"
-              aria-haspopup="menu"
-              title="More"
+              aria-pressed={tool === "lasso"}
+              onClick={() => setTool("lasso")}
+              aria-label="Lasso selection (L)"
+              title="Lasso selection (L)"
             >
-              ⋯
+              Lasso
             </button>
           </div>
+          <i className="toolbar-sep" aria-hidden="true" />
+          <button
+            onClick={panZoom.zoomOut}
+            disabled={!panZoom.canZoomOut}
+            aria-label="Zoom out"
+            title="Zoom out"
+          >
+            −
+          </button>
+          <span className="zoom-label" aria-live="polite">
+            {Math.round(panZoom.view.zoom * 100)}%
+          </span>
+          <button
+            onClick={panZoom.zoomIn}
+            disabled={!panZoom.canZoomIn}
+            aria-label="Zoom in"
+            title="Zoom in"
+          >
+            +
+          </button>
+          <button onClick={panZoom.reset} aria-label="Reset view (0)" title="Reset view (0)">
+            Reset view
+          </button>
+          <i className="toolbar-sep" aria-hidden="true" />
+          <button
+            onClick={() => setShortcutsOpen(true)}
+            aria-label="Keyboard shortcuts (?)"
+            title="Keyboard shortcuts (?)"
+          >
+            ?
+          </button>
         </div>
       </section>
-      {moreAt && (
-        <ContextMenu
-          x={moreAt.x}
-          y={moreAt.y}
-          close={closeMore}
-          items={[
-            {
-              label: historyOpen ? "Hide history" : "Show history",
-              onSelect: () => setHistoryOpen((open) => !open),
-            },
-            { label: "Keyboard shortcuts (?)", onSelect: () => setShortcutsOpen(true) },
-            {
-              label: `${tool === "rectangle" ? "✓ " : ""}Rectangle selection (R)`,
-              onSelect: () => setTool("rectangle"),
-            },
-            {
-              label: `${tool === "lasso" ? "✓ " : ""}Lasso selection (L)`,
-              onSelect: () => setTool("lasso"),
-            },
-          ]}
-        />
-      )}
       <BalanceBanner />
       <section className="planner-layout">
         <div className="calendar card">
@@ -481,7 +466,12 @@ export function Planner({ go }: { go: (p: Page) => void }) {
             >
               <div className="calendar-grid header-row">
                 <span />
-                {days.map((day) => (
+                {days.map((day) => {
+                  const dayItems = displayedItems.filter(
+                    (item) => item.day === day.id && findFood(item.foodId),
+                  );
+                  const dayKcal = totals(dayItems).kcal;
+                  return (
                   <button
                     className={`${day.id === today ? "active-day" : ""} ${day.id === viewedDay ? "viewed-day" : ""} ${hover?.day === day.id ? "linked-hover" : ""}`}
                     aria-pressed={day.id === viewedDay}
@@ -493,19 +483,23 @@ export function Planner({ go }: { go: (p: Page) => void }) {
                       );
                     }}
                     onPointerEnter={() => setHover({ day: day.id })}
-                    onPointerLeave={(event) => {
+                    onPointerLeave={() => {
                       if (
-                        useSelectionStore.getState().hover?.day === day.id &&
-                        !isDetailTileTarget(event.relatedTarget)
+                        useSelectionStore.getState().hover?.day === day.id
                       ) {
                         setHover(null);
                       }
                     }}
                     key={day.id}
                   >
-                    {day.id.toUpperCase()}
+                    <strong className="day-name">{day.name}</strong>
+                    {dayItems.length > 0 && (
+                      <small className="day-kcal">{`${format(dayKcal)} kcal`}</small>
+                    )}
+                    {targets && <Progress value={percent(dayKcal, targets.kcal)} />}
                   </button>
-                ))}
+                  );
+                })}
               </div>
               {slots.map((slot) => (
                 <div
@@ -565,22 +559,26 @@ export function Planner({ go }: { go: (p: Page) => void }) {
                 <b>{format(dayTotals.kcal)}</b>
                 <span>{targets ? `of ${format(targets.kcal)} kcal` : "kcal planned"}</span>
               </div>
-              {(
-                [
-                  ["Protein", "protein"],
-                  ["Carbs", "carbs"],
-                  ["Fat", "fat"],
-                ] as const
-              ).map(([label, key]) => (
-                <Macro
-                  key={key}
-                  name={label}
-                  value={`${format(dayTotals[key])}${targets ? ` / ${targets[key]}` : ""} g`}
-                  note=""
-                  progress={percent(dayTotals[key], targets?.[key])}
-                  color={key}
-                />
-              ))}
+              <div className="day-macros">
+                {(
+                  [
+                    ["Protein", "protein"],
+                    ["Carbs", "carbs"],
+                    ["Fat", "fat"],
+                  ] as const
+                ).map(([label, key]) => (
+                  <div className="day-macro" key={key}>
+                    <div className="day-macro-head">
+                      <span className={`dot dot-${key}`}>{label}</span>
+                      <span className="day-macro-value">
+                        <b>{format(dayTotals[key])}</b>
+                        {targets ? ` / ${targets[key]}` : ""} g
+                      </span>
+                    </div>
+                    <Progress value={percent(dayTotals[key], targets?.[key])} color={key} />
+                  </div>
+                ))}
+              </div>
               <div className="remaining">
                 {!targets
                   ? "Complete your setup to see your daily target."
@@ -592,17 +590,10 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           )}
         </aside>
       </section>
-      <PlannerTiles items={displayedItems} />
       {historyOpen && <HistoryPanel close={() => setHistoryOpen(false)} />}
       <section className="food-tray card">
         <div className="tray-title">
           <h2>A little of what you love</h2>
-          <p>
-            Drag foods or saved meals into your week. Click an item to select it, double-click to
-            edit. Drag on empty space to select several with a rectangle (R) or a lasso (L): hold
-            Shift to add, Alt to remove, Ctrl to invert. Space+drag pans, Ctrl+wheel zooms.
-            Right-click for more, and press ? for every shortcut.
-          </p>
         </div>
         <div className="tray-actions">
           <input
@@ -622,7 +613,6 @@ export function Planner({ go }: { go: (p: Page) => void }) {
               {categoryTab}
             </button>
           ))}
-          <button onClick={() => go("explorer")}>View all foods →</button>
         </div>
         <div className="tray-list">
           {tab !== "Saved meals" &&
@@ -639,10 +629,9 @@ export function Planner({ go }: { go: (p: Page) => void }) {
                   select(matchingIds, "replace");
                 }}
                 onPointerEnter={() => setHover({ foodId: food.id })}
-                onPointerLeave={(event) => {
+                onPointerLeave={() => {
                   if (
-                    useSelectionStore.getState().hover?.foodId === food.id &&
-                    !isDetailTileTarget(event.relatedTarget)
+                    useSelectionStore.getState().hover?.foodId === food.id
                   ) {
                     setHover(null);
                   }
@@ -682,10 +671,9 @@ export function Planner({ go }: { go: (p: Page) => void }) {
                       foodIds: meal.ingredients.map((ingredient) => ingredient.foodId),
                     })
                   }
-                  onPointerLeave={(event) => {
+                  onPointerLeave={() => {
                     if (
-                      useSelectionStore.getState().hover?.mealId === meal.id &&
-                      !isDetailTileTarget(event.relatedTarget)
+                      useSelectionStore.getState().hover?.mealId === meal.id
                     ) {
                       setHover(null);
                     }
@@ -752,17 +740,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           </small>
         </div>
       )}
-      {portionResize.preview && (
-        <div
-          className="drag-ghost portion-resize-ghost"
-          style={{
-            left: portionResize.preview.x + 14,
-            top: portionResize.preview.y + 14,
-          }}
-        >
-          Preview: {format(portionResize.preview.grams)} g
-        </div>
-      )}
+      {portionResize.preview && <PortionTooltip preview={portionResize.preview} items={items} />}
       {editing && (
         <PortionEditor
           key={editing.id}
@@ -791,5 +769,32 @@ export function Planner({ go }: { go: (p: Page) => void }) {
         />
       )}
     </>
+  );
+}
+
+// "+50 g" in a small dark bubble just below the card being resized. It is fixed to the screen
+// (not inside the cell), so the cell's scrolling can never clip it.
+function PortionTooltip({
+  preview,
+  items,
+}: {
+  preview: { itemId: string; grams: number };
+  items: PlannedItem[];
+}) {
+  const card = document.querySelector<HTMLElement>(
+    `[data-item-id="${CSS.escape(preview.itemId)}"]`,
+  );
+  const original = items.find((item) => item.id === preview.itemId);
+  if (!card || !original) return null;
+  const box = card.getBoundingClientRect();
+  const change = preview.grams - original.grams;
+  return (
+    <div
+      className="portion-tooltip"
+      role="status"
+      style={{ left: box.left + box.width / 2, top: box.bottom + 6 }}
+    >
+      {change === 0 ? "No change" : `${change > 0 ? "+" : "−"}${Math.abs(change)} g`}
+    </div>
   );
 }

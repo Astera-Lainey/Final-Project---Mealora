@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
+  clipRect,
   combineSelection,
   itemInSelectionArea,
   modeFromEvent,
@@ -77,8 +78,10 @@ export function useSelectionGesture(
     const hits: string[] = [];
     const rect = rectFromPoints(g.startX, g.startY, x, y);
     viewportRef.current?.querySelectorAll<HTMLElement>("[data-item-id]").forEach((el) => {
-      const box = el.getBoundingClientRect();
-      if (itemInSelectionArea(box, g.tool, rect, g.path)) hits.push(el.dataset.itemId!);
+      // Only the VISIBLE part of a card counts: a card scrolled out of its cell is not selectable.
+      const cellBox = el.closest("[data-cell]")?.getBoundingClientRect();
+      const box = cellBox ? clipRect(el.getBoundingClientRect(), cellBox) : el.getBoundingClientRect();
+      if (box && itemInSelectionArea(box, g.tool, rect, g.path)) hits.push(el.dataset.itemId!);
     });
     return hits;
   };
@@ -86,7 +89,12 @@ export function useSelectionGesture(
   const begin = (e: PointerEvent<HTMLElement>): boolean => {
     if (e.button !== 0) return false;
     // Only EMPTY space starts it: buttons (items, day names, "+N more") keep their own behaviour.
-    if ((e.target as HTMLElement).closest("button, [data-item-id]")) return false;
+    const target = e.target as HTMLElement;
+    if (target.closest("button, [data-item-id]")) return false;
+    // A press on a cell's scrollbar drags the scrollbar, it doesn't start a selection.
+    if (target.classList.contains("cell-scroll") && e.nativeEvent.offsetX >= target.clientWidth) {
+      return false;
+    }
     e.currentTarget.setPointerCapture(e.pointerId);
     gesture.current = {
       pointerId: e.pointerId,

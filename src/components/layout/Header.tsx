@@ -3,16 +3,16 @@ export function Header({
   title,
   subtitle,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
-  subtitle: string;
+  subtitle?: string;
 }) {
   return (
     <header className="page-header">
       <div>
-        <p className="eyebrow">{eyebrow}</p>
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1>{title}</h1>
-        <p className="subtitle">{subtitle}</p>
+        {subtitle && <p className="subtitle">{subtitle}</p>}
       </div>
     </header>
   );

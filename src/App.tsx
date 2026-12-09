@@ -40,7 +40,6 @@ export default function App() {
           {page === "statistics" && <Statistics go={go} />}
           {(page === "profile" || page === "goals") && (
             <Profile
-              focusGoals={page === "goals"}
               openSetup={() => setSetupOpen(true)}
               onSaved={() => notify("Your changes have been saved.")}
             />

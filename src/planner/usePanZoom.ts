@@ -40,6 +40,14 @@ export function usePanZoom() {
       if (!e.ctrlKey && !e.metaKey) {
         // A plain wheel (or a trackpad swipe) slides the zoomed grid. Shift + wheel slides sideways.
         // When the grid is not zoomed in, or is already at its edge, the page scrolls as usual.
+        // A plain wheel over a cell that can still scroll scrolls that cell (and stops there:
+        // the cell has overscroll-behavior: contain).
+        const cell = (e.target as Element).closest<HTMLElement>(".cell-scroll");
+        if (cell && !e.shiftKey && cell.scrollHeight > cell.clientHeight) {
+          const atTop = cell.scrollTop <= 0;
+          const atEnd = cell.scrollTop + cell.clientHeight >= cell.scrollHeight - 1;
+          if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atEnd)) return; // native scrolling
+        }
         const v = viewRef.current;
         if (v.zoom <= 1) return;
         const lines = e.deltaMode === 1 ? 16 : 1; // some mice report lines, not pixels

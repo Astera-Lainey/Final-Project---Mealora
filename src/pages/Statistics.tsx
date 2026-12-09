@@ -1,383 +1,296 @@
 import { useState } from "react";
 import type { Page } from "../types";
-import { Header } from "../components/layout/Header";
+import { Progress, type Tone } from "../components/Progress";
 import { usePlanStore } from "../store/usePlanStore";
+import { useViewStore } from "../store/useViewStore";
+import { useTargets } from "../store/useTargets";
 import {
   calcMacroShares,
   countMeals,
   days,
-  findFood,
-  foodLabel,
   format,
-  goalStatusLabel,
-  selectItemNutrition,
+  percent,
   selectDayNutrition,
-  selectNutritionGoalStatus,
+  selectScaledTargets,
   selectSlotNutrition,
   selectWeekNutrition,
-  selectScaledTargets,
   slots,
-  today,
 } from "../nutrition";
-import { useTargets } from "../store/useTargets";
-import type { Day, NutritionTotals, PlannedItem } from "../types";
 
-const signed = (value: number) => `${value > 0 ? "+" : ""}${format(value)}`;
+type Period = "Week" | "Day";
+const MACROS: { key: "protein" | "carbs" | "fat"; label: string; tone: Tone }[] = [
+  { key: "protein", label: "Protein", tone: "protein" },
+  { key: "carbs", label: "Carbs", tone: "carbs" },
+  { key: "fat", label: "Fat", tone: "fat" },
+];
+const BAR_HEIGHT = 180; // the tallest bar, in px
 
-function NutritionSummary({
-  title,
-  nutrition,
-  target,
-}: {
-  title: string;
-  nutrition: NutritionTotals;
-  target?: NutritionTotals;
-}) {
-  const shares = calcMacroShares(nutrition);
-  const status = target ? selectNutritionGoalStatus(nutrition, target) : null;
-  return (
-    <article className="nutrition-summary card">
-      <h2>{title}</h2>
-      <b className="summary-kcal tone-calories" data-goal-status={status?.kcal}>
-        {format(nutrition.kcal)} kcal
-      </b>
-      {status && (
-        <small className={`goal-status ${status.kcal}`}>
-          Calories {goalStatusLabel(status.kcal)}
-        </small>
-      )}
-      <div className="summary-macros">
-        {(
-          [
-            ["protein", "Protein"],
-            ["carbs", "Carbs"],
-            ["fat", "Fat"],
-          ] as const
-        ).map(([key, label]) => (
-          <div className={`summary-macro ${key}`} key={key}>
-            <span>{label}</span>
-            <b>{format(nutrition[key])} g</b>
-            <small>
-              {Math.round(shares[key])}% of macro energy
-              {status ? ` · ${goalStatusLabel(status[key])}` : ""}
-            </small>
-          </div>
-        ))}
-      </div>
-    </article>
-  );
+// Whole percentages that add up to exactly 100 (the largest remainders get the leftover points),
+// so the donut and its legend never show 99% or 101%.
+function wholePercents(shares: { protein: number; carbs: number; fat: number }) {
+  const keys = ["protein", "carbs", "fat"] as const;
+  const total = keys.reduce((sum, key) => sum + shares[key], 0);
+  if (total <= 0) return { protein: 0, carbs: 0, fat: 0 };
+  const exact = keys.map((key) => (shares[key] / total) * 100);
+  const result = exact.map(Math.floor);
+  let left = 100 - result.reduce((sum, n) => sum + n, 0);
+  exact
+    .map((value, i) => ({ i, rest: value - Math.floor(value) }))
+    .sort((a, b) => b.rest - a.rest)
+    .forEach(({ i }) => {
+      if (left > 0) {
+        result[i] += 1;
+        left -= 1;
+      }
+    });
+  return { protein: result[0], carbs: result[1], fat: result[2] };
 }
 
-function PlannedFoodRow({ item }: { item: PlannedItem }) {
-  const food = findFood(item.foodId);
-  if (!food) return null;
-  const nutrition = selectItemNutrition(item);
+function EmptyState({ go }: { go: (p: Page) => void }) {
   return (
-    <li>
-      <span className="planned-food-name">{foodLabel(food, item.grams)}</span>
-      <span>{format(item.grams)} g</span>
-      <span className="tone-calories">{format(nutrition.kcal)} kcal</span>
-      <span className="planned-food-macros">
-        P {format(nutrition.protein)} · C {format(nutrition.carbs)} · F {format(nutrition.fat)} g
-      </span>
-    </li>
+    <div className="card stats-empty">
+      <p>Nothing planned yet. Add meals in the Weekly Planner.</p>
+      <button className="pill orange-bg" onClick={() => go("planner")}>
+        Open the Weekly Planner →
+      </button>
+    </div>
   );
 }
 
 export function Statistics({ go }: { go: (p: Page) => void }) {
-  const [period, setPeriod] = useState<"Weekly" | "Daily">("Weekly");
-  const [metric, setMetric] = useState<"Calories" | "Macros">("Calories");
-  const [selectedDay, setSelectedDay] = useState<Day>(today);
+  const [period, setPeriod] = useState<Period>("Week");
+  // The inspected day is the planner's viewed day, so both pages always show the same one.
+  const selectedDay = useViewStore((s) => s.viewedDay);
+  const setSelectedDay = useViewStore.getState().setViewedDay;
   const items = usePlanStore((s) => s.items);
+  const targets = useTargets();
 
   const daily = days.map((day) => selectDayNutrition(items, day.id));
   const week = selectWeekNutrition(items);
-  const average = week.kcal / days.length;
-  const targets = useTargets();
+  // The average counts only days that have food, so empty days don't drag it down.
+  const plannedDays = daily.filter((d) => d.kcal > 0).length;
+  const average = plannedDays ? week.kcal / plannedDays : 0;
   const weeklyTargets = targets ? selectScaledTargets(targets, days.length) : null;
   const weeklyTarget = weeklyTargets?.kcal;
-  const selectedItems = items.filter((item) => item.day === selectedDay);
+
   const selectedTotals = selectDayNutrition(items, selectedDay);
   const selectedDayName = days.find((day) => day.id === selectedDay)?.name ?? selectedDay;
+  const dayIsEmpty = !items.some((item) => item.day === selectedDay);
 
-  const selectedDayIsEmpty = selectedTotals.kcal === 0 && selectedItems.length === 0;
-
-  const bars =
-    period === "Weekly"
-      ? days.map((day, i) => ({ label: day.id as string, ...daily[i] }))
-      : [
-          ...slots.map((slot) => ({
-            label: slot.label,
-            ...selectSlotNutrition(items, selectedDay, slot.id),
-          })),
-          { label: "Total", ...selectedTotals },
-        ];
-  const values = bars.map((bar) =>
-    Math.round(metric === "Calories" ? bar.kcal : bar.protein + bar.carbs + bar.fat),
-  );
-  const target = !targets
-    ? 0
-    : metric === "Calories"
-      ? targets.kcal
-      : targets.protein + targets.carbs + targets.fat;
+  // ---- Week ----
+  const values = daily.map((d) => Math.round(d.kcal));
+  const target = targets?.kcal ?? 0;
   const tallest = Math.max(1, target, ...values); // at least 1, to avoid dividing by zero
+  const weekShares = wholePercents(calcMacroShares(week));
+  const hasWeekEnergy = weekShares.protein + weekShares.carbs + weekShares.fat > 0;
 
-  const selectedShares = calcMacroShares(selectedTotals);
-  const protein = Math.round(selectedShares.protein);
-  const carbs = Math.round(selectedShares.carbs);
-  const fat = Math.round(selectedShares.fat);
-  const hasMacroEnergy =
-    selectedShares.protein + selectedShares.carbs + selectedShares.fat > 0;
+  // ---- Day ----
+  const left = targets ? targets.kcal - selectedTotals.kcal : 0;
+  const slotNutrition = slots.map((slot) => ({
+    slot,
+    nutrition: selectSlotNutrition(items, selectedDay, slot.id),
+  }));
+  const biggestSlot = Math.max(1, ...slotNutrition.map(({ nutrition }) => nutrition.kcal));
 
   return (
     <>
-      <Header
-        eyebrow="YOUR NUTRITION, IN FOCUS"
-        title="Small steps. Real progress."
-        subtitle="A clearer picture of how you nourish yourself."
-      />
-      <section className="stats-toolbar">
-        <h2>Your week</h2>
-        <div>
-          <button
-            className={metric === "Calories" ? "active" : ""}
-            onClick={() => setMetric("Calories")}
-          >
-            Calories
-          </button>
-          <button
-            className={metric === "Macros" ? "active" : ""}
-            onClick={() => setMetric("Macros")}
-          >
-            Macros
-          </button>
-        </div>
-        <div>
-          <button
-            className={period === "Weekly" ? "active" : ""}
-            onClick={() => setPeriod("Weekly")}
-          >
-            Weekly
-          </button>
-          <button className={period === "Daily" ? "active" : ""} onClick={() => setPeriod("Daily")}>
-            Daily
-          </button>
-        </div>
-      </section>
-      <section className="day-selector" aria-label="Select a day to inspect">
-        <h2>Inspect a day</h2>
-        <div>
-          {days.map((day, index) => (
+      <header className="page-header stats-header">
+        <h1>Statistics</h1>
+        <div className="period-switch" role="group" aria-label="Period">
+          {(["Week", "Day"] as const).map((option) => (
             <button
-              key={day.id}
-              className={selectedDay === day.id ? "active" : ""}
-              aria-pressed={selectedDay === day.id}
-              onClick={() => setSelectedDay(day.id)}
+              key={option}
+              aria-pressed={period === option}
+              onClick={() => setPeriod(option)}
             >
-              <span>{day.name}</span>
-              <small>{format(daily[index].kcal)} kcal</small>
+              {option}
             </button>
           ))}
         </div>
-      </section>
-      <section className="stat-cards">
-        <article>
-          <b>{format(week.kcal)}</b>
-          <span>kcal planned this week</span>
-          <small>
-            {weeklyTarget
-              ? `of ${format(weeklyTarget)} kcal weekly target`
-              : "no weekly target yet"}
-          </small>
-        </article>
-        <article>
-          <b>{format(average)}</b>
-          <span>average daily calories</span>
-          <small>
-            {targets
-              ? `${format(Math.abs(targets.kcal - average))} kcal ${average <= targets.kcal ? "below" : "above"} daily target`
-              : "no daily target yet"}
-          </small>
-        </article>
-        <article className="dark">
-          <b>{weeklyTarget ? `${Math.round((week.kcal / weeklyTarget) * 100)}%` : "—"}</b>
-          <span>of your weekly target</span>
-          <small>
-            {!targets
-              ? "Complete your setup to compare"
-              : items.length
-                ? "Your week is taking shape"
-                : "Plan a meal to begin"}
-          </small>
-        </article>
-        <article className="gold">
-          <b>{countMeals(items)}</b>
-          <span>meals in your planner</span>
-          <small>Every good choice adds up</small>
-        </article>
-      </section>
-      <section className="nutrition-summaries" aria-label="Weekly and daily nutrition totals">
-        <NutritionSummary title="Weekly nutrition totals" nutrition={week} target={weeklyTargets ?? undefined} />
-        <NutritionSummary
-          title={`${selectedDayName} nutrition totals`}
-          nutrition={selectedTotals}
-          target={targets ?? undefined}
-        />
-      </section>
-      <section className="charts">
-        <article className="card bar-chart">
-          <h2>
-            {metric === "Macros"
-              ? "Your macro rhythm"
-              : period === "Weekly"
-                ? "Your week, in calories"
-                : "Your day, in calories"}
-          </h2>
-          {period === "Daily" && selectedDayIsEmpty ? (
-            <div className="empty-prompt">
-              <p>Nothing planned for {selectedDayName} yet. Add foods to this day to see its chart.</p>
-            </div>
-          ) : (
-            <>
-              <div className="chart-area">
-                {values.map((value, i) => (
-                  <div key={bars[i].label}>
-                    <span className={metric === "Calories" ? "tone-calories" : ""}>
-                      {metric === "Calories" ? format(value) : `${format(value)} g`}
-                    </span>
-                    {metric === "Calories" ? (
-                      <i style={{ height: (value / tallest) * 180 }} />
+      </header>
+
+      {period === "Week" ? (
+        items.length === 0 ? (
+          <EmptyState go={go} />
+        ) : (
+          <div className="stats-stack">
+            <section className="stat-tiles" aria-label="This week in numbers">
+              <article className="card stat-card">
+                <h2>Planned this week</h2>
+                <b className="stat-number">{format(week.kcal)} kcal</b>
+                {weeklyTarget ? (
+                  <>
+                    <small>{`of ${format(weeklyTarget)} kcal · ${Math.round((week.kcal / weeklyTarget) * 100)}%`}</small>
+                    <Progress value={percent(week.kcal, weeklyTarget)} />
+                  </>
+                ) : (
+                  <small>No weekly target yet</small>
+                )}
+              </article>
+              <article className="card stat-card">
+                <h2>Daily average</h2>
+                <b className="stat-number">{format(average)} kcal</b>
+                <small>{`on ${plannedDays} of ${days.length} planned days`}</small>
+              </article>
+              <article className="card stat-card">
+                <h2>Meals planned</h2>
+                <b className="stat-number">{countMeals(items)}</b>
+                <small>Every good choice adds up</small>
+              </article>
+            </section>
+
+            <section className="card stat-card" aria-label="Calories by day">
+              <h2>Calories by day</h2>
+              <div className="week-chart">
+                {target > 0 && (
+                  <div
+                    className="target-line"
+                    style={{ bottom: `calc(var(--chart-base) + ${(target / tallest) * BAR_HEIGHT}px)` }}
+                  >
+                    <span>{`Target ${format(target)}`}</span>
+                  </div>
+                )}
+                {days.map((day, i) => (
+                  <div className="week-col" key={day.id}>
+                    <span className="week-value">{values[i] > 0 ? format(values[i]) : "—"}</span>
+                    {values[i] > 0 ? (
+                      <i className="week-bar" style={{ height: (values[i] / tallest) * BAR_HEIGHT }} />
                     ) : (
-                      <div className="stack">
-                        {(["fat", "carbs", "protein"] as const).map((macro) => (
-                          <i
-                            className={macro}
-                            style={{ height: (bars[i][macro] / tallest) * 180 }}
-                            key={macro}
-                          />
-                        ))}
-                      </div>
+                      <i className="week-bar empty" />
                     )}
-                    <small>{bars[i].label}</small>
+                    <small className="week-axis">{day.id}</small>
                   </div>
                 ))}
               </div>
-              <p>
-                {metric === "Macros" ? (
-                  <>
-                    <span className="dot dot-protein tone-protein">Protein</span>{" "}
-                    <span className="dot dot-carbs tone-carbs ml-3">Carbs</span>{" "}
-                    <span className="dot dot-fat tone-fat ml-3">Fat</span>
-                    <span className="ml-3">in grams</span>
-                  </>
-                ) : (
-                  "Based on the meals in your weekly planner."
-                )}
-              </p>
-            </>
-          )}
-        </article>
-        <article className="card donut-card">
-          <h2>The bigger picture</h2>
-          {selectedDayIsEmpty ? (
-            <div className="empty-prompt">
-              <p>Nothing on the menu yet.</p>
-              <button className="pill orange-bg" onClick={() => go("planner")}>
-                Add your first meal →
-              </button>
-            </div>
-          ) : (
-            <>
-              <div
-                className="donut"
-                style={
-                  hasMacroEnergy
-                    ? {
-                        background: `conic-gradient(var(--color-carbs) 0 ${carbs}%, var(--color-fat) ${carbs}% ${carbs + fat}%, var(--color-protein) ${carbs + fat}%)`,
-                      }
-                    : undefined
-                }
-              >
-                <span>Balance</span>
-              </div>
-              <ul>
-                <li className="dot dot-protein">
-                  Protein <b className="tone-protein">{protein}%</b>
-                </li>
-                <li className="dot dot-carbs">
-                  Carbs <b className="tone-carbs">{carbs}%</b>
-                </li>
-                <li className="dot dot-fat">
-                  Fat <b className="tone-fat">{fat}%</b>
-                </li>
-              </ul>
-              <small>Share of {selectedDayName}’s planned energy</small>
-            </>
-          )}
-        </article>
-      </section>
-      <section className="day-breakdown card">
-        <div className="section-heading">
-          <h2>{selectedDayName}’s planned meals</h2>
-          <span>
-            {format(selectedTotals.kcal)} kcal · P {format(selectedTotals.protein)} g · C{" "}
-            {format(selectedTotals.carbs)} g · F {format(selectedTotals.fat)} g
-          </span>
-        </div>
-        <div className="day-slot-grid">
-          {slots.map((slot) => {
-            const slotItems = selectedItems.filter((item) => item.slot === slot.id);
-            const slotNutrition = selectSlotNutrition(items, selectedDay, slot.id);
-            return (
-              <article className="day-slot" key={slot.id}>
-                <header>
-                  <h3>{slot.label}</h3>
-                  <span className="tone-calories">{format(slotNutrition.kcal)} kcal</span>
-                </header>
-                <p>
-                  P {format(slotNutrition.protein)} g · C {format(slotNutrition.carbs)} g · F{" "}
-                  {format(slotNutrition.fat)} g
-                </p>
-                {slotItems.length > 0 ? (
-                  <ul>
-                    {slotItems.map((item) => (
-                      <PlannedFoodRow item={item} key={item.id} />
+            </section>
+
+            <section className="card stat-card" aria-label="Average macro split">
+              <h2>Average macro split</h2>
+              <div className="split-layout">
+                <div className="split-donut">
+                  <div
+                    className="donut"
+                    style={
+                      hasWeekEnergy
+                        ? {
+                            background: `conic-gradient(var(--color-carbs) 0 ${weekShares.carbs}%, var(--color-fat) ${weekShares.carbs}% ${weekShares.carbs + weekShares.fat}%, var(--color-protein) ${weekShares.carbs + weekShares.fat}%)`,
+                          }
+                        : undefined
+                    }
+                  >
+                    <span>Energy</span>
+                  </div>
+                  <ul className="split-legend">
+                    {MACROS.map(({ key, label }) => (
+                      <li className={`dot dot-${key}`} key={key}>
+                        {label} <b>{weekShares[key]}%</b>
+                      </li>
                     ))}
                   </ul>
-                ) : (
-                  <small>No planned foods in this slot.</small>
-                )}
-              </article>
-            );
-          })}
+                </div>
+                <div className="split-rows">
+                  {MACROS.map(({ key, label, tone }) => {
+                    const grams = plannedDays ? week[key] / plannedDays : 0;
+                    return (
+                      <div className="macro-row" key={key}>
+                        <div className="macro-row-head">
+                          <span className={`dot dot-${key}`}>{label}</span>
+                          <span>
+                            <b>{format(grams)}</b>
+                            {targets ? ` / ${format(targets[key])}` : ""} g a day
+                          </span>
+                        </div>
+                        {targets && <Progress value={percent(grams, targets[key])} color={tone} />}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          </div>
+        )
+      ) : (
+        <div className="stats-stack">
+          <section className="day-picker" aria-label="Pick a day">
+            {days.map((day, index) => (
+              <button
+                key={day.id}
+                aria-pressed={selectedDay === day.id}
+                onClick={() => setSelectedDay(day.id)}
+              >
+                <span>{day.name}</span>
+                <small>{format(daily[index].kcal)} kcal</small>
+              </button>
+            ))}
+          </section>
+
+          {dayIsEmpty ? (
+            <EmptyState go={go} />
+          ) : (
+            <div className="stats-row">
+              <section className="card stat-card glance-card" aria-label={`${selectedDayName} at a glance`}>
+                <div className="card-head">
+                  <h2>{selectedDayName} at a glance</h2>
+                  <button className="text-link" onClick={() => go("planner")}>
+                    Open in planner →
+                  </button>
+                </div>
+                <div className="glance-body">
+                  <div className="glance-ring">
+                    <div
+                      className="stat-ring"
+                      style={{ "--filled": `${percent(selectedTotals.kcal, targets?.kcal)}%` } as React.CSSProperties}
+                    >
+                      <b>{format(selectedTotals.kcal)}</b>
+                      <span>{targets ? `of ${format(targets.kcal)} kcal` : "kcal planned"}</span>
+                    </div>
+                    {targets && (
+                      <p className="glance-left">
+                        {left >= 0 ? `${format(left)} kcal left` : `${format(-left)} kcal over`}
+                      </p>
+                    )}
+                  </div>
+                  <div className="glance-macros">
+                    {MACROS.map(({ key, label, tone }) => (
+                      <div className="macro-row" key={key}>
+                        <div className="macro-row-head">
+                          <span className={`dot dot-${key}`}>{label}</span>
+                          <span>
+                            <b>{format(selectedTotals[key])}</b>
+                            {targets ? ` / ${format(targets[key])}` : ""} g
+                          </span>
+                        </div>
+                        {targets && (
+                          <Progress value={percent(selectedTotals[key], targets[key])} color={tone} />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <section className="card stat-card meal-card-stat" aria-label="By meal">
+                <h2>By meal</h2>
+                <div className="by-meal">
+                  {slotNutrition.map(({ slot, nutrition }) => (
+                    <div className="by-meal-row" key={slot.id}>
+                      <span>{slot.label}</span>
+                      {nutrition.kcal > 0 ? (
+                        <>
+                          <Progress value={Math.round((nutrition.kcal / biggestSlot) * 100)} />
+                          <b>{format(nutrition.kcal)} kcal</b>
+                        </>
+                      ) : (
+                        <em>Nothing planned</em>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+          )}
         </div>
-      </section>
-      <section className="story-table card">
-        <div className="section-heading">
-          <h2>Every day tells a story</h2>
-          <span>Based on the meals in your weekly planner</span>
-        </div>
-        <div className="table-row labels">
-          <b>DAILY TOTAL</b>
-          {["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN", "AVG / DAY"].map((x) => (
-            <span key={x}>{x}</span>
-          ))}
-        </div>
-        <div className="table-row">
-          <b>Calories</b>
-          {[...daily.map((d) => d.kcal), average].map((x, i) => (
-            <span className="tone-calories" key={i}>
-              {format(x)} kcal
-            </span>
-          ))}
-        </div>
-        <div className="table-row">
-          <b>Difference</b>
-          {[...daily.map((d) => d.kcal), average].map((x, i) => (
-            <span key={i}>{targets ? `${signed(Math.round(x) - targets.kcal)} kcal` : "—"}</span>
-          ))}
-        </div>
-      </section>
+      )}
     </>
   );
 }

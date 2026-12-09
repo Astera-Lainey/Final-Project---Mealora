@@ -89,6 +89,18 @@ export function ShortcutDialog({ close }: { close: () => void }) {
             </dl>
           </section>
         ))}
+        <section>
+          <h3>Planner: colours</h3>
+          <p className="planner-legend">
+            <span className="dot dot-protein">Protein</span>
+            <span className="dot dot-carbs">Carbs</span>
+            <span className="dot dot-fat">Fat</span>
+            <span>
+              Card colour = main macro · bar = macro split · day bar = calories vs target · dark
+              orange = today · orange ring = day shown on the right
+            </span>
+          </p>
+        </section>
       </div>
     </div>
   );

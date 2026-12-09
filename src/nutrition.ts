@@ -47,7 +47,8 @@ const activityFactors: Record<string, number> = {
   "Very active": 1.725,
   "Extremely active": 1.9,
 };
-const goalAdjustments: Record<string, number> = {
+// Calories added to or taken from a day's needs for each goal (shown on the Goals page too).
+export const goalAdjustments: Record<string, number> = {
   "Lose weight": -500,
   "Maintain weight": 0,
   "Gain weight": 300,
