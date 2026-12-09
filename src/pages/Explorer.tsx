@@ -53,13 +53,7 @@ const START_GRAMS = 100; // a food added with its + starts at 100 g
 
 const categories: ("All foods" | FoodCategory)[] = ["All foods", ...FOOD_CATEGORIES];
 
-export function Explorer({
-  go,
-  focus = "foods",
-}: {
-  go: (p: Page) => void;
-  focus?: "foods" | "meals";
-}) {
+export function Explorer({ go }: { go: (p: Page) => void }) {
   const [filter, setFilter] = useState<"All foods" | FoodCategory>("All foods");
   const [search, setSearch] = useState("");
   const [ranges, setRanges] = useState<FoodRanges>(EMPTY_RANGES);
@@ -92,13 +86,6 @@ export function Explorer({
   const updateMeal = useMealsStore((s) => s.updateMeal);
   const duplicateMeal = useMealsStore((s) => s.duplicateMeal);
   const deleteMeal = useMealsStore((s) => s.deleteMeal);
-  useEffect(() => {
-    if (focus !== "meals") return;
-    const frame = requestAnimationFrame(() =>
-      document.getElementById("my-meals")?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
-    return () => cancelAnimationFrame(frame);
-  }, [focus]);
   // The nutrient popover closes on a click outside it, or on Escape.
   useEffect(() => {
     if (!filtersOpen) return;
@@ -256,7 +243,7 @@ export function Explorer({
   return (
     <>
       <header className="explorer-header">
-        <h1>{focus === "meals" ? "My Meals" : "Food Explorer"}</h1>
+        <h1>Food Explorer</h1>
         <p className="explorer-count">{`${format(matching.length)} foods · per 100 g`}</p>
       </header>
       <section className="explorer-layout">
@@ -561,15 +548,12 @@ export function Explorer({
           </section>
         </aside>
       </section>
-      <section className="saved-section" id="my-meals">
+      <section className="saved-section">
         <h2>Saved with love</h2>
         <p>Your meals, ready for another day.</p>
         {meals.length === 0 ? (
           <div className="saved-empty">
-            <p>No saved meals yet. Build one in the Food Explorer.</p>
-            <button className="pill orange-bg" onClick={() => go("explorer")}>
-              Open the Food Explorer →
-            </button>
+            <p>No saved meals yet. Build one above.</p>
           </div>
         ) : (
           <div className="saved-grid">

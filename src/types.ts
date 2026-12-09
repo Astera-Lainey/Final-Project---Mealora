@@ -2,7 +2,6 @@ export type Page =
   | "dashboard"
   | "planner"
   | "explorer"
-  | "meals"
   | "statistics"
   | "goals"
   | "profile";

@@ -35,8 +35,7 @@ export default function App() {
         <div className={switched ? "page page-enter" : "page"} key={page}>
           {page === "dashboard" && <Dashboard go={go} openSetup={() => setSetupOpen(true)} />}
           {page === "planner" && <Planner go={go} />}
-          {page === "explorer" && <Explorer go={go} focus="foods" />}
-          {page === "meals" && <Explorer go={go} focus="meals" />}
+          {page === "explorer" && <Explorer go={go} />}
           {page === "statistics" && <Statistics go={go} />}
           {(page === "profile" || page === "goals") && (
             <Profile
