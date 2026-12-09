@@ -183,6 +183,21 @@ export function Planner({ go }: { go: (p: Page) => void }) {
     };
   }, [undo, redo, removeItems, clear, setHover, panZoom.reset, menu.copySelection, menu.paste]);
 
+  // Coming from "+ Add" on the Dashboard: briefly highlight that slot's cell on the viewed day.
+  useEffect(() => {
+    const { focusSlot, setFocusSlot } = useViewStore.getState();
+    if (!focusSlot) return;
+    setFocusSlot(null);
+    const cell = document.querySelector<HTMLElement>(
+      `[data-cell="${CSS.escape(`${viewedDay}-${focusSlot}`)}"]`,
+    );
+    if (!cell) return;
+    cell.classList.add("cell-flash");
+    const timer = window.setTimeout(() => cell.classList.remove("cell-flash"), 2000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only once, when the planner opens
+  }, []);
+
   // Items that were just selected, dropped, pasted or duplicated are scrolled into view inside
   // their cell. An item counts as "arrived" when it is new, or when it sits in another cell.
   const seen = useRef<{ selected: Set<string>; cells: Map<string, string> } | null>(null);

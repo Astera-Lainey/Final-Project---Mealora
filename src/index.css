@@ -283,166 +283,6 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
-.dashboard-grid {
-  margin: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  gap: 16px;
-}
-.dashboard-grid .eyebrow,
-.dashboard-grid .section-heading > span {
-  font-size: var(--fs-body);
-}
-.dashboard-grid .section-heading > button {
-  font-size: var(--fs-body);
-}
-.dashboard-grid .pill {
-  font-size: var(--fs-body);
-  white-space: nowrap;
-}
-.dashboard-grid .section-heading h2 {
-  font-size: var(--fs-h2);
-}
-.dashboard-grid .macro > span {
-  font-size: var(--fs-body);
-}
-.dashboard-grid .macro > b {
-  font-size: var(--fs-number);
-  margin: 6px 0 2px;
-}
-.dashboard-grid .macro small {
-  font-size: var(--fs-body);
-}
-.dashboard-grid .progress {
-  margin-top: 10px;
-}
-.dashboard-grid .remaining {
-  font-size: var(--fs-body);
-  margin-top: 12px;
-}
-
-.goals-card {
-  background: var(--color-card-sage);
-  padding: 22px 24px 76px;
-  position: relative;
-  min-height: 230px;
-}
-.goals-card h2 {
-  font-size: var(--fs-h2);
-  margin: 6px 0 4px;
-}
-.goals-card > p {
-  font-size: var(--fs-body);
-}
-.goal-values {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin-top: 20px;
-  gap: 12px;
-}
-.goal-values div {
-  display: grid;
-}
-.goal-values b {
-  font-size: var(--fs-number-lg);
-}
-.goal-values span {
-  font-size: var(--fs-body);
-  color: var(--color-text);
-}
-.goals-card > .pill {
-  position: absolute;
-  bottom: 18px;
-}
-.balance-note {
-  position: absolute;
-  left: 180px;
-  bottom: 28px;
-  color: var(--color-text);
-  font-size: var(--fs-body);
-}
-.setup-prompt {
-  height: calc(100% + 98px);
-  display: grid;
-  grid-template-columns: 1fr 40%;
-  margin: -22px -24px -76px;
-}
-.setup-prompt > div {
-  padding: 22px 24px;
-}
-.setup-prompt h2 {
-  font-size: var(--fs-h2);
-  line-height: 1.25;
-}
-.setup-prompt p:not(.eyebrow) {
-  font-size: var(--fs-body);
-  margin-top: 12px;
-}
-.setup-prompt .pill {
-  margin-top: 18px;
-}
-.setup-prompt img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 100px 0 0 100px;
-  min-height: 0;
-}
-.nutrition-card {
-  padding: 20px 22px;
-}
-.section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.section-heading h2 {
-  font-size: var(--fs-h2);
-}
-.section-heading > span,
-.section-heading > button {
-  font-size: var(--fs-body);
-  color: var(--color-text-muted);
-  background: none;
-  border: 0;
-}
-.nutrition-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-.calorie-box {
-  padding: 12px 16px;
-  border-radius: 22px;
-  background: var(--color-sidebar);
-  display: grid;
-}
-.calorie-box b {
-  font-size: var(--fs-number-lg);
-  color: var(--color-calories-text);
-}
-.calorie-box span {
-  font-size: var(--fs-body);
-  color: var(--color-text-muted);
-}
-.macro {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.macro > span {
-  font-size: var(--fs-body);
-  color: var(--color-text-muted);
-}
-.macro > b {
-  font-size: var(--fs-number);
-  margin: 10px 0;
-}
-.macro small {
-  font-size: var(--fs-label);
-  color: var(--color-text-muted);
-}
 .progress {
   height: 7px;
   border-radius: 4px;
@@ -464,87 +304,6 @@
 }
 .progress i.fat {
   background: var(--color-fat);
-}
-.planner-cta {
-  background: var(--color-card-apricot);
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  color: var(--color-on-apricot);
-  --heading: var(--color-on-apricot);
-}
-.planner-cta h2 {
-  font-size: var(--fs-h2);
-}
-.planner-cta p {
-  font-size: var(--fs-body);
-  color: var(--color-on-apricot);
-  margin: 10px 0 16px;
-}
-.planner-cta .pill {
-  width: 245px;
-}
-.menu-section {
-}
-.menu-section > .section-heading {
-  height: 42px;
-}
-.menu-section .section-heading button {
-  color: var(--color-leaf);
-  font-size: var(--fs-body);
-}
-.meal-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
-  gap: 12px;
-}
-.meal-card {
-  background: var(--color-card);
-  border-radius: 20px;
-  padding: 8px 8px 12px;
-  border: 1px solid var(--color-card-border);
-}
-.meal-card small,
-.meal-card p {
-  font-size: var(--fs-body);
-  color: var(--color-text-muted);
-  margin: 6px 6px 0;
-}
-.meal-card h3 {
-  font-size: var(--fs-h3);
-  margin: 2px 6px 0;
-}
-.discovery-card {
-  background: var(--color-card-sage);
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  grid-column: 1 / -1;
-  padding: 18px 20px 18px 24px;
-  align-self: start;
-  min-height: 220px;
-  gap: 12px;
-}
-.discovery-card h2 {
-  font-size: var(--fs-h2);
-  margin-top: 4px;
-}
-.discovery-card p {
-  font-size: var(--fs-body);
-  color: var(--color-text);
-  margin-top: 12px;
-}
-.discovery-card .pill {
-  margin-top: 18px;
-  width: auto;
-}
-.discovery-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 60px;
-  max-height: 200px;
 }
 .planner-toolbar {
   margin: 0 auto 20px;
@@ -1320,7 +1079,7 @@
   border-radius: 14px;
   padding: 32px 16px;
   color: var(--color-text-muted);
-  font-size: var(--fs-body);
+  font-size: 22px;
   text-align: center;
 }
 .context-menu button[role="menuitem"].menu-danger {
@@ -1345,9 +1104,9 @@
   border: 0;
   border-radius: 999px;
   background: var(--color-card);
-  padding: 6px 20px;
+  padding: 8px 24px;
   color: var(--color-leaf);
-  font-size: var(--fs-label);
+  font-size: var(--fs-body);
 }
 .period-switch button[aria-pressed="true"] {
   background: var(--color-forest);
@@ -1382,21 +1141,21 @@
   align-content: start;
   gap: 6px;
   min-width: 0;
-  padding: 20px;
+  padding: 28px;
 }
 .stat-card h2 {
   color: var(--color-leaf);
-  font-size: var(--fs-body);
+  font-size: 24px;
   font-weight: 700;
 }
 .stat-number {
   color: var(--color-forest);
-  font-size: var(--fs-number);
+  font-size: 40px;
   line-height: 1.15;
 }
 .stat-card small {
   color: var(--color-text-muted);
-  font-size: var(--fs-small);
+  font-size: var(--fs-body);
 }
 .stat-card .progress {
   margin-top: 6px;
@@ -1413,7 +1172,8 @@
   background: none;
   padding: 0;
   color: var(--color-accent-text);
-  font-size: var(--fs-small);
+  font-size: 20px;
+  font-weight: 700;
   text-decoration: underline;
 }
 /* Calories by day: bars from the baseline up, with a dashed line for the daily target. */
@@ -1424,7 +1184,7 @@
   align-items: flex-end;
   justify-content: space-around;
   gap: 8px;
-  height: 264px;
+  height: 324px;
   margin-top: 12px;
   border-bottom: 1px solid var(--color-card-border);
 }
@@ -1441,13 +1201,13 @@
 .week-value {
   height: 24px;
   color: var(--color-text);
-  font-size: var(--fs-small);
+  font-size: var(--fs-label);
   font-weight: 700;
   line-height: 24px;
 }
 .week-bar {
   display: block;
-  width: min(36px, 100%);
+  width: min(56px, 100%);
   border-radius: 10px 10px 0 0;
   background: var(--color-leaf);
 }
@@ -1460,7 +1220,7 @@
 .week-axis {
   height: 24px;
   color: var(--color-text-muted);
-  font-size: var(--fs-micro); /* chart axis labels may be 12px */
+  font-size: var(--fs-label);
   line-height: 24px;
 }
 .week-chart .target-line {
@@ -1476,7 +1236,7 @@
   right: 0;
   bottom: 2px;
   color: var(--color-text);
-  font-size: var(--fs-small);
+  font-size: var(--fs-label);
 }
 /* Average macro split. */
 .split-layout {
@@ -1489,6 +1249,30 @@
   display: grid;
   justify-items: center;
 }
+.donut {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: var(--color-track);
+}
+.donut:after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 138px;
+  height: 138px;
+  border-radius: 50%;
+  background: var(--color-card);
+}
+.donut img {
+  position: absolute;
+  z-index: 1;
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+}
 .split-donut .donut {
   margin: 4px auto 12px;
 }
@@ -1500,7 +1284,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--fs-small);
+  font-size: var(--fs-body);
 }
 .split-legend b {
   margin-left: 4px;
@@ -1510,7 +1294,7 @@
 .glance-macros {
   display: grid;
   flex: 1 1 260px;
-  gap: 14px;
+  gap: 28px;
   min-width: 0;
 }
 .macro-row {
@@ -1523,7 +1307,7 @@
   justify-content: space-between;
   gap: 8px;
   color: var(--color-text);
-  font-size: var(--fs-small);
+  font-size: 20px;
 }
 .macro-row-head > span:first-child {
   min-width: 0;
@@ -1538,7 +1322,9 @@
   font-weight: 700;
 }
 .macro-row .progress {
-  margin-top: 4px;
+  height: 14px;
+  margin-top: 8px;
+  border-radius: 7px;
 }
 /* Day view. */
 .day-picker {
@@ -1553,23 +1339,23 @@
   border: 1px solid var(--color-card-border);
   border-radius: 14px;
   background: var(--color-card);
-  padding: 10px 8px;
+  padding: 16px 8px;
   color: var(--color-leaf);
   text-align: center;
 }
 .day-picker button span {
   overflow: hidden;
-  font-size: var(--fs-small);
+  font-size: 20px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .day-picker button small {
-  font-size: var(--fs-small);
+  font-size: var(--fs-body);
 }
 .day-picker button[aria-pressed="true"] {
-  border-color: var(--color-forest);
-  background: var(--color-forest);
+  border-color: var(--color-accent);
+  background: var(--color-accent);
   color: var(--color-on-dark);
 }
 .glance-body {
@@ -1591,8 +1377,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 168px;
-  height: 168px;
+  width: 240px;
+  height: 240px;
   border-radius: 50%;
   /* The arc is the share of the daily target already planned, set by --filled. */
   background:
@@ -1601,34 +1387,36 @@
 }
 .stat-ring b {
   color: var(--color-calories-text);
-  font-size: var(--fs-number);
+  font-size: 44px;
   line-height: 1.1;
 }
 .stat-ring span {
   color: var(--color-text);
-  font-size: var(--fs-small);
+  font-size: var(--fs-body);
   white-space: nowrap;
 }
 .glance-left {
   color: var(--color-text);
-  font-size: var(--fs-small);
+  font-size: 20px;
   font-weight: 700;
 }
 .by-meal {
   display: grid;
-  gap: 14px;
-  margin-top: 8px;
+  gap: 28px;
+  margin-top: 12px;
 }
 .by-meal-row {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) auto;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   color: var(--color-text);
-  font-size: var(--fs-small);
+  font-size: 20px;
 }
 .by-meal-row .progress {
+  height: 20px;
   margin-top: 0;
+  border-radius: 10px;
 }
 .by-meal-row b {
   white-space: nowrap;
@@ -2035,17 +1823,6 @@
     margin-left: 84px;
     padding: 24px;
   }
-  .dashboard-grid {
-    grid-template-columns: 1fr;
-  }
-  .goals-card,
-  .nutrition-card,
-  .planner-cta,
-  .menu-section,
-  .discovery-card {
-    height: auto;
-    min-height: 240px;
-  }
   .planner-layout {
     grid-template-columns: 1fr;
   }
@@ -2060,23 +1837,8 @@
   }
 }
 @media (min-width: 721px) and (max-width: 1300px) {
-  .discovery-card {
-    grid-template-columns: 1fr;
-  }
-  .discovery-card img {
-    display: none;
-  }
 }
 @media (min-width: 1101px) and (max-width: 1300px) {
-  .nutrition-inner {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .goal-values {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .balance-note {
-    display: none;
-  }
 }
 @media (min-width: 1101px) and (max-width: 1300px) {
   .planner-layout {
@@ -2128,51 +1890,6 @@
   }
   .page-header h1 {
     font-size: var(--fs-title-sm);
-  }
-  .dashboard-grid {
-    display: block;
-  }
-  .dashboard-grid > * {
-    margin-bottom: 16px;
-  }
-  .setup-prompt {
-    display: block;
-    height: auto;
-    margin: -22px -24px -76px;
-  }
-  .setup-prompt img {
-    display: none;
-  }
-  .goal-values {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-  }
-  .balance-note {
-    display: none;
-  }
-  .nutrition-inner {
-    grid-template-columns: 1fr 1fr;
-  }
-  .nutrition-card {
-    padding: 20px;
-  }
-  .planner-cta .pill {
-    width: 100%;
-  }
-  .meal-cards {
-    grid-template-columns: 1fr;
-  }
-  .menu-section {
-    min-height: 0;
-  }
-  .meal-card {
-    height: auto;
-  }
-  .discovery-card {
-    grid-template-columns: 1fr;
-  }
-  .discovery-card img {
-    display: none;
   }
   .planner-toolbar {
     grid-template-columns: 1fr;
@@ -2366,17 +2083,6 @@
 .pill {
   white-space: nowrap;
 }
-.planner-cta .pill {
-  width: auto;
-  max-width: 100%;
-}
-/* The narrow side column cannot always fit this label on one line. */
-.planner-cta .pill {
-  white-space: normal;
-  height: auto;
-  min-height: 42px;
-  padding-block: 8px;
-}
 
 /* The sidebar note is hidden on narrow or short windows, so the credits move below the page. */
 .data-credit {
@@ -2425,8 +2131,7 @@
 .dot-fat::before {
   background: var(--color-fat);
 }
-.planned small.tone-calories,
-.meal-card p.tone-calories {
+.planned small.tone-calories{
   color: var(--color-calories-text);
 }
 .chart-area .stack {
@@ -2498,14 +2203,6 @@
 .page-enter .page-header .subtitle {
   animation: page-rise 0.4s ease-in-out 0.1s backwards;
 }
-.page-enter .goals-card,
-.page-enter .discovery-card {
-  overflow: hidden;
-}
-.page-enter .goals-card img,
-.page-enter .discovery-card img {
-  animation: page-slide-in 0.75s ease-in-out backwards;
-}
 @keyframes page-expand {
   from {
     transform: translateX(100%);
@@ -2547,10 +2244,8 @@
   --elevation-3: 0 8px 16px var(--color-shadow-far), 0 30px 70px var(--color-shadow);
 }
 .card,
-.meal-card,
 .saved-meal,
-.food-open,
-.menu-section .remaining {
+.food-open{
   box-shadow: var(--elevation-1);
 }
 .sidebar {
@@ -2581,7 +2276,6 @@
 /* Motion, only for people who haven't asked for less of it. */
 @media (prefers-reduced-motion: no-preference) {
   .card,
-  .meal-card,
     .saved-meal,
   .food-open,
   .tray-list .tray-meal,
@@ -2628,7 +2322,9 @@
 
   /* Components arrive one after another. */
   .planner-toolbar,
-  .dashboard-grid > *,
+  .dash-stack > *,
+  .dash-columns > *,
+  .welcome,
   .stats-stack > *,
   .stat-tiles > *,
   .stats-row > *,
@@ -2642,17 +2338,15 @@
     animation: card-in 0.35s ease backwards;
     animation-delay: 0.1s;
   }
-  :is(.dashboard-grid, .stat-tiles, .planner-layout, .food-grid, .goals-layout)
-    > :nth-child(2) {
+  :is(.stat-tiles, .planner-layout, .food-grid, .goals-layout, .dash-columns) > :nth-child(2) {
     animation-delay: 0.15s;
   }
-  :is(.dashboard-grid, .stat-tiles, .food-grid, .goals-layout) > :nth-child(3) {
+  :is(.stat-tiles, .food-grid, .goals-layout) > :nth-child(3) {
     animation-delay: 0.2s;
   }
-  :is(.dashboard-grid, .food-grid, .goals-layout) > :nth-child(4) {
+  :is(.food-grid, .goals-layout) > :nth-child(n + 4) {
     animation-delay: 0.25s;
   }
-  :is(.dashboard-grid, .food-grid) > :nth-child(n + 5),
   .food-tray {
     animation-delay: 0.3s;
   }
@@ -2660,8 +2354,6 @@
 
 /* Lifting on hover, only where there is a real pointer. Large panels stay still. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .dashboard-grid > .card:hover,
-  .meal-card:hover,
   .saved-meal:hover {
     translate: 0 -4px;
     box-shadow: var(--elevation-2);
@@ -2719,14 +2411,6 @@
   }
 }
 
-/* The button on the apricot card is tangerine. */
-.planner-cta .pill.dark {
-  background: var(--color-accent);
-}
-.planner-cta .pill.dark:hover:not(:disabled) {
-  background: var(--color-accent-hover);
-}
-
 /* Food pictures */
 .food-image {
   display: grid;
@@ -2749,7 +2433,6 @@
 .tint-none {
   background: var(--color-track);
 }
-.meal-card .food-image,
 .planned .food-image {
   margin-inline: auto;
 }
@@ -3841,4 +3524,262 @@
   --fs-title-sm: 30px; /* page titles on small screens */
   --fs-number: 28px; /* figures inside cards */
   --fs-number-lg: 36px; /* the big figures (kcal, BMI) */
+}
+
+/* Dashboard */
+.welcome {
+  position: relative;
+  display: flex;
+  min-height: 380px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--color-forest);
+  color: var(--color-on-dark);
+}
+.welcome-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 36px 36px 120px;
+}
+.welcome-text p {
+  opacity: 0.8;
+  font-size: var(--fs-body);
+}
+.welcome-text .welcome-left {
+  opacity: 0.9;
+  font-size: 22px;
+}
+.welcome-text h1 {
+  color: var(--color-on-dark);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.welcome-text .pill {
+  height: 54px;
+  padding: 0 28px;
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+.welcome-photo {
+  position: absolute;
+  inset: 0;
+}
+.welcome-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+.welcome-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(23, 63, 44, 0.97) 0%, rgba(23, 63, 44, 0.75) 40%, rgba(23, 63, 44, 0.15) 75%);
+}
+.dash-stack {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin-top: -96px;
+}
+.dash-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.dash-card {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  padding: 22px;
+}
+.dash-card h2 {
+  color: var(--color-leaf);
+  font-size: 22px;
+  font-weight: 700;
+}
+.dash-jars,
+.dash-week {
+  flex: 1 1 380px;
+}
+.day-count {
+  color: var(--color-text);
+  font-size: var(--fs-small);
+}
+.day-count b {
+  color: var(--color-leaf);
+}
+/* The four stops of the day, joined by a line that is green as far as the last planned one. */
+.stops {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.stops-line {
+  position: absolute;
+  top: 57px; /* the middle of the 120 px circles */
+  right: 12.5%;
+  left: 12.5%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-track);
+}
+.stops-line i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-leaf);
+}
+.stop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+  font-size: var(--fs-small);
+}
+.stop-circle {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 120px;
+  height: 120px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+.stop > b,
+.stop > span {
+  max-width: 100%;
+}
+.stop > b {
+  font-size: var(--fs-body);
+}
+.stop > span {
+  color: var(--color-text-muted);
+}
+.stop-names {
+  font-size: var(--fs-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stop > .stop-kcal {
+  color: var(--color-leaf);
+}
+.add-small {
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  padding: 4px 14px;
+  color: var(--color-on-dark);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+.add-small:hover {
+  background: var(--color-accent-hover);
+}
+/* Pantry jars. */
+.jars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.jar {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: var(--fs-small);
+}
+.jar svg {
+  width: 80px;
+  height: 112px;
+}
+.jar-body,
+.jar-lid {
+  stroke: var(--color-forest);
+  stroke-width: 3;
+}
+.jar-body {
+  fill: none;
+}
+.jar-lid {
+  fill: var(--color-card);
+}
+.jar b {
+  font-size: 20px;
+  font-weight: 700;
+}
+.jar span {
+  color: var(--color-text-muted);
+  font-size: var(--fs-body);
+}
+/* This week: bars on a shared baseline, today in the accent colour. */
+.week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  height: 112px;
+}
+.week-bars button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--color-text);
+  font-size: var(--fs-label);
+}
+.week-bars i {
+  display: block;
+  width: min(28px, 100%);
+  border-radius: 8px 8px 0 0;
+  background: var(--color-leaf);
+}
+.week-bars i.is-empty {
+  background: var(--color-track);
+}
+.week-bars .is-today i {
+  background: var(--color-accent);
+}
+.week-bars .is-today span {
+  font-weight: 700;
+}
+.week-note {
+  color: var(--color-text-muted);
+  font-size: var(--fs-label);
+}
+@media (max-width: 720px) {
+  .stops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+  .stops-line {
+    display: none;
+  }
+}
+/* The meal row that "+ Add" on the Dashboard pointed to. */
+.cell-flash {
+  outline: 3px solid var(--color-accent-text);
+  outline-offset: -3px;
 }

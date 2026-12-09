@@ -23,7 +23,7 @@ const MACROS: { key: "protein" | "carbs" | "fat"; label: string; tone: Tone }[] 
   { key: "carbs", label: "Carbs", tone: "carbs" },
   { key: "fat", label: "Fat", tone: "fat" },
 ];
-const BAR_HEIGHT = 180; // the tallest bar, in px
+const BAR_HEIGHT = 240; // the tallest bar, in px
 
 // Whole percentages that add up to exactly 100 (the largest remainders get the leftover points),
 // so the donut and its legend never show 99% or 101%.
@@ -178,7 +178,7 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
                         : undefined
                     }
                   >
-                    <span>Energy</span>
+                    <img src="/assets/energy.gif" alt="Energy" />
                   </div>
                   <ul className="split-legend">
                     {MACROS.map(({ key, label }) => (
@@ -232,7 +232,7 @@ export function Statistics({ go }: { go: (p: Page) => void }) {
                 <div className="card-head">
                   <h2>{selectedDayName} at a glance</h2>
                   <button className="text-link" onClick={() => go("planner")}>
-                    Open in planner →
+                    Open in planner
                   </button>
                 </div>
                 <div className="glance-body">
