@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
 
 export type MenuItem = {
   label: string;
@@ -141,9 +142,12 @@ export function ContextMenu({
     };
   }, [close]);
 
-  return (
+  // Drawn at the top of the app: inside a moved or animated parent, "position: fixed" would be
+  // measured from that parent instead of the window.
+  return createPortal(
     <div ref={ref} className="context-root" style={position} onContextMenu={(e) => e.preventDefault()}>
       <Menu items={items} close={close} className="context-menu" autoFocus />
-    </div>
+    </div>,
+    document.querySelector(".app") ?? document.body,
   );
 }

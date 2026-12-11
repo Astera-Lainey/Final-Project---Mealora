@@ -21,6 +21,7 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
       ["Shift/Ctrl/Cmd + click an item", "Add it to, or remove it from, the selection"],
       ["Drag on empty space", "Select with a rectangle or a lasso"],
       ["R  /  L", "Rectangle / lasso tool"],
+      ["Click or drag across days in the chart", "Select the items of those days"],
       ["Shift while selecting", "Add to the selection"],
       ["Alt while selecting", "Subtract from the selection"],
       ["Ctrl/Cmd while selecting", "Invert the touched items"],

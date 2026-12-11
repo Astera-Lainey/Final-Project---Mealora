@@ -116,9 +116,13 @@ export function Dashboard({ go, openSetup }: { go: (p: Page) => void; openSetup:
           )}
           <button
             className="pill orange-bg"
-            onClick={() => (nextEmpty ? openPlanner(today, nextEmpty.id) : openPlanner())}
+            onClick={() => {
+              if (!profile) openSetup();
+              else if (nextEmpty) openPlanner(today, nextEmpty.id);
+              else openPlanner();
+            }}
           >
-            {nextEmpty ? `Plan ${nextEmpty.label.toLowerCase()}` : "See today’s plan"}
+            {profile ? "Plan meal" : "Set up profile"}
           </button>
         </div>
         <div className="welcome-photo">

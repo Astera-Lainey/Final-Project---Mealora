@@ -35,7 +35,9 @@ export default function App() {
         <div className={switched ? "page page-enter" : "page"} key={page}>
           {page === "dashboard" && <Dashboard go={go} openSetup={() => setSetupOpen(true)} />}
           {page === "planner" && <Planner go={go} />}
-          {page === "explorer" && <Explorer go={go} />}
+          {page === "explorer" && (
+            <Explorer go={go} onCreated={(name) => notify(`"${name}" has been saved to your meals.`)} />
+          )}
           {page === "statistics" && <Statistics go={go} />}
           {(page === "profile" || page === "goals") && (
             <Profile

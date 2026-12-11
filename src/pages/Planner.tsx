@@ -21,6 +21,7 @@ import { MealIcon } from "../components/MealIcon";
 import { MacroBar } from "../components/MacroBar";
 import { Progress } from "../components/Progress";
 import { PlannerCell } from "../components/PlannerCell";
+import { PlannerTiles } from "../components/PlannerTiles";
 import { displayName, dominantTone } from "../foodDisplay";
 import { scrollItemIntoCell } from "../planner/scrollIntoCell";
 import { PortionEditor } from "./PortionEditor";
@@ -732,6 +733,7 @@ export function Planner({ go }: { go: (p: Page) => void }) {
           <p className="remaining">No saved meals yet. Create one in the Food Explorer.</p>
         )}
       </section>
+      <PlannerTiles items={displayedItems} />
       {menu.element}
       {shortcutsOpen && <ShortcutDialog close={() => setShortcutsOpen(false)} />}
       {itemDrag.view && (

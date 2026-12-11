@@ -1,160 +1,190 @@
-@startuml architecture
-' Mealora: stores, components and the gestures that write to them.
-' Render with PlantUML (https://plantuml.com), for example the VS Code "PlantUML" extension.
+@startuml architecture-components
+' Diagram 1 of 2: who renders whom, and which hooks the Planner uses.
+title Mealora 1/2: React components and gesture hooks
+left to right direction
 skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam classAttributeIconSize 0
-hide empty members
+skinparam defaultTextAlignment center
+skinparam nodesep 8
+skinparam ranksep 90
 
-package "Stores (Zustand)" {
-  class usePlanStore <<store, saved>> {
-    + items : PlannedItem[]
-    + label : string
-    + past : HistoryEntry[]
-    + future : HistoryEntry[]
-    --
-    + addItem(day, slot, foodId, grams, label?)
-    + addItems(day, slot, ingredients, label?)
-    + moveItem(id, day, slot, label?)
-    + moveItems(ids, day, slot, index?, label?)
-    + duplicateItems(ids, day, slot | "same", index?, label?)
-    + removeItem(id, label?)
-    + removeItems(ids, label?)
-    + setPortion(id, grams, label?)
-    + undo()
-    + redo()
-    + jumpTo(index)
-  }
-  class useSelectionStore <<store>> {
-    + selectedIds : string[]
-    --
-    + select(ids, "replace" | "add")
-    + toggle(id)
-    + deselect(ids)
-    + keepOnly(existingIds)
-    + clear()
-  }
-  class useMealsStore <<store, saved>> {
-    + meals : SavedMeal[]
-    --
-    + saveMeal(name, ingredients)
-    + updateMeal(id, changes)
-    + duplicateMeal(id)
-    + deleteMeal(id)
-  }
-  class useProfileStore <<store, saved>> {
-    + profile : Profile | null
-    + customTargets : Targets | null
-    --
-    + setProfile(profile)
-    + setCustomTargets(targets)
-    + resetCustomTargets()
-    + clearProfile()
-  }
-  class useFavouritesStore <<store, saved>> {
-    + foodIds : string[]
-    --
-    + toggleFavourite(id)
-  }
-  class useViewStore <<store>> {
-    + viewedDay : Day
-    --
-    + setViewedDay(day)
-  }
+rectangle "App\n(page, setupOpen, toast)" as App
+rectangle Sidebar
+rectangle SetupModal
+rectangle Dashboard
+rectangle Planner
+rectangle Explorer
+rectangle Statistics
+rectangle Profile
+
+App --> Sidebar
+App --> Dashboard
+App --> Planner
+App --> Explorer
+App --> Statistics
+App --> Profile
+App --> SetupModal
+
+rectangle BalanceBanner
+rectangle PlannerCell
+rectangle "PlannerTiles\nchart + details (show / hide)" as PlannerTiles
+rectangle FoodCard
+rectangle HistoryPanel
+rectangle PortionEditor
+rectangle ShortcutDialog
+rectangle SavedMealCard
+rectangle MealPlacementDialog
+rectangle VariantPicker
+rectangle ConfirmModal
+rectangle ContextMenu
+
+Dashboard --> BalanceBanner
+Planner --> BalanceBanner
+Planner --> PlannerCell
+Planner --> PlannerTiles
+Planner --> FoodCard
+Planner --> HistoryPanel
+Planner --> PortionEditor
+Planner --> ShortcutDialog
+Explorer --> FoodCard
+Explorer --> SavedMealCard
+Explorer --> MealPlacementDialog
+Explorer --> VariantPicker
+Explorer --> ConfirmModal
+SavedMealCard --> ContextMenu
+
+package "Planner's custom hooks\n(local state until release)" #F3F6EC {
+  rectangle "useItemDrag\nmove / copy items" as ItemDrag
+  rectangle "usePaletteDrag\ndrag from tray" as PaletteDrag
+  rectangle "useSelectionGesture\nrectangle / lasso" as Select
+  rectangle "usePortionResize\nportion handle" as Resize
+  rectangle "usePlannerMenu\nmenu, clipboard" as Menu
+  rectangle "usePanZoom\nview {x, y, zoom}" as Pan
+  rectangle "usePlannerAutoScroll\nedge scrolling" as Scroll
 }
 
-package "Derived values (hooks, no state of their own)" {
-  class useTargets {
-    customTargets, otherwise calculated from the profile
-  }
-  class useWeekInBalance {
-    7 daily kcal totals within ±10% (balance.ts)
-  }
-}
-
-package "Components and the selectors they use" {
-  class Planner <<page>> {
-    usePlanStore: items, past.length, future.length
-    useSelectionStore: selectedIds
-    useMealsStore: meals
-    useViewStore: viewedDay
-    useTargets
-  }
-  class CellSummary
-  class HistoryPanel {
-    usePlanStore: past, label, future, jumpTo
-  }
-  class BalanceBanner {
-    useWeekInBalance
-  }
-  class Explorer <<page>> {
-    useMealsStore: meals
-    useFavouritesStore: foodIds
-  }
-  class Dashboard <<page>> {
-    useProfileStore: profile
-    usePlanStore: items
-    useTargets
-  }
-  class Profile <<page>> {
-    useProfileStore: profile, customTargets
-    useTargets
-  }
-}
-
-package "Transient gesture state (outside the store)" #F3F6EC {
-  class "Pan / zoom\n(usePanZoom)" as Pan {
-    state: view {x, y, zoom} (local useState)
-    ref: pan start point
-    --
-    view only: nothing is committed
-  }
-  class "Rubber band + lasso\n(useSelectionGesture)" as Band {
-    ref: start, lasso points, previous selection
-    state: band, lassoPath, previewIds
-  }
-  class "Item drag\n(useItemDrag)" as Drag {
-    ref: pointer id, ids, active, cancelled
-    state: ghost position, target cell, insertion index
-  }
-  class "Context menu + clipboard\n(usePlannerMenu)" as Menu {
-    state: open menu {x, y, items}
-    ref: clipboard, last pointer position
-  }
-}
-
-Band --> useSelectionStore : commit on pointerup ->\nselect(combineSelection(previous, hits, mode))
-Drag --> usePlanStore : commit on pointerup ->\nmoveItems(ids, day, slot, index, label)\nor duplicateItems(...) with Alt
-Menu --> usePlanStore : commit on click ->\naddItem / duplicateItems / removeItems / addItems (paste)
-Pan ..> Planner : drawn by a CSS transform\n(no store, not undoable)
-
-usePlanStore --> useSelectionStore : removeItems -> deselect\nundo, redo, jumpTo, moveItems -> keepOnly
-useTargets --> useProfileStore
-useWeekInBalance --> usePlanStore
-useWeekInBalance --> useTargets
-
-Planner --> usePlanStore
-Planner --> useSelectionStore
-Planner --> useMealsStore
-Planner --> useViewStore
-Planner --> useTargets
-Planner *-- CellSummary
-Planner *-- HistoryPanel
-Planner *-- BalanceBanner
-Planner ..> Pan
-Planner ..> Band
-Planner ..> Drag
+Planner ..> ItemDrag
+Planner ..> PaletteDrag
+Planner ..> Select
+Planner ..> Resize
 Planner ..> Menu
-HistoryPanel --> usePlanStore
-BalanceBanner --> useWeekInBalance
-Explorer --> useMealsStore
-Explorer --> useFavouritesStore
-Explorer --> usePlanStore : "Add to planner" -> addItems (a COPY)
-Explorer --> useViewStore : planner opens on that day
-Dashboard --> useProfileStore
-Dashboard --> usePlanStore
-Dashboard --> useTargets
-Dashboard *-- BalanceBanner
-Profile --> useProfileStore
-Profile --> useTargets
+Planner ..> Pan
+Planner ..> Scroll
+Menu --> ContextMenu
+rectangle "useChartBrush\nbrush across days" as Brush
+PlannerTiles ..> Brush
+@enduml
+
+@startuml architecture-stores
+' Diagram 2 of 2: solid arrow = writes (may also read). Dashed arrow = only reads.
+title Mealora 2/2: store data flow
+left to right direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam nodesep 12
+skinparam ranksep 200
+hide empty members
+hide circle
+
+package "Gestures (commit on release)" #F3F6EC {
+  class useItemDrag
+  class usePaletteDrag
+  class usePlannerMenu
+  class useSelectionGesture
+  class useChartBrush
+}
+
+package "Components" {
+  class Planner
+  class PlannerTiles
+  class HistoryPanel
+  class Explorer
+  class Dashboard
+  class Statistics
+  class Profile
+  class SetupModal
+  class Sidebar
+  class BalanceBanner
+}
+
+package "Derived hooks" {
+  class useWeekInBalance
+  class useTargets
+}
+
+package "Zustand stores" {
+  class usePlanStore <<saved>> {
+    items, label, past, future
+    --
+    addItem(), addItems()
+    moveItems(), duplicateItems()
+    removeItems(), setPortion()
+    undo(), redo(), jumpTo()
+  }
+  class useSelectionStore {
+    selectedIds, hover
+    --
+    select(), toggle(), clear()
+    deselect(), keepOnly()
+    setHover()
+  }
+  class useMealsStore <<saved>> {
+    meals
+    --
+    saveMeal(), updateMeal()
+    duplicateMeal(), deleteMeal()
+  }
+  class useViewStore {
+    viewedDay, focusSlot
+    --
+    setViewedDay()
+    setFocusSlot()
+  }
+  class useProfileStore <<saved>> {
+    profile, customTargets
+    --
+    setProfile()
+    setCustomTargets()
+    resetCustomTargets()
+  }
+}
+
+useItemDrag --> usePlanStore : moveItems / duplicateItems
+useItemDrag ..> useSelectionStore
+usePaletteDrag --> usePlanStore : addItem / addItems
+usePaletteDrag --> useViewStore
+usePaletteDrag ..> useMealsStore
+usePlannerMenu --> usePlanStore : add / duplicate / remove
+usePlannerMenu --> useSelectionStore
+usePlannerMenu ..> useMealsStore
+useSelectionGesture --> useSelectionStore : select / clear
+useChartBrush --> useSelectionStore : select days
+PlannerTiles --> useSelectionStore : toggle, hover
+PlannerTiles ..> useMealsStore
+PlannerTiles ..> useTargets
+
+Planner --> usePlanStore : portion, undo, delete
+Planner --> useSelectionStore : click, hover
+Planner --> useViewStore
+Planner ..> useMealsStore
+Planner ..> useTargets
+HistoryPanel --> usePlanStore : jumpTo
+Explorer --> usePlanStore : addItem / addItems
+Explorer --> useMealsStore : save, edit, delete
+Explorer --> useViewStore
+Dashboard ..> usePlanStore
+Dashboard ..> useProfileStore
+Dashboard ..> useTargets
+Dashboard --> useViewStore
+Statistics ..> usePlanStore
+Statistics --> useViewStore
+Statistics ..> useTargets
+Profile --> useProfileStore : Save changes
+SetupModal --> useProfileStore : setProfile
+Sidebar ..> useProfileStore
+BalanceBanner ..> useWeekInBalance
+
+useWeekInBalance ..> usePlanStore
+useWeekInBalance ..> useTargets
+useTargets ..> useProfileStore
+usePlanStore --> useSelectionStore : deselect / keepOnly
 @enduml

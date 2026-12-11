@@ -53,7 +53,13 @@ const START_GRAMS = 100; // a food added with its + starts at 100 g
 
 const categories: ("All foods" | FoodCategory)[] = ["All foods", ...FOOD_CATEGORIES];
 
-export function Explorer({ go }: { go: (p: Page) => void }) {
+export function Explorer({
+  go,
+  onCreated,
+}: {
+  go: (p: Page) => void;
+  onCreated: (mealName: string) => void;
+}) {
   const [filter, setFilter] = useState<"All foods" | FoodCategory>("All foods");
   const [search, setSearch] = useState("");
   const [ranges, setRanges] = useState<FoodRanges>(EMPTY_RANGES);
@@ -208,7 +214,10 @@ export function Explorer({ go }: { go: (p: Page) => void }) {
     const ingredients = rows.map((r) => ({ foodId: r.foodId, grams: Number(r.grams) }));
     const name = finalName();
     if (editingMealId) updateMeal(editingMealId, { name, ingredients });
-    else saveMeal(name, ingredients);
+    else {
+      saveMeal(name, ingredients);
+      onCreated(name);
+    }
     clearDraft();
     setJustSaved(true);
     return ingredients;

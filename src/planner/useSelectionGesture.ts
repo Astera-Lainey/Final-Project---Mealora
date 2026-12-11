@@ -95,6 +95,7 @@ export function useSelectionGesture(
     if (target.classList.contains("cell-scroll") && e.nativeEvent.offsetX >= target.clientWidth) {
       return false;
     }
+    e.preventDefault(); // otherwise the browser highlights page text, which breaks the next drag
     e.currentTarget.setPointerCapture(e.pointerId);
     gesture.current = {
       pointerId: e.pointerId,

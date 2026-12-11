@@ -1,4 +1,4 @@
-import { useState, type FocusEvent } from "react";
+import { useEffect, useState } from "react";
 import type { PlannedItem } from "../types";
 import {
   calcDayNutrition,
@@ -34,8 +34,17 @@ export function PortionEditor({
   addOneMore: (servingGrams: number) => void;
   remove: () => void;
 }) {
-  // Keep a draft so repeated +/- adjustments can be committed as one undo step.
+  // The typed amount is a draft: "Apply changes" saves it as one undo step, × and Escape drop it.
   const [gramsText, setGramsText] = useState(String(item.grams));
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault(); // marks Escape as used, so the Planner keeps its selection
+      close();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [close]);
   const food = findFood(item.foodId);
   if (!food) return null;
   const parsedGrams = gramsText.trim() === "" ? Number.NaN : Number(gramsText);
@@ -51,34 +60,6 @@ export function PortionEditor({
   const day = days.find((d) => d.id === item.day)?.name;
   const slot = slots.find((s) => s.id === item.slot)?.label;
   const setGrams = (value: number) => setGramsText(String(value));
-  const commitDraft = () => {
-    if (!validGrams) {
-      setGramsText(String(item.grams));
-      return;
-    }
-    const confirmedGrams = round(parsedGrams);
-    setGramsText(String(confirmedGrams));
-    commit(confirmedGrams);
-  };
-  const commitOnInputBlur = (event: FocusEvent<HTMLInputElement>) => {
-    if (
-      event.relatedTarget instanceof HTMLElement &&
-      event.relatedTarget.dataset.portionAdjustment === "true"
-    ) {
-      return;
-    }
-    commitDraft();
-  };
-  const commitOnDialogBlur = (event: FocusEvent<HTMLDivElement>) => {
-    const nextTarget = event.relatedTarget;
-    if (
-      (nextTarget instanceof HTMLElement && nextTarget.dataset.portionAdjustment === "true") ||
-      (nextTarget instanceof Node && event.currentTarget.contains(nextTarget))
-    ) {
-      return;
-    }
-    commitDraft();
-  };
   const confirm = () => {
     if (!validGrams) {
       apply(item.grams);
@@ -88,7 +69,7 @@ export function PortionEditor({
   };
   return (
     <div className="modal-backdrop portion-backdrop" role="dialog" aria-modal="true">
-      <div className="portion-modal" onBlur={commitOnDialogBlur}>
+      <div className="portion-modal">
         <button className="portion-close" onClick={close} aria-label="Close">
           ×
         </button>
@@ -112,11 +93,9 @@ export function PortionEditor({
               max={MAX_GRAMS}
               value={gramsText}
               onChange={setGramsText}
-              onBlur={commitOnInputBlur}
             />
           </label>
           <button
-            data-portion-adjustment="true"
             onClick={() => setGrams(Math.max(MIN_GRAMS, round(grams - STEP)))}
             aria-label="Decrease portion by 10 grams"
           >
@@ -124,7 +103,6 @@ export function PortionEditor({
           </button>
           <b>{grams} g</b>
           <button
-            data-portion-adjustment="true"
             onClick={() => setGrams(Math.min(MAX_GRAMS, round(grams + STEP)))}
             aria-label="Increase portion by 10 grams"
           >
@@ -153,7 +131,14 @@ export function PortionEditor({
           </span>
         </div>
         <div className="portion-secondary">
-          <button onClick={() => addOneMore(food.servingGrams)}>Add one more</button>
+          <button
+            onClick={() => {
+              if (validGrams) commit(round(parsedGrams)); // keep what was typed, then add a serving
+              addOneMore(food.servingGrams);
+            }}
+          >
+            Add one more
+          </button>
           <button className="remove" onClick={remove}>
             Remove
           </button>
